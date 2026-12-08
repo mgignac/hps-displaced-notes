@@ -1,0 +1,330 @@
+\section{Minimal \ap Model Signal Estimation}\label{sec:signal_yield:ap}
+The signal yield calculation for the minimal dark photon model is described in the following.
+\Cref{sec:signal_yield:ap:accxeff} summarizes the signal yield calculation used in the 2016 analysis. In \Cref{sec:signal_yield:ap:reweight}, an alternative approach of explicitly reweighing the appropriate signal distributions is discussed in detail.
+
+\subsection{Calculating Signal Yield Based on Efficiency$\times$Acceptance Factors}
+\label{sec:signal_yield:ap:accxeff}
+The prompt signal yield $N_{\ap}(m_{\ap},\varepsilon)$ is related to the displaced yield $N_{\ap, \rm displaced}(m_{\ap},\varepsilon)$ via a combination of acceptance $A_{\rm vtx}^{\rm norm}(z, m_{\ap})$ and efficiency terms $\xi(z, m_{\ap})$:
+\begin{equation}
+    \label{eq:signal_yield:eff}
+    \epsilon_{\ap}(z, m_{\ap}) = A_{\ap}^{\rm norm}(z, m_{\ap}) \xi(z, m_{\ap})~.
+\end{equation}
+
+The acceptance term $A_{\ap}^{\rm norm}(z, m_{\ap})$ includes both the detector acceptance in z and the effect of the primary event selection, consisting of preselection, high-$p_{\rm vtx}$ cut, and the selection of a mass window around $m_{\ap}$.
+This initial event selection will be referred to as radiative selection in the following.
+$A_{\ap}^{\rm norm}(z, m_{\ap})$ is determined based on simulated MC signal events, relating the number of reconstructed events passing the radiative selection $N_{\ap}^{\rm rad}(z)$ to the number of generated events $N_{\ap}^{\rm gen}$, see \Cref{eq:signal_yield:eff:acceptance}.
+\begin{equation}
+    \label{eq:signal_yield:eff:acceptance}
+    A_{\ap}^{\rm norm}(z, m_{\ap}) = \frac{N_{\ap}^{\rm rad}(z)}{N_{\ap}^{\rm gen}(z)}\Bigg|_{m=m_{\ap}}
+\end{equation}
+The acceptance term is normalized such that $A_{\ap}^{\rm norm}(z_{\rm target}, m_{\ap}) = 1$, since the acceptance and efficiency factors for prompt, preselected events are already included in the signal yield estimated relative to kinematically identical radiative events via the radiative fraction. The efficiency of the tight selection is given by
+
+\begin{equation}
+    \label{eq:signal_yield:eff:sel_eff}
+    \xi_{\ap}(z, m_{\ap}) = \frac{N_{\ap}^{\rm tight}(z)}{N_{\ap}^{\rm rad}(z)}\Bigg|_{m=m_{\ap}}~,
+\end{equation}
+
+where $N_{\ap}^{\rm tight}(z)$ are the remaining reconstructed signal events at a given $z$ after applying the tight selection, including the final selection in $z$ (or $y0$). 
+
+In addition to folding the efficiency and acceptance terms into the expected signal count, the exponential decay of $N_{\ap}(z)$ as a function of the coupling $\varepsilon$ and $m_{\ap}$ has to be considered.
+The signal events are generated with a uniform displacement in $z$ in the interval $(z_{\rm target}, \qty{150}{mm})$.
+This uniform distribution is reweighted by the truth shape $S_{\rm truth}(z, m_{\ap}, \varepsilon)$ which is given by
+\begin{equation}
+    \label{eq:signal_yield:truth_shape}
+    S_{\rm truth}(z, m_{\ap}, \varepsilon) = \frac{\exp\left(-\frac{z-z_{\rm target}}{\gamma c \tau}\right)}{\gamma c \tau}~.
+\end{equation}
+Here, the $1/\gamma c \tau$ factor is introduced so that the truth shape integrates to unity.
+The characteristic decay length $c\tau$ is set by the dark photon mass $m_{\ap}$ and the coupling $\varepsilon$,
+\begin{equation}
+    \label{eq:signal_yield:ctau}
+    c\tau = \frac{1}{\Gamma} \simeq \frac{3}{N_{\rm eff} m_{\ap}\alpha\varepsilon^2} \simeq \frac{\qty{80}{\micro \meter}}{N_{\rm eff}} \left( \frac{10^{-8}}{\varepsilon^2}\right) \left(\frac{\qty{100}{MeV}}{m_{\ap}}\right)~,
+\end{equation}
+where $\alpha \approx 1/137$ is the fine structure constant and $N_{\rm eff} = 1$ is the number of effective decay channels of the dark photon.
+The $\gamma$ factor is determined by the median of the energy $E_{\ap}$ distribution of the generated \ap, ${\rm med}(E_{\ap})$: 
+\begin{equation}
+    \label{eq:signal_yield:gamma}
+    \gamma = {\rm med}(E_{\ap})/m_{\ap} = x E_{\rm beam}/m_{\ap}~,
+\end{equation}
+where $x={\rm med}(E_{\ap})/E_{\rm beam}$ is typically close to one, with $x\simeq 0.9$, and $E_{\rm beam}$ is the beam energy.
+
+Finally, the expected signal yield for the displaced vertex search is given by
+\begin{equation}
+    \label{eq:signal_yield:displaced}
+    N_{\ap, \rm displaced}(m_{\ap},\varepsilon) = N_{\ap}(m_{\ap}, \varepsilon) \times \int_{z_{\rm target}}^{z_{\rm max}} S_{\rm truth}(z, m_{\ap}, \varepsilon) \epsilon_{\ap}(z, m_{\ap}) dz~,
+\end{equation}
+again as a function of the coupling $\varepsilon$ and $m_{\ap}$.
+The endpoint of the integral $z_{\rm max}$ is given by the point beyond which no more events are expected and is a cutoff for numerical reasons.
+
+
+\subsection{Calculating Signal Yield from Reweighted Signal Distributions}\label{sec:signal_yield:ap:reweight}
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/signal_yield/ap_yield/ap120_true_ap_ep_z__reweighted.pdf}
+    \caption[True $z_{\rm vtx}$ positions for simulated, reconstructed, and reconstructed and reweighted $m_{\ap}=\qty{120}{MeV}$ \ap samples.]{True $z_{\rm vtx}$ positions for simulated, reconstructed, and reconstructed and decay-reweighted $m_{\ap}=\qty{120}{MeV}$ \ap samples. The flat, black distribution shows the generated $z_{\rm vtx}$ distribution of the \qty{120}{MeV} sample. The falling, dark blue distribution shows the vertex positions of the same sample after reconstruction. All other distributions use the reconstructed vertex distribution as a base and have been reweighted to follow the expected decay for couplings $\varepsilon$ in a range of $\varepsilon^2 = \num{e-10}$ to $\varepsilon^2 = \num{e-8}$.}
+    \label{fig:signal_yield:reweight:zvtx}
+\end{figure}
+
+Instead of calculating efficiency and acceptance factors, the expected signal yield can also be determined directly from lifetime reweighted MC signal distributions.
+For this, it is necessary to first reweigh the \ap samples to follow the correct exponential decay shape.
+Using these decay-reweighted distributions, a correction factor $A(m_{\ap},\varepsilon)$ can be determined to find the number of \ap vertices within the displaced acceptance.
+
+\paragraph{Exponential decay weights}
+Initially, the generated \ap events that are uniformly displaced in $z$ and need to be reweighted to follow the expected exponential decay,
+\begin{equation}
+    N_{\ap}(z) \propto \exp\left(-\frac{z-z_{\rm target}}{\gamma c \tau}\right)~.
+\end{equation}
+Again, $N_{\ap}(m_{\ap}, \varepsilon)$ is the expected number of \ap events at a given mass $m_{\ap}$ and coupling $\varepsilon$, see \Cref{eq:signal_yield:prompt}.
+The decay length $c \tau$ of the \ap sample is also set by $m_{\ap}$ and $\varepsilon$, as shown in \Cref{eq:signal_yield:ctau}.
+To generate the correct decay shape, a weight is assigned to each event based on the $z$-position of the true \ap vertex.
+This weight $w(\varepsilon^2, m_{\ap}, E_{\ap}^{\rm true}, z_{\rm vtx}^{\rm true})$ is given by
+\begin{equation}
+    \label{eq:signal_yield:weight}
+    w(\varepsilon^2, m_{\ap}, E_{\ap}^{\rm true}, z_{\rm vtx}^{\rm true}) = \frac{
+    \exp\left(-\frac{z_{\rm vtx}^{\rm true}-z_{\rm target}}{c\tau E_{\ap}^{\rm true}\big/m_{\ap} }\right)
+    }{
+    c\tau E_{\ap}^{\rm true}\big/m_{\ap}
+    }
+    ~,
+\end{equation}
+where $E_{\ap}^{\rm true}$ and $z_{\rm vtx}^{\rm true}$ are the true simulated energy and vertex z-position of the \ap, respectively.
+As an illustration of this process, the resulting reweighted $z$-position distributions for a range of $\varepsilon$ for a \qty{120}{MeV} \ap sample are shown in \Cref{fig:signal_yield:reweight:zvtx}, which also includes the generated $z_{\rm vtx}$ and the reconstructed, non-reweighted distributions. 
+
+\paragraph{\ap events within displaced acceptance}
+In addition to being weighted by the decay factor, the distribution has to be rescaled so that the total number of events matches the number of expected reconstructed \ap events within the detector acceptance $A(m_{\ap}, \varepsilon) N_{\ap}(m_{\ap}, \varepsilon)$.
+Assume $N_{\rm events}$ remain within an \ap sample at a given mass after applying the same selection cuts that are used to determine $f_{\rm rad}$. 
+As a reminder, this includes preselection and a high \psum cut, $\psum > \qty{2.8}{GeV}$.
+Each event has an exponential weight $w_i = w_i(\varepsilon^2, m_{\ap}, E_{\ap}^{\rm true}, z_{\rm vtx}^{\rm true})$ assigned to it, calculated by \Cref{eq:signal_yield:weight}.
+Then, the sum of weights over all $N_{\rm events}$ times the appropriate scale factor $f_s(m_{\ap},\varepsilon)$ should be equal to the number of \ap vertices inside the displaced acceptance,
+\begin{equation}
+    \label{eq:signal_yield:scale_factor}
+    f_s(m_{\ap}, \varepsilon) \sum_{i=1}^{N_{\rm events}} w_i = A(m_{\ap}, \varepsilon) N_{\ap}(m_{\ap}, \varepsilon)~. %\Leftrightarrow f_s = \frac{A(m_{\ap}, \varepsilon) N_{\ap}(m_{\ap}, \varepsilon)}{\sum_{i=1}^{N_{\rm events}} w_i}
+\end{equation}
+
+% Here,  is the weight of a reconstructed event as  and  is the number of reconstructed \ap events remaining after applying the same cuts that are used to determine $f_{\rm rad}$.
+% The sum in \Cref{eq:signal_yield:scale_factor} can be rewritten in terms of the integral over the decay-weighted variable of interest, for example $z_{\rm vtx}^{\rm true}$, which is then used to scale the histogram of that variable,
+% \begin{equation}
+%     \label{eq:signal_yield:scale_factor:integral}
+%     f_s = \frac{A(m_{\ap}, \varepsilon)N_{\ap}(m_{\ap}, \varepsilon)}{\int_{z_{\rm target}}^{z_{\rm max}} N_{\ap}^{\rm weighted}(z_{\rm vtx}^{\rm true}) dz_{\rm vtx}^{\rm true}}~.
+% \end{equation}
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/signal_yield/ap_yield/rad_acceff_recomass_best_fit.pdf}
+    \caption[Acceptance $\times$ efficiency for radiative tridents]{Acceptance $\times$ efficiency for radiative tridents. The distribution is fit by a $8^{th}$-order polynomial (red line) as described in the text.}
+    \label{fig:signal_yield:reweight:acceff_rad}
+\end{figure}
+While $N_{\ap}(m_{\ap}, \varepsilon)$ is given by \Cref{eq:signal_yield:prompt}, the detector acceptance depends on the displacement of the vertex, $\gamma c\tau$.
+Since $c \tau$ is determined for each mass $m_{\ap}$ and coupling $\varepsilon$, $A(c\tau) = A(m_{\ap}, \varepsilon)$.
+The effect of the acceptance is determined by comparing truly prompt events, radiative tridents, to the displaced, lifetime reweighted \ap samples.
+\begin{eqnarray} \label{eq: N_prompt_displaced}
+    N_{\ap}^{\rm prompt} &=& f_{\rm rad}(m_{\ap})\left( \frac{3\pi\epsilon^2}{2N_{\rm eff}\alpha}\right) \frac{m_{\ap}}{\delta m} \left(\delta N_{\rm bkg}\big|_{m=m_{\ap}}\right)^{\rm prompt}\\
+    N_{\ap}^{\rm displaced} &=& \frac{(A\times \epsilon_{\rm pre})_{\rm displaced}}{(A\times\epsilon_{\rm pre})_{\rm prompt}} N_{\ap}^{\rm prompt} = A(m_{\ap},\varepsilon)N_{\ap}^{\rm prompt}
+\end{eqnarray}
+The acceptance term $A(m_{\ap}, \varepsilon) = \frac{(A\times\epsilon_{\rm pre})_{\rm displaced}}{(A\times\epsilon_{\rm pre})_{\rm prompt}}$ can be seen as a correction factor to the radiative fraction, translating the prompt radiative events to the displaced dark photon events.
+$(A\times\epsilon_{\rm pre})_{\rm displaced}$ and $(A\times\epsilon_{\rm pre})_{\rm prompt}$ are the displaced and prompt acceptance $\times$ efficiency factors, respectively, and given by
+\begin{eqnarray} \label{eq:A_prompt_displaced}
+    (A\times\epsilon_{\rm pre})_{\rm displaced} \big|_{\varepsilon, m=m_{\ap}} &=& \frac{N_{\ap}^{\rm reco}(m_{\ap}, \varepsilon)}{N_{\ap}^{\rm gen}(m_{\ap}, \varepsilon)}\\
+    (A\times\epsilon_{\rm pre})_{\rm prompt} \big|_{\varepsilon, m=m_{\ap}} &=& \frac{N_{\rm rad}^{\rm reco}(m_{\rm reco} = m_{\ap})}{N_{\rm rad}^{\rm gen}(m_{\rm truth} = m_{\ap})}~.
+\end{eqnarray}
+Where the displaced yield is computed by reweighing the signal samples to a given lifetime based on the $\epsilon$ under question.
+Here, $\epsilon_{\rm pre}$ is the preselection efficiency (including $p_{\rm vtx} > \qty{2.8}{GeV}$).
+For ease of notation, 
+\begin{equation*}
+    \widetilde{N}_{\ap}(m_{\ap}, \varepsilon) \equiv (A\times \epsilon_{\rm pre})_{\rm displaced}\big|_{\varepsilon,m=m_{\ap}}
+    \text{ and } 
+    \widetilde{N}_{\rm rad}(m_{\ap}) \equiv (A\times \epsilon_{\rm pre})_{\rm prompt}\big|_{m=m_{\ap}} ~.
+\end{equation*}
+$\widetilde{N}_{\rm rad}(m_{\ap})$ for prompt events is determined by taking the ratio of reconstructed and generated radiative trident mass distributions, applying the same preselection cuts that were applied to determine the radiative fraction. The use of reconstructed mass in the numerator of $\widetilde{N}_{\rm rad}(m_{\ap})$ is motivated in Section \ref{sec:toy_MC}. For consistency with the radiative fraction calculation, reconstructed radiative vertices are also truth-matched in this acceptance term. The resulting $(A\times\epsilon_{\rm pre})_{\rm prompt}$ distribution is shown in \Cref{fig:signal_yield:reweight:acceff_rad}.
+To determine the $\widetilde{N}_{\rm rad}(m_{\ap})$ at any given mass, a $8^{th}$-order polynomial is fit to the distribution,
+\begin{eqnarray}
+    \widetilde{N}_{\rm rad}(m_{\ap}) = a_0 + a_1 m_{\ap} + a_2 m_{\ap}^2 + a_3 m_{\ap}^3 + a_4 m_{\ap}^4 + a_5 m_{\ap}^5 + a_6 m_{\ap}^6 + a_7 m_{\ap}^7 + a_8 m_{\ap}^8~,
+\end{eqnarray}
+where the coefficients $a_i$ are given in \Cref{tab:signal_yield:acceff_rad_fit_params}.
+The fit covers the mass region $\qty{0.06}{GeV} < m_{\rm vtx} < \qty{0.24}{GeV}$ which includes all relevant masses for the displaced \ap search.
+More details on determining the radiative acceptance and finding the best fit are given in \Cref{sec:appendix:rad_acceptance}.
+\begin{table}[htb]
+    \centering
+    \resizebox{\linewidth}{!}{
+    \begin{tabular}{ccccccccc}
+        \toprule
+        \multicolumn{9}{c}{fit parameters}\\
+        $a_0$ & $a_1$ [\si{GeV^{-1}}] & $a_2$ [\si{GeV^{-2}}] & $a_3$ [\si{GeV^{-3}}] & $a_4$ [\si{GeV^{-4}}] & $a_5$ [\si{GeV^{-5}}] & $a_6$ [\si{GeV^{-6}}] & $a_7$ [\si{GeV^{-7}}] & $a_8$ [\si{GeV^{-8}}]\\
+        \midrule
+        1.703 & \num{-1.088e2} & \num{2.781e3} & \num{-3.811e4} & \num{3.210e5} & \num{-1.723e6} & \num{5.738e6} & \num{-1.080e7} & \num{8.776e6} \\
+        \bottomrule
+    \end{tabular}
+    }
+    \caption[Results of $\widetilde{N}_{\rm rad}(m_{\ap})$ fit]{Results of $\widetilde{N}_{\rm rad}(m_{\ap})$ fit. The fit concluded with $\chi^2/\rm ndf \approx \num{1.42}$.}
+    \label{tab:signal_yield:acceff_rad_fit_params}
+\end{table}
+
+
+Similarly, $\widetilde{N}_{\ap}(m_{\ap}, \varepsilon)$ has to be determined from the simulated \ap distributions.
+Here, the coupling $\varepsilon$ plays an important role as it influences the decay length of the \ap at a given mass.
+As a reminder,
+\begin{equation}
+    \label{eq:signal_yield:ctau_again}
+    c\tau \simeq \frac{\qty{80}{\micro \meter}}{N_{\rm eff}} \left( \frac{10^{-8}}{\varepsilon^2}\right) \left(\frac{\qty{100}{MeV}}{m_{\ap}}\right)~,
+\end{equation}
+as described in the previous section.
+During the reweighting procedure, $\gamma$ can be determined on an event-by-event basis with $\gamma = E_{\ap}^{\rm true}/m_{\ap}$, see also \Cref{eq:signal_yield:weight}.
+
+An additional correction has to be applied to the generated \ap sample before reweighing: the \ap \gls{mc} samples are generated in MG5 without any phase space requirements.
+In the generation of the radiative tridents, however, a set of fiducial cuts that are a subset of the preselection cuts, see \Cref{tab:mc:gen:rad}, is applied. 
+Therefore, the ratio of preselected to generated events, $N_{\rm rad}^{\rm reco}/N_{\rm rad}^{\rm gen}$, will always be shifted towards higher values for radiative tridents compared to the \ap samples.
+This systematic shift is mitigated by including the same fiducial cuts to \ap when determining the $N_{\ap}^{\rm gen}(m_{\ap},\varepsilon)$ distributions. 
+
+In parts of the following discussion, for completeness, we include results both with and without truth-matching applied to the electron leg of the reconstructed $A'$ vertices. The total number of $A'$ events at some mass $m_{A'}$ can be decomposed as
+\begin{equation}
+N^{\text{total}}_{A'} = N^{e^+_{A'},e^-_{A'}}_{A'} + N^{e^+_{A'},e^-_{recoil}}_{A'} + N^{e^+_{A'},e^-_{beam}}_{A'},
+\end{equation}
+The three terms correspond to an \ap decay positron paired with, respectively, the \ap decay electron, the recoil electron, or a beam electron. All three are legitimate contributions to the total yield. In every case, we require the positron leg to contain MC hits from the true decay positron. This ensures that the reconstructed event corresponds to a genuine $A'$ in the detector. As Figure~\ref{fig:pair_rates} shows, this requirement is almost always satisfied.
+
+When the electron leg is not truth-matched, the signal yield for a given generated \ap mass (prior to tight selection and mass-window cuts) counts every \ap vertex passing preselection, including those affected by reconstruction-level mis-pairing. Downstream, tight-selection and mass window requirements eliminate the vast majority of mis-paired vertices, meaning that truth-matching is only a percent level effect. 
+
+
+
+
+
+% \begin{figure}[hbt]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{images/signal_yield/ap_yield/ap120MeV_acceptance.pdf}
+%     \caption[Displaced acceptance correction factor $A(c\tau)$ for \qty{120}{MeV} dark photons.]{Displaced acceptance correction factor $A(c\tau)$ for \qty{120}{MeV} dark photons. The acceptance is calculated as a function of the proper lifetime $c\tau$ and fit by a double-exponential. The light blue markers show $\widetilde{N}_{\ap}(m_{\ap}, \varepsilon)$ before division by $\widetilde{N}_{\rm rad}(m_{\ap})$.}
+%     \label{fig:signal_yield:ap_acceptance_120MeV}
+% \end{figure}
+
+Staying with the \qty{120}{MeV} \ap example used earlier, $N_{\ap}^{\rm reco}(m_{\ap},\varepsilon)$ and $N_{\ap}^{\rm gen}(m_{\ap},\varepsilon)$ are determined by reweighing the reconstructed and generated \ap distributions, respectively, as shown in \Cref{fig:signal_yield:ap_reco_gen_reweigh}.
+The ratio of $N_{\ap}^{\rm reco}(m_{\ap},\varepsilon)$ and $N_{\ap}^{\rm gen}(m_{\ap},\varepsilon)$ is found for a range of $\varepsilon$ values, and divided by $\widetilde{N}_{\rm rad}(m_{\ap}=\qty{0.12}{GeV})$.
+The resulting distribution of
+\begin{equation*}
+    A(m_{\ap},\varepsilon) = \frac{\widetilde{N}_{\ap}(m_{\ap},\varepsilon)}{\widetilde{N}_{\rm rad}(m_{\ap})}~,
+\end{equation*}
+can be transformed to $A(c\tau)$ for each $(m_{\ap}, \varepsilon)$-pair using \Cref{eq:signal_yield:ctau_again}.
+This step is done to simplify the fit of a smoothing function to the calculated acceptance factors.
+Ultimately, the acceptance factor $A(m_{\ap}, \varepsilon)$ is determined and used on a mass and coupling basis.
+$A(c\tau)$ alongside $\widetilde{N}_{\ap}(m_{\ap},\varepsilon)$ (`uncorrected $A(c\tau)$') for $m_{\ap}=\qty{120}{MeV}$ and various $\varepsilon$ values is shown in \Cref{fig:signal_yield:ap_acceptance_120MeV}. Note that the left panel, which includes truth matching, shows a slightly smaller $A(c\tau)$ than the right panel. 
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{images/signal_yield/ap_yield/ap120_true_ap_ep_z__acceptance_hists.pdf}
+        \caption{$\varepsilon$-reweighted generated and reconstructed events. The darker colors correspond to the reweighted generated distributions. The lighter colors indicate the corresponding reweighted reconstructed distributions.}
+        \label{fig:signal_yield:ap_reco_gen_reweigh}
+    \end{subfigure}
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=0.48\linewidth]{images/signal_yield/ap_yield/ap120MeV_acceptance_TM.pdf}\hfill
+        \includegraphics[width=0.48\linewidth]{images/signal_yield/ap_yield/ap120MeV_acceptance_noTM.pdf}
+        \caption{Displaced acceptance correction factor $A(c\tau)$, truth-matched (left) and not truth matched (right). The acceptance is calculated as a function of the proper lifetime $c\tau$ and fit by a double-exponential. The light blue markers show $\widetilde{N}_{\ap}(m_{\ap}, \varepsilon)$ before division by $\widetilde{N}_{\rm rad}(m_{\ap})$.}
+        \label{fig:signal_yield:ap_acceptance_120MeV}
+    \end{subfigure}
+    \caption[Illustration of derivation of the displaced acceptance correction factor $A(c\tau)$ for \qty{120}{MeV} dark photons.]{Illustration of derivation of the displaced acceptance correction factor $A(c\tau)$ for \qty{120}{MeV} dark photons.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{images/signal_yield/ap_yield/ap_acceptance_lowM.pdf}
+        \caption{Low \ap masses.}
+        \label{fig:signal_yield:ap_acceptance_all_masses:low}
+    \end{subfigure}
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{images/signal_yield/ap_yield/ap_acceptance_highM.pdf}
+        \caption{High \ap masses.}
+        \label{fig:signal_yield:ap_acceptance_all_masses:high}
+    \end{subfigure}
+    \caption[Displaced acceptance correction factor $A(c\tau)$ for various dark photon masses.]{Displaced acceptance correction factor $A(c\tau)$ for various dark photon masses. The acceptance is calculated as a function of the proper lifetime $c\tau$ and fit by a double-exponential. The fit results are given in \Cref{tab:signal_yield:reweight:acceptance_fits}.}
+    \label{fig:signal_yield:ap_acceptance_all_masses}
+\end{figure}
+
+The process is repeated for all mass samples.
+For each mass, $A(c\tau)$ is fit by a double-exponential function
+\begin{equation}
+    \label{eq:signal_yield:scale_factor:acceptance}
+    A(c\tau) = a0 \times \exp\left(-\frac{c\tau}{a1}\right) + a2 \times \exp\left(-\frac{c\tau}{a3}\right)~.
+\end{equation}
+The resulting $A(c\tau)$ distributions and their fits are displayed in \Cref{fig:signal_yield:ap_acceptance_all_masses}.
+The fit results are given in \Cref{tab:signal_yield:reweight:acceptance_fits}. We note that this acceptance factor does not always converge to 1 at low $c\tau$, and varies slightly with mass. This is due to mass migration effects, described in detail in Section \ref{sec:rad_mass_migration}. In particular, we note that the final yield is given by the product of $A(c \tau)$ and the prompt preselected yield $N_{A'}(m_{A'}, \varepsilon)$. The prompt preselected yield is determined by the radiative fraction, a quantity that is binned in reconstructed mass. This means that in a given truth mass bin, the number of events reconstructed in that bin may over or underestimate the truth radiative rate (see Section \ref{sec:rad_mass_migration}). These mass mis-reconstruction effects are compensated for in  $\widetilde{N}_{\rm rad}(m_{\ap})$, the denominator of $A(c \tau)$. In cases where mass migration causes $N_{A'}(m_{A'}, \varepsilon)$ to be systematically overestimated, $A(c \tau)$ is $< 1$, and vice versa. This mechanism is demonstrated via a toy MC in Section \ref{sec:toy_MC}. 
+%The acceptance correction factor $A(c\tau)$ tends to be smaller for smaller masses. 
+%At low \ap masses, some true \ap vertices are lost because they are reconstructed using the beam electron and the positron from the \ap decay.
+%These events are usually not truth-matched to the simulated \ap, and their reconstructed mass often falls outside the appropriate window around the simulated \ap mass.
+Additionally, higher mass events with larger opening angles have a higher acceptance at larger displacements (small $\varepsilon$ or large $c\tau$), an effect that can be observed in \Cref{fig:signal_yield:ap_acceptance_all_masses:high}.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{cccccc}
+        \toprule
+        mass/MeV & a0 & a1/mm & a2 & a3/mm & $\chi^2/{\rm ndf}$ \\
+        \midrule
+        70 & 0.5178 & 1.9217 & 0.4582 & 0.0402 & 0.0264 \\
+        80 & 0.5207 & 1.6583 & 0.4286 & 0.0596 & 0.1500 \\
+        90 & 0.5338 & 1.2718 & 0.4143 & 0.0469 & 0.1764 \\
+        100 & 0.5851 & 0.8630 & 0.3452 & \num{-8.4260e-09} & 0.2444 \\
+        110 & 0.6940 & 0.4956 & 0.2392 & \num{6.7121e-09} & 4.5558 \\
+        120 & 0.5963 & 0.6455 & 0.3682 & \num{2.8181e-08} & 0.5198 \\
+        130 & 0.6121 & 0.5909 & 0.3836 & \num{-2.4354e-09} & 0.5130 \\
+        140 & 0.6394 & 0.4562 & 0.3488 & \num{8.7962e-09} & 1.2687 \\
+        150 & 0.6192 & 0.4378 & 0.3769 & \num{2.3476e-09} & 1.5956 \\
+        160 & 0.6930 & 0.3240 & 0.3066 & \num{1.0717e-09} & 1.5732 \\
+        170 & 0.6767 & 0.3345 & 0.3476 & \num{9.3933e-09} & 1.2767 \\
+        180 & 0.8256 & 0.2237 & 0.2017 & \num{-1.4736e-08} & 2.1462 \\
+        \bottomrule
+    \end{tabular}
+    \caption{$A(c\tau)$ fit results for varying \ap masses.}
+    \label{tab:signal_yield:reweight:acceptance_fits}
+\end{table}
+
+
+\paragraph{Determining $N_{\ap}^{\rm displaced}$ after tight cuts}
+For each mass hypothesis and coupling $\varepsilon$ the scaling factor for the reweighted histograms is determined from the functional form of $A(c\tau)$, \Cref{eq:signal_yield:scale_factor:acceptance}, and calculated prompt acceptance $N_{\ap}(m_{\ap}, \varepsilon)$, \Cref{eq:signal_yield:prompt}.
+Using \Cref{eq:signal_yield:scale_factor}, all \ap samples are reweighted and scaled to the appropriate decay length and luminosity.
+The resulting displaced signal yields for each $(m_{\ap}, \varepsilon^2)$-pair are shown in \Cref{fig:signal_yield:ap:no_cuts:displaced_loweps2}.
+Compared to the prompt yield for the same masses and couplings, the displaced yield is reduced, especially for low $m_{\ap}$ or very small $\varepsilon$.
+This can be seen in \Cref{fig:signal_yield:ap:ratio} in which the ratio of displaced acceptance over prompt acceptance is taken.
+
+Determining the signal yield for the displaced \ap search using the reweighted MC distributions boils down to a simple cut-and-count analysis.
+First, the \ap MC sample is reweighted and rescaled appropriately for a given mass $m_{\ap}$ and coupling $\varepsilon$.
+Then, a set of tight selection cuts is applied to these corrected samples.
+The number of expected signal events is now given by
+\begin{equation}
+    N_{\ap}(m_{\ap}, \varepsilon)^{\rm cut} = f_s(m_{\ap}, \varepsilon)\sum_{i} w_i~,
+\end{equation}
+where $\sum_{i}$ sums over all events passing the selection.
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/signal_yield/ap_yield/prompt_yield_2d_no_cuts.pdf}
+        \caption{Prompt \ap yield.}
+        \label{fig:signal_yield:ap:no_cuts:prompt_loweps2}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/signal_yield/ap_yield/displaced_yield_2d_no_cuts.pdf}
+        \caption{Displaced \ap yield.}
+        \label{fig:signal_yield:ap:no_cuts:displaced_loweps2}
+    \end{subfigure}%
+    \caption[Prompt and displaced signal yield without any tight selection cuts.]{Prompt and displaced signal yield without any tight selection cuts. The samples are scaled to \qty{1}{\%} luminosity of the 2021 data. The displaced signal yield for each \ap hypothesis is calculated using $A(c\tau)$ and reweighted \ap signal \gls{mc} as described in the text. Since the distributions look virtually the same, the ratio is taken and displaced in \Cref{fig:signal_yield:ap:ratio}.}
+    \label{fig:signal_yield:ap:no_cuts}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/signal_yield/ap_yield/displaced_over_prompt_2d_no_cuts.pdf}
+    \caption[Ratio of prompt and displaced signal yields]{Ratio of prompt and displaced signal yields. For \ap models with low masses and low $\varepsilon^2$, the \ap is much more long-lived and the displaced yield is reduced significantly compared to the prompt yield.}
+    \label{fig:signal_yield:ap:ratio}
+\end{figure}
+
+
+% The reweighted and scaled $z_{\rm vtx}$ distributions for \qty{120}{MeV} \ap are shown in \Cref{fig:signal_yield:reweight:zvtx_lumi}.
+% The shown distributions are scaled to \qty{1}{\%} of the full data luminosity.
+
+% \begin{figure}[htb]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{images/signal_yield/ap_yield/ap120_true_ap_ep_z__scaled.pdf}
+%     \caption[Decay-reweighted samples scaled to expected prompt signal yield.]{Decay-reweighted samples scaled to expected prompt signal yield. After applying the decay weight to all events, the samples are scaled to the expected prompt yield given by \Cref{eq:signal_yield:prompt} using the scaling factor in \Cref{eq:signal_yield:scale_factor:integral}. The histograms are scaled to \qty{1}{\%} luminosity.}
+%     \label{fig:signal_yield:reweight:zvtx_lumi}
+% \end{figure}

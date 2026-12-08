@@ -1,0 +1,924 @@
+% Old A' intuition-based optimization, removed from the notes (kept for reference, not included).
+
+
+% This section describes the optimization procedure for the intuition-based tight selection for the minimal \ap model.
+% First, the general optimization procedure is introduced in \Cref{sec:tight_selection:intuition:ap:procedure} and general observations are noted in \Cref{sec:tight_selection:intuition:ap:general}.
+% This is followed by detailed descriptions in \Cref{sec:tight_selection:intuition:ap:miny0,sec:tight_selection:intuition:ap:miny0err,sec:tight_selection:intuition:ap:zbinned} of the investigated combinations of tight selection variables, such as $\min |y_0|$-based selections and sloped $y_0$ vs. $z$ selections, optimized for the ABCD method described in \Cref{sec:abcd_background}.
+% The aim of these tight selections is to determine signal regions in which the background contribution is reduced or fully removed.
+% The optimal tight selections for each variable combination are compared in \Cref{sec:tight_selection:intuition:ap:final}.
+
+% \subsubsection{Optimization Procedure}\label{sec:tight_selection:intuition:ap:procedure}
+% For the \ap analysis, a range of selection variables has been explored, as listed in \Cref{tab:tight_selection:ap:tested_cuts}.
+% Out of these cuts, L1 isolation, cluster time difference, and $\tan\theta_{\rm vtx}$ appear to have very little discriminating power between background and signal, and therefore have been dropped from further analysis.
+% For more details, see \Cref{sec:app:more_tight_selection}, which includes descriptions of and initial motivation for the additional cuts.
+
+% The remaining cut variables are optimized via a grid search of the specified parameter space.
+% A set of predetermined selections is applied to the samples before optimization:
+% \begin{enumerate}
+%     \item High vertex momentum: $p_{\rm vtx} > \qty{2.8}{GeV}$\footnote{All optimizations require at least $p_{\rm vtx} > \qty{2.8}{GeV}$. To further reduce the background rates, a tightening of the high $p_{\rm vtx}$ cut is explored which is optimized in the grid search.}
+%     \item Hit category cut (L1L1, L1L2, or L2L2)
+%     \item Mass window: $\left|m_{\rm vtx} - m_{\ap}\right| < 1.7\sigma_m(m=m_{\ap})$, where $\sigma_m$ is determined as a function of hit category and $m_{\ap}$
+%     \item Vertex position behind the target: $z_{\rm vtx} > z_{\rm target}$
+%     \item In later iterations: 
+%     \begin{itemize}
+%         \item Vertex projection significance cut: $N_{\sigma, BS} < 2$ for L1L1, L1L2; $N_{\sigma, BS} < 2.5$ for L2L2
+%     \end{itemize}
+% \end{enumerate}
+% For this optimization, the \qty{1}{\%} data sample is used as a background sample.
+% The assumption that there are no signal events in \qty{1}{\%} data is valid, since the maximum expected displaced signal yield is $\ll 1$.
+% The selection is optimized for \ap masses in 
+% \begin{equation*}
+%     m_{\ap} \in \left[\qty{70}{MeV} + i \times \qty{10}{MeV}, ~\text{for}~ i=0, ..., 11\right]
+% \end{equation*}
+% and couplings $\varepsilon^2$ in 
+% \begin{equation*}
+%     \varepsilon^2 \in [10^{-10 + j\times 3/14},~\text{for}~ j=0,...,14]~.
+% \end{equation*}
+
+% \begin{table}[htb]
+%     \centering
+%     \begin{tabular}{lcc}
+%         \toprule
+%         variable & optimized on grid? & in final selection? \\
+%         \midrule
+%         $p_{\rm vtx}$ & partially & yes \\
+%         \gls{vps} & initially & yes \\
+%         $\min |y_0|$ & yes & pending \\
+%         $\max(y0_{\rm err})$ & initially & pending \\
+%         $\min(y_0/y0_{\rm err})$ & yes & pending \\
+%         $y_0^{e^\pm}$ & yes & pending \\
+%         $y0_{\rm err}^{e^\pm}$ & initially & pending\\
+%         % $y_0^{e^\pm}/y0^{e^\pm}_{\rm err}$ & yes & pending \\
+%         L1 isolation & no & no \\
+%         \epem cluster $\Delta t$ & no & no \\
+%         $\tan\theta_{\rm vtx}$ & no & no\\
+%         % $d_0^{e^\pm}$ & pending & pending \\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{Tested selection variables}
+%     \label{tab:tight_selection:ap:tested_cuts}
+% \end{table}
+
+% For each combination of cuts, the expected signal and background yields in each mass window are determined. 
+% The signal yield calculation follows the procedure outlined in \Cref{sec:signal_yield:ap:reweight}.
+% After the decay-reweighted histograms are scaled to the correct luminosity, the tight selection cuts are applied to each $(m_{\ap}, \varepsilon^2)$-sample.
+% $N_{\rm sig}(m_{\ap}, \varepsilon^2)$ denotes the number of remaining events after tight selection.
+% Similarly, the tight selection cuts are applied to the \qty{1}{\%} data sample and the number of remaining events $N_{\rm bkg}$ is recorded.
+% As a measure of performance, the signal significance is estimated using a Poisson-Poisson model for the background and signal distributions, as recommended in~\cite{ATL-PHYS-PUB-2020-025},
+% \begin{equation}
+%     \label{eq:tight_selection:ap:significance}
+%     Z(N_{\rm sig}, N_{\rm bkg}, \sigma_{\rm bkg}^2) = \sqrt{2 N_{\rm tot} 
+%     \ln\left( 
+%         \frac{N_{\rm tot}(N_{\rm bkg}+\sigma_{\rm bkg}^2)}{N_{\rm bkg}^2 + N_{\rm tot}\sigma_{\rm bkg}^2}
+%     \right) 
+%     - 
+%     \frac{N_{\rm bkg}^2}{\sigma_{\rm bkg}^2} \ln \left(
+%         1 + \frac{\sigma_{\rm bkg}^2N_{\rm sig}}{N_{\rm bkg}(N_{\rm bkg} + \sigma_{\rm bkg}^2)}
+%     \right)}~.
+% \end{equation}
+% Here, $N_{\rm tot} = N_{\rm sig} + N_{\rm bkg}$ and $\sigma_{\rm bkg}^2 = N_{\rm bkg}$ for $N_{\rm bkg} > 3$.
+% To ensure the validity of \Cref{eq:tight_selection:ap:significance} as $N_{\rm bkg} \rightarrow 0$, $\sigma_{\rm bkg}^2$ is conservatively estimated as $\sigma_{\rm bkg}^2 = 3$ for $N_{\rm sig} \leq 3$\footnote{The upper bound of the \qty{95}{\%} confidence interval at $N_{\rm bkg} = 0$ is given by $N_{\rm bkg} \leq 1/2 \chi^2(1-0.05/2;2\times0 + 2) \simeq 3$.}.
+% In the limit $N_{\rm bkg} = 0$, the second term under the square root vanishes 
+% \begin{equation}
+%     \lim_{N_{\rm bkg} \rightarrow 0} \frac{N_{\rm bkg}^2}{\sigma_{\rm bkg}^2} \ln \left(1 + \frac{\sigma_{\rm bkg}^2N_{\rm sig}}{N_{\rm bkg}(N_{\rm bkg} + \sigma_{\rm bkg}^2)}\right) = 0~,
+% \end{equation}
+% and so does the significance estimate, 
+% \begin{equation}
+%     Z(N_{\rm sig}, N_{\rm bkg} = 0, \sigma_{\rm bkg}^2) = \sqrt{2 N_{\rm sig} \ln \left( \frac{N_{\rm sig} \sigma_{\rm bkg}^2}{N_{\rm sig}\sigma_{\rm bkg}^2}\right)} = \sqrt{2 N_{\rm sig} \ln(1)} = 0~.
+% \end{equation}
+% It is important to note that, therefore, the significance is expected to peak and vanish as the cuts are tightened and the background is reduced to $N_{\rm bkg} = 0$.
+
+% To measure the performance of a set of cuts across $\varepsilon^2$ values, different combined measures have been chosen over the course of the optimization efforts.
+% Initially, the mean and median of the $Z(N_{\rm sig}(\varepsilon^2))$ distribution have been used, and some of the plots will include this measure.
+% However, since the goal is to optimize the significance in the peak yield regions of the $(m_{\ap}, \varepsilon^2)$-space, the mean of the top five significances $\bar{Z_5}$ is used to measure the performance of each set of cuts for most of the optimization.
+
+% Especially for lower masses, loose cuts tend to achieve higher `significances', since this maximizes the prompt signal rate. 
+% However, the background rates in these cases are so high that it would be impossible to detect the signal.
+% To explicitly optimize the search for displaced signals, individual results for $(m_{\ap}, \varepsilon^2)$-pairs that result in large decay lengths are investigated as well.
+% The final selection of tight cuts is determined by considering the maxima of aggregate significance scores as a function of cut value, as well as individual significance values.
+% To avoid strong fluctuations in cut values across mass bins, the determined cut selection is smoothed over masses.
+% Finally, the selection is applied again to the \qty{1}{\%} dataset and the resulting signal and background yields are determined.
+
+% \subsubsection{General Observations}\label{sec:tight_selection:intuition:ap:general}
+% This section provides a summary of general observations across all optimization efforts, which serve as a basis for the following sections.
+
+% \paragraph{Effect of layer requirement and mass window cut}
+% Applying a hit category selection splits the signal samples into exclusive subsets of the full preselected samples.
+% As shown in \Cref{fig:hit_fractions_14272}, the L1L1 fraction in MC is about \qty{50}{\%}, roughly \qty{30}{\%} are L1L2 events and about \qty{5}{\%} of events are in the L2L2 category.
+% The efficiency of the mass window cut is discussed in detail in \Cref{sec:tight_selection:intuition:mass_window}.
+% The combined effect of the hit layer requirement and mass window cut is shown in \Cref{fig:tight_selection:intuition:hitcategory_masswindow}.
+
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/mass_window_hit_category/tight_efficiency_l1l1_mass_window.pdf}
+%         \caption{L1L1}
+%         \label{fig:tight_selection:intuition:hitcategory_masswindow:l1l1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/mass_window_hit_category/tight_efficiency__l1l2_mass_window.pdf}
+%         \caption{L1L2}
+%         \label{fig:tight_selection:intuition:hitcategory_masswindow:l1l2}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/mass_window_hit_category/tight_efficiency__l2l2_mass_window.pdf}
+%         \caption{L2L2}
+%         \label{fig:tight_selection:intuition:hitcategory_masswindow:l2l2}
+%     \end{subfigure}%
+%     \caption{Combined selection efficiency of hit category selection and mass window cut.}
+%     \label{fig:tight_selection:intuition:hitcategory_masswindow}
+% \end{figure}
+
+% \paragraph{Notes on VPS and absolute $y0_{\rm err}$ cuts}
+% In a first iteration, a coarse grid of $\min |y_0|$, $\max(y0_{\rm err})$ and \gls{vps} cut values is searched for the optimal selection for each \ap mass.
+% This initial scan showed that the contribution of the \gls{vps} cut is almost independent of the other selections, i.e. the significance is always maximized for the same $N_\sigma^{\rm cut}$ independent of the $\min |y_0|$ and $\max(y0_{\rm err})$ selection.
+% %This aligns with the earlier assessment that the \gls{vps} cut is similar to a preselection cut in the sense that it assures overall data quality.
+% According to the optimization, $N_{\sigma, BS} < 1.5$ for L1L1, $N_{\sigma, BS} < 2.0$ for L1L2, and $N_{\sigma, BS} < 2.5$ for L2L2 are found to be ideal.
+% However, the L1L1 cut appears too tight comparing it against \Cref{fig:tight_optimization:variables:vtx_proj_sig,fig:vtx_quality} since $N_{\sigma, BS} = 1.5$ lies within the peak of the distributions.
+% Therefore, the \gls{vps} cut for L1L1 is set to $N_{\sigma, BS} < 2.0$ instead.
+% The \gls{vps} requirements are summarized in \Cref{tab:tight_selection:intuition:ap:vps}.
+% The selection efficiencies listed in the table are determined with respect to a preselected sample with $p_{\rm vtx} > \qty{2.8}{GeV}$, a hit category requirement, and $|m_{\rm vtx} - m_{\ap}| < 1.7\sigma_m$.
+
+% \begin{table}[htb]
+%     \centering
+%     \begin{tabular}{c|ccc}
+%          \toprule
+%          hit category & L1L1 & L1L2 & L2L2 \\
+%          \midrule
+%          $N_\sigma^{\rm cut}$ & 2.0 & 2.0 & 2.5\\
+%          \midrule
+%          $\bar{\epsilon}_{\rm select}(\rm signal)$ & \qty{94}{\%} & \qty{89}{\%} & \qty{90}{\%}\\
+%          $\bar{\epsilon}_{\rm select}(\rm data)$ & \qty{93}{\%} & \qty{90}{\%} & \qty{92}{\%}\\
+%          \bottomrule
+%     \end{tabular}
+%     \caption[Chosen VPS cut and average selection efficiency for each hit category]{Chosen \gls{vps} cut and average selection efficiency for each hit category. The selection efficiency is determined across all analyzed masses (and couplings for signal). The actual signal selection efficiency varies as a function of the lifetime of the \ap.}
+%     \label{tab:tight_selection:intuition:ap:vps}
+% \end{table}
+
+% Furthermore, it was found that an absolute cut on $\max(y0_{\rm err})$ (or $y0_{\rm err}^{e^\pm}$) is not very effective.
+% The signal significance as a function of the $\max(y0_{\rm err})$ cut is not well-behaved across masses.
+% For some masses, the signal significance increases with looser $\max(y0_{\rm err})$ cuts, see \Cref{fig:tight_selection:intuition:maxy0:significance}, for others it peaks at a certain value or plateaus after some cut value is reached.
+% Therefore, the following analysis steps are carried out with a fixed $\max(y0_{\rm err})$ requirement, see \Cref{tab:tight_selection:intuition:maxy0err:values}, or a relative $y_0/y0_{\rm err}$ cut.
+
+% \begin{figure}[htb]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{images/tight_selection/ap_optimization/miny0/nminus1_max_y0err_mass120MeV_eps1.00e-10_vertex.pos_z_gt_ZTARGET.pdf}
+%     \caption[Example of $N-1$ distribution of $\max(y0_{\rm err})$ for \qty{120}{MeV}, $\varepsilon^2 = \num{1e-10}$ \ap MC]{Example of $N-1$ distribution of $\max(y0_{\rm err})$ for \qty{120}{MeV}, $\varepsilon^2 = \num{1e-10}$ \ap MC. The plot shows the $\max(y0_{\rm err})$ distribution in the L1L2 hit category after requiring $N_{\sigma, BS} < 2.0$ and $\min |y_0| > \qty{0.26}{mm}$. Overlaid in orange is the significance score for the given $\varepsilon^2$ value as a function of $\left(\max(y0_{\rm err})\right)_{\rm cut}$. The black points show the mean significance score across all tested $\varepsilon^2$ scenarios.}
+%     \label{fig:tight_selection:intuition:maxy0:significance}
+% \end{figure}
+
+% \begin{table}[htb]
+%     \centering
+%     \begin{tabular}{cccc}
+%         \toprule
+%         hit category & L1L1 & L1L2 & L2L2 \\
+%         $(\max(y0_{\rm err}))_{\rm cut}$ & \qty{0.07}{mm} & \qty{0.08}{mm} & \qty{0.09}{mm}\\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{Fixed $\max(y0_{\rm err})$ cut values used for optimization efforts.}
+%     \label{tab:tight_selection:intuition:maxy0err:values}
+% \end{table}
+
+% \paragraph{Including \psum as tight selection variable}
+% From observations in \Cref{sec:rad_frac:max}, the high-\psum cut was set to \qty{2.8}{GeV}.
+% However, in that same section, it was noted that there is a broad range of `optimal' \psum cut values that maximize the contribution of radiative tridents.
+% Since early studies of possible tight selections have shown large background contributions, even for harsh cuts, the vertex momentum is added to the list of tight selection variables.
+% \psum is varied in \qty{0.2}{GeV} steps from \qty{2.8}{GeV} to \qty{3.4}{GeV} to cover the range of cut values that were found to be optimal for the radiative fraction.
+
+% \subsubsection{Optimizing $\min |y_0|$-based cuts}\label{sec:tight_selection:intuition:ap:miny0}
+
+% The following selections are made prior to optimizing the $\min |y_0|$ cut: hit category, mass window, \gls{vps} cut, and $\max(y0_{\rm err})$ cut.
+% For $\min |y_0|$ cut values in the range
+% \begin{equation*}
+%     \min |y_0| > \qty{0.14}{mm} + i\times \qty{0.02}{mm} ~\text{for}~i=0,...,11 
+% \end{equation*}
+% and \psum cut values in 
+% \begin{equation*}
+%     \psum > \qty{2.8}{GeV}  + j\times \qty{0.2}{GeV}~\text{for}~j=0,...,3
+% \end{equation*}
+% are tested for each mass and $\varepsilon^2$ combination.
+% The optimization framework determines the significance for each cut combination and a combined measure of performance is calculated as described in \Cref{sec:tight_selection:intuition:ap:procedure}.
+
+% \begin{table}[H]
+%     \centering
+%     \resizebox{\linewidth}{!}{
+%         \begin{tabular}{c|cc|cc|cc}
+%             \toprule
+%             & \multicolumn{2}{c}{L1L1} & \multicolumn{2}{c}{L1L2} & \multicolumn{2}{c}{L2L2} \\
+%             mass/MeV & $\min |y_0|$/mm & \psum/GeV & $\min |y_0|$/mm & \psum/GeV & $\min |y_0|$/mm & \psum/GeV \\
+%             \midrule
+%             70 & 0.22 & 3.0 & 0.26 & 2.8 & 0.30 & 2.8 \\
+%             80 & 0.22 & 3.0 & 0.26 & 2.8 & 0.30 & 2.8 \\
+%             90 & 0.22 & 3.0 & 0.26 & 2.8 & 0.30 & 2.8 \\
+%             100 & 0.22 & 3.0 & 0.26 & 2.8 & 0.32 & 2.8 \\
+%             110 & 0.24 & 3.0 & 0.26 & 2.8 & 0.32 & 2.8 \\
+%             120 & 0.24 & 3.0 & 0.26 & 2.8 & 0.32 & 2.8 \\
+%             130 & 0.24 & 3.0 & 0.26 & 2.8 & 0.32 & 2.8 \\
+%             140 & 0.24 & 3.0 & 0.26 & 2.8 & 0.28 & 2.8 \\
+%             150 & 0.22 & 3.0 & 0.24 & 3.2 & 0.28 & 2.8 \\
+%             160 & 0.20 & 3.0 & 0.24 & 3.2 & 0.28 & 2.8 \\
+%             170 & 0.20 & 3.0 & 0.24 & 3.2 & 0.28 & 2.8 \\
+%             180 & 0.20 & 3.0 & 0.24 & 3.2 & 0.28 & 2.8 \\
+%             \midrule
+%             fixed cuts & \multicolumn{2}{c|}{${\rm VPS} < 2.0$, $\max(y0_{\rm err}) < 0.07$} & \multicolumn{2}{c|}{${\rm VPS} < 2.0$, $\max(y0_{\rm err}) < 0.08$} & \multicolumn{2}{c}{${\rm VPS} < 2.5$, $\max(y0_{\rm err}) < 0.09$} \\
+%             \bottomrule
+%         \end{tabular}
+%     }
+%     \caption[Smoothed $\min |y_0|$-style cuts]{Smoothed $\min |y_0|$-style cuts. The last row contains selections that are applied for all masses.}
+%     \label{tab:tight_selection:ap:miny0_cuts}
+% \end{table}
+
+% \begin{figure}[H]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/L1L1_diagnostics/data_ap_min_y0_vtx_proj_80MeV.pdf}
+%         \caption{$m_{\ap}=\qty{80}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/L1L1_diagnostics/data_ap_min_y0_vtx_proj_120MeV.pdf}
+%         \caption{$m_{\ap}=\qty{120}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/L1L1_diagnostics/data_ap_min_y0_vtx_proj_160MeV.pdf}
+%         \caption{$m_{\ap}=\qty{160}{GeV}$}
+%     \end{subfigure}%
+%     \caption{Unit-normalized N-1 plot of $\min|y_0|$ distribution for L1L1 for various mass bins.}
+%     \label{fig:tight_selection:intuition:ap:miny0:miny0:signal_bkg_dstns}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/L1L1_diagnostics/data_ap_psum_80MeV.pdf}
+%         \caption{$m_{\ap}=\qty{80}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/L1L1_diagnostics/data_ap_psum_120MeV.pdf}
+%         \caption{$m_{\ap}=\qty{120}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/L1L1_diagnostics/data_ap_psum_160MeV.pdf}
+%         \caption{$m_{\ap}=\qty{160}{GeV}$}
+%     \end{subfigure}%
+%     \caption{Unit-normalized N-1 plot of \psum distribution for L1L1 for various mass bins.}
+%     \label{fig:tight_selection:intuition:ap:miny0:psum:signal_bkg_dstns}
+% \end{figure}
+
+% The final selection for $\min|y_0|$-style cuts is given in \Cref{tab:tight_selection:ap:miny0_cuts}.
+% \Cref{fig:tight_selection:intuition:ap:miny0:miny0:signal_bkg_dstns,fig:tight_selection:intuition:ap:miny0:psum:signal_bkg_dstns} show the $\min|y_0|$ (\psum) distributions for data and \ap MC after applying all other cuts for a selection of mass bins in the L1L1 sample.
+% The \qty{1}{\%} signal yields for this cut selection are shown in \Cref{fig:tight_selection:intuition:ap:miny0:signal_yield}.
+% The remaining background contribution is noted in \Cref{tab:tight_selection:intuition:ap:miny0:bkg_yield}.
+
+% \begin{figure}[H]
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/displaced_yield_2d__l1l1_mass_window_VPS.pdf}
+%         \caption{L1L1}
+%         \label{fig:tight_selection:intuition:ap:miny0:signal_yield:l1l1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/displaced_yield_2d__l1l2_mass_window_VPS.pdf}
+%         \caption{L1L2}
+%         \label{fig:tight_selection:intuition:ap:miny0:signal_yield:l1l2}
+%     \end{subfigure}
+%     \centering
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/displaced_yield_2d__l2l2_mass_window_VPS.pdf}
+%         \caption{L2L2}
+%         \label{fig:tight_selection:intuition:ap:miny0:signal_yield:l2l2}
+%     \end{subfigure}%
+%     \caption{Signal yield}
+%     \label{fig:tight_selection:intuition:ap:miny0:signal_yield}
+% \end{figure}
+
+% \begin{table}[H]
+%     \centering
+%     \begin{tabular}{cc|cccccccccccc}
+%         \toprule
+%         & mass/MeV & 70 & 80 & 90 & 100 & 110 & 120 & 130 & 140 & 150 & 160 & 170 & 180 \\
+%         \midrule
+%          & L1L1 & 2 & 5 & 3 & 7 & 2 & 5 & 3 & 2 & 3 & 2 & 3 & 2 \\
+%         $N_{\rm bkg}$ & L1L2 & 11 & 11 & 4 & 7 & 7 & 3 & 4 & 0 & 0 & 1 & 1 & 2 \\
+%         & L2L2 & 12 & 4 & 2 & 4 & 2 & 3 & 3 & 0 & 1 & 0 & 1 & 1 \\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{Background yields}
+%     \label{tab:tight_selection:intuition:ap:miny0:bkg_yield}
+% \end{table}
+
+% The selection efficiency for each tight selection cut is determined.
+% \Cref{tab:tight_selection:intuition:ap:miny0:efficiency} summarizes the selection efficiency of the \psum cut and $\min|y_0|$ cut, as well as the total efficiency of the tight selection in each mass window.
+% All efficiencies are given relative to a preselected sample in a given hit category and mass window with $\psum > \qty{2.8}{GeV}$ and $z_{\rm vtx} > z_{\rm target}$.
+% The total efficiency includes all tight cuts, and shows the combined effect of the vertex projection cut, $\max(y0_{\rm err})$ cut, and \psum and $\min|y_0|$ cuts as listed in \Cref{tab:tight_selection:ap:miny0_cuts}.
+
+
+% \begin{table}[htb]
+%     \centering
+%     \resizebox{\linewidth}{!}{
+%     \begin{tabular}{cc|ccc|ccc|ccc}
+%         \toprule
+%         & & \multicolumn{3}{c|}{\psum} & \multicolumn{3}{c|}{$\min|y_0|$} & \multicolumn{3}{c}{total} \\
+%         \multicolumn{2}{c|}{mass/MeV} & L1L1 & L1L2 & L2L2 & L1L1 & L1L2 & L2L2 & L1L1 & L1L2 & L2L2 \\
+%         \midrule
+%         70 & data & \qty{62.85}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.02}{\%} & \qty{0.38}{\%} & \qty{0.65}{\%} & \qty{0.003}{\%} & \qty{0.007}{\%} & \qty{0.022}{\%} \\
+%         70 & \ap & \qty{79.10}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.49}{\%} & \qty{9.39}{\%} & \qty{30.13}{\%} & \qty{0.109}{\%} & \qty{6.492}{\%} & \qty{23.920}{\%} \\
+%         \hline
+%         80 & data & \qty{71.88}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.05}{\%} & \qty{0.37}{\%} & \qty{0.75}{\%} & \qty{0.005}{\%} & \qty{0.006}{\%} & \qty{0.008}{\%} \\
+%         80 & \ap & \qty{87.37}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{1.63}{\%} & \qty{14.51}{\%} & \qty{35.61}{\%} & \qty{0.592}{\%} & \qty{11.288}{\%} & \qty{29.048}{\%} \\
+%         \hline
+%         90 & data & \qty{77.02}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.06}{\%} & \qty{0.38}{\%} & \qty{0.80}{\%} & \qty{0.002}{\%} & \qty{0.002}{\%} & \qty{0.005}{\%} \\
+%         90 & \ap & \qty{91.21}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{4.31}{\%} & \qty{18.92}{\%} & \qty{37.63}{\%} & \qty{2.716}{\%} & \qty{15.285}{\%} & \qty{31.048}{\%}\\
+%         \hline
+%         100 & data & \qty{79.87}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.06}{\%} & \qty{0.37}{\%} & \qty{0.65}{\%} & \qty{0.004}{\%} & \qty{0.004}{\%} & \qty{0.013}{\%} \\
+%         100 & \ap & \qty{92.76}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{7.88}{\%} & \qty{22.11}{\%} & \qty{38.89}{\%} & \qty{5.975}{\%} & \qty{18.412}{\%} & \qty{32.580}{\%} \\
+%         \hline
+%         110 & data & \qty{81.62}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.05}{\%} & \qty{0.32}{\%} & \qty{0.72}{\%} & \qty{0.001}{\%} & \qty{0.004}{\%} & \qty{0.009}{\%} \\
+%         110 & \ap & \qty{94.36}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{8.84}{\%} & \qty{24.05}{\%} & \qty{38.63}{\%} & \qty{7.096}{\%} & \qty{20.199}{\%} & \qty{32.893}{\%} \\
+%         \hline
+%         120 & data & \qty{83.23}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.04}{\%} & \qty{0.30}{\%} & \qty{0.73}{\%} & \qty{0.003}{\%} & \qty{0.002}{\%} & \qty{0.023}{\%} \\
+%         120 & \ap & \qty{94.64}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{11.09}{\%} & \qty{24.94}{\%} & \qty{38.13}{\%} & \qty{9.223}{\%} & \qty{21.197}{\%} & \qty{32.727}{\%} \\
+%         \hline
+%         130 & data & \qty{84.42}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.05}{\%} & \qty{0.25}{\%} & \qty{0.67}{\%} & \qty{0.002}{\%} & \qty{0.003}{\%} & \qty{0.023}{\%} \\
+%         130 & \ap & \qty{95.18}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{12.88}{\%} & \qty{25.82}{\%} & \qty{37.44}{\%} & \qty{11.033}{\%} & \qty{22.141}{\%} & \qty{32.191}{\%} \\
+%         \hline
+%         140 & data & \qty{85.67}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{0.04}{\%} & \qty{0.27}{\%} & \qty{0.62}{\%} & \qty{0.001}{\%} & \qty{0.000}{\%} & \qty{0.000}{\%} \\
+%         140 & \ap & \qty{95.90}{\%} & \qty{100.0}{\%} & \qty{100.0}{\%} & \qty{14.39}{\%} & \qty{26.43}{\%} & \qty{37.80}{\%} & \qty{12.566}{\%} & \qty{22.724}{\%} & \qty{32.593}{\%} \\
+%         \hline
+%         150 & data & \qty{86.69}{\%} & \qty{75.24}{\%} & \qty{100.0}{\%} & \qty{0.04}{\%} & \qty{0.29}{\%} & \qty{0.67}{\%} & \qty{0.002}{\%} & \qty{0.000}{\%} & \qty{0.014}{\%}\\
+%         150 & \ap & \qty{96.18}{\%} & \qty{92.82}{\%} & \qty{100.0}{\%} & \qty{16.99}{\%} & \qty{27.87}{\%} & \qty{36.48}{\%} & \qty{15.142}{\%} & \qty{22.100}{\%} & \qty{31.800}{\%}\\
+%         \hline
+%         160 & data & \qty{87.34}{\%} & \qty{75.88}{\%} & \qty{100.0}{\%} & \qty{0.05}{\%} & \qty{0.30}{\%} &\qty{0.39}{\%}  & \qty{0.001}{\%} & \qty{0.002}{\%} & \qty{0.000}{\%}\\
+%         160 & \ap & \qty{96.56}{\%} & \qty{91.89}{\%} & \qty{100.0}{\%} & \qty{19.59}{\%} & \qty{27.97}{\%} & \qty{35.17}{\%} & \qty{17.578}{\%} & \qty{22.452}{\%} & \qty{30.886}{\%} \\
+%         \hline
+%         170 & data & \qty{88.02}{\%} & \qty{76.65}{\%} & \qty{100.0}{\%} & \qty{0.05}{\%} & \qty{0.23}{\%} & \qty{0.45}{\%} & \qty{0.003}{\%} & \qty{0.002}{\%} & \qty{0.025}{\%}\\
+%         170 & \ap & \qty{97.08}{\%} & \qty{91.86}{\%} & \qty{100.0}{\%} & \qty{20.22}{\%} & \qty{27.52}{\%} & \qty{35.42}{\%} & \qty{18.382}{\%} & \qty{22.328}{\%} & \qty{30.329}{\%} \\
+%         \hline
+%         180 & data & \qty{88.64}{\%} & \qty{77.19}{\%} & \qty{100.0}{\%} & \qty{0.06}{\%} & \qty{0.24}{\%} & \qty{0.43}{\%} & \qty{0.002}{\%} & \qty{0.005}{\%} & \qty{0.033}{\%}\\
+%         180 & \ap & \qty{97.22}{\%} & \qty{94.36}{\%} & \qty{100.0}{\%} & \qty{20.50}{\%} & \qty{27.22}{\%} & \qty{33.41}{\%} & \qty{18.752}{\%} & \qty{22.178}{\%} & \qty{29.425}{\%}\\
+%         \bottomrule
+%     \end{tabular}
+%     }
+%     \caption[Selection efficiencies of $\min|y_0|$-style cuts per mass]{Selection efficiencies of $\min|y_0|$-style cuts per mass. The selection efficiencies are given relative to a preselected sample in a given hit category and mass window with $\psum > \qty{2.8}{GeV}$ and $z_{\rm vtx} > z_{\rm target}$. The total selection efficiency is determined after applying the full tight selection, including \gls{vps} and $\max(y0_{\rm err})$ cuts.}
+%     \label{tab:tight_selection:intuition:ap:miny0:efficiency}
+% \end{table}
+
+% \begin{figure}[H]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/tight_efficiency__l1l1_mass_window_min_y0.pdf}
+%         \caption{L1L1}
+%         \label{fig:tight_selection:intuition:miny0eff:l1l1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/tight_efficiency__l1l2_mass_window_miny0.pdf}
+%         \caption{L1L2}
+%         \label{fig:tight_selection:intuition:miny0eff:l1l2}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/miny0/tight_efficiency__l2l2_mass_window_miny0.pdf}
+%         \caption{L2L2}
+%         \label{fig:tight_selection:intuition:miny0eff:l2l2}
+%     \end{subfigure}%
+%     \caption{Combined selection efficiency of $\min|y_0|$ tight selection.}
+%     \label{fig:tight_selection:intuition:miny0eff}
+% \end{figure}
+
+% \paragraph{Zero-Background Region}
+% \begin{table}[htb]
+%     \centering
+%     \resizebox{\linewidth}{!}{
+%     \begin{tabular}{c|c|ccccc}
+%         \toprule
+%         & & \multicolumn{5}{c}{$N_{\ap}$} \\
+%         mass/MeV & $(\min|y_0|)_{\rm cut}$ & $\varepsilon^2=\num{1e-10}$ & $\varepsilon^2=\num{5.2e-10}$ & $\varepsilon^2=\num{2.7e-09}$ & $\varepsilon^2=\num{1.4e-08}$ & $\varepsilon^2=\num{7.2e-08}$ \\
+%         \midrule
+%         70 & 0.2828 & 0 & 0 & 0 & 0 & 0 \\
+%         80 & 0.3232 & 1.376e-06 & 1.496e-05 & 0.0001408 & 5.332e-05 & 5.345e-12 \\
+%         90 & 0.2828 & 2.287e-05 & 0.0002475 & 0.002199 & 0.0005421 & 8.791e-11 \\
+%         100 & 0.303 & 6.943e-05 & 0.0006829 & 0.005013 & 0.0005086 & 7.583e-12 \\
+%         110 & 0.2626 & 0.0002383 & 0.002546 & 0.01735 & 0.001556 & 4.29e-11 \\
+%         120 & 0.303 & 0.0002735 & 0.00302 & 0.01511 & 0.0003671 & 2.484e-14 \\
+%         130 & 0.3232 & 0.0003409 & 0.003853 & 0.01467 & 0.0001275 & 2.447e-16 \\
+%         140 & 0.2828 & 0.000491 & 0.006056 & 0.02092 & 0.0002074 & 4.937e-15 \\
+%         150 & 0.303 & 0.0005039 & 0.005997 & 0.01547 & 5.486e-05 & 7.335e-17 \\
+%         160 & 0.303 & 0.0005312 & 0.006309 & 0.01313 & 2.763e-05 & 3.214e-18 \\
+%         170 & 0.2424 & 0.0006453 & 0.00775 & 0.01708 & 0.0001019 & 3.878e-14 \\
+%         180 & 0.2424 & 0.0005896 & 0.007055 & 0.01281 & 5.056e-05 & 4.296e-17 \\
+%         \bottomrule
+%     \end{tabular}
+%     }
+%     \caption{Caption}
+%     \label{tab:placeholder}
+% \end{table}
+
+% \subsubsection{Optimizing $\min \frac{|y_0|}{y0_{\rm err}}$-based cuts}\label{sec:tight_selection:intuition:ap:miny0err}
+
+% Instead of applying a fixed cut on the vertical impact parameter uncertainty $y0_{\rm err}$, the vertical impact parameter and its error can be combined into a new selection variable $\min\frac{|y_0|}{y0_{\rm err}}$.
+% Prior to optimizing this selection, the hit category, mass window, and \gls{vps} cuts are applied.
+% $\min\frac{|y_0|}{y0_{\rm err}}$ cut values in the range
+% \begin{equation*}
+%     \min\frac{|y_0|}{y0_{\rm err}} > 5.2 + i\times 0.2 ~\text{for}~i=0,...,13
+% \end{equation*}
+% and \psum cut values in 
+% \begin{equation*}
+%     \psum > \qty{2.8}{GeV}  + j\times \qty{0.1}{GeV}~\text{for}~j=0,...,6
+% \end{equation*}
+% are tested for each mass and $\varepsilon^2$ combination.
+% Again, the significance of each cut combination and a combined measure of performance are determined to evaluate each cut combination.
+
+% \begin{table}[htb]
+%     \centering
+%     % \resizebox{\linewidth}{!}{
+%         \begin{tabular}{c|cc|cc|cc}
+%             \toprule
+%             & \multicolumn{2}{c}{L1L1} & \multicolumn{2}{c}{L1L2} & \multicolumn{2}{c}{L2L2} \\
+%             mass/MeV & $\min\frac{|y_0|}{y0_{\rm err}}$ & \psum/GeV & $\min\frac{|y_0|}{y0_{\rm err}}$ & \psum/GeV & $\min\frac{|y_0|}{y0_{\rm err}}$ & \psum/GeV \\
+%             \midrule
+%             70 & 7.0 & 2.8 & 7.0 & 3.0 & 7.2 & 3.0 \\
+%             80 & 7.0 & 2.8 & 7.0 & 3.0 & 7.2 & 3.0 \\
+%             90 & 7.0 & 2.8 & 7.2 & 3.1 & 7.2 & 3.0 \\
+%             100 & 7.2 & 2.8 & 7.2 & 3.1 & 7.2 & 3.0 \\
+%             110 & 7.2 & 2.8 & 7.2 & 3.1 & 7.6 & 3.0 \\
+%             120 & 7.2 & 2.8 & 7.2 & 3.1 & 7.6 & 3.0 \\
+%             130 & 7.2 & 2.8 & 7.0 & 3.1 & 7.6 & 3.0 \\
+%             140 & 7.2 & 3.2 & 7.0 & 3.1 & 7.6 & 3.0 \\
+%             150 & 7.2 & 3.2 & 7.0 & 3.1 & 7.2 & 3.0 \\
+%             160 & 7.2 & 3.2 & 7.0 & 3.1 & 7.2 & 3.0 \\
+%             170 & 7.2 & 3.2 & 7.0 & 3.1 & 7.2 & 3.0 \\
+%             180 & 7.2 & 3.2 & 7.0 & 3.1 & 7.2 & 3.0 \\
+%             \midrule
+%             fixed cuts & \multicolumn{2}{c|}{${\rm VPS} < 2.0$} & \multicolumn{2}{c|}{${\rm VPS} < 2.0$} & \multicolumn{2}{c}{${\rm VPS} < 2.5$} \\
+%             \bottomrule
+%         \end{tabular}
+%     % }
+%     \caption[Smoothed $\min\frac{|y_0|}{y0_{\rm err}}$-style cuts]{Smoothed $\min\frac{|y_0|}{y0_{\rm err}}$-style cuts. The last row contains selections that are applied for all masses.}
+%     \label{tab:tight_selection:ap:miny0y0err_cuts}
+% \end{table}
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/displaced_yield_2d__l1l1_mass_window_VPS.pdf}
+%         \caption{L1L1}
+%         \label{fig:tight_selection:intuition:ap:miny0y0err:signal_yield:l1l1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/displaced_yield_2d__l1l2_mass_window_VPS.pdf}
+%         \caption{L1L2}
+%         \label{fig:tight_selection:intuition:ap:miny0y0err:signal_yield:l1l2}
+%     \end{subfigure}
+%     \centering
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/displaced_yield_2d__l2l2_mass_window_VPS.pdf}
+%         \caption{L2L2}
+%         \label{fig:tight_selection:intuition:ap:miny0y0err:signal_yield:l2l2}
+%     \end{subfigure}%
+%     \caption{Signal yield}
+%     \label{fig:tight_selection:intuition:ap:miny0y0err:signal_yield}
+% \end{figure}
+
+% \begin{table}[htb]
+%     \centering
+%     \begin{tabular}{cc|cccccccccccc}
+%         \toprule
+%         & mass/MeV & 70 & 80 & 90 & 100 & 110 & 120 & 130 & 140 & 150 & 160 & 170 & 180 \\
+%         \midrule
+%          & L1L1 & 2 & 2 & 7 & 2 & 4 & 3 & 7 & 3 & 4 & 1 & 1 & 0 \\
+%         $N_{\rm bkg}$ & L1L2 & 2 & 4 & 1 & 4 & 3 & 5 & 0 & 1 & 0 & 0 & 0 & 0 \\
+%         & L2L2 & 6 & 2 & 2 & 3 & 2 & 2 & 1 & 1 & 1 & 0 & 0 & 0 \\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{Background yields}
+%     \label{tab:tight_selection:intuition:ap:miny0y0err:bkg_yield}
+% \end{table}
+
+% The final selection for $\min\frac{|y_0|}{y0_{\rm err}}$-style cuts is given in \Cref{tab:tight_selection:ap:miny0y0err_cuts}.
+% The resulting \qty{1}{\%} signal yields are shown in \Cref{fig:tight_selection:intuition:ap:miny0y0err:signal_yield}, and \Cref{tab:tight_selection:intuition:ap:miny0y0err:bkg_yield} summarizes the remaining background contribution.
+% \Cref{fig:tight_selection:intuition:ap:miny0y0err:miny0y0err:signal_bkg_dstns,fig:tight_selection:intuition:ap:miny0y0err:psum:signal_bkg_dstns} show the $\min\frac{|y_0|}{y0_{\rm err}}$ (\psum) distributions for data and \ap MC after applying all other cuts for a selection of mass bins in the L1L1 sample.
+
+% \begin{figure}[H]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/L1L1_diagnostics/data_ap_min_y0_y0err_80MeV.pdf}
+%         \caption{$m_{\ap}=\qty{80}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/L1L1_diagnostics/data_ap_min_y0_y0err_120MeV.pdf}
+%         \caption{$m_{\ap}=\qty{120}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/L1L1_diagnostics/data_ap_min_y0_y0err_160MeV.pdf}
+%         \caption{$m_{\ap}=\qty{160}{GeV}$}
+%     \end{subfigure}%
+%     \caption{Unit-normalized N-1 plot of $\min\frac{|y_0|}{y0_{\rm err}}$ distribution for L1L1 for various mass bins.}
+% \label{fig:tight_selection:intuition:ap:miny0y0err:miny0y0err:signal_bkg_dstns}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/L1L1_diagnostics/data_ap_psum_80MeV.pdf}
+%         \caption{$m_{\ap}=\qty{80}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/L1L1_diagnostics/data_ap_psum_120MeV.pdf}
+%         \caption{$m_{\ap}=\qty{120}{GeV}$}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/L1L1_diagnostics/data_ap_psum_160MeV.pdf}
+%         \caption{$m_{\ap}=\qty{160}{GeV}$}
+%     \end{subfigure}%
+%     \caption{Unit-normalized N-1 plot of \psum distribution for L1L1 for various mass bins.}
+%     \label{fig:tight_selection:intuition:ap:miny0y0err:psum:signal_bkg_dstns}
+% \end{figure}
+
+% The selection efficiency for each tight selection cut is determined.
+% \Cref{tab:tight_selection:intuition:ap:miny0y0err:efficiency} summarizes the selection efficiency of the \psum cut and $\min\frac{|y_0|}{y0_{\rm err}}$ cut, as well as the total efficiency of the tight selection in each mass window.
+% All efficiencies are given relative to a preselected sample in a given hit category and mass window with $\psum > \qty{2.8}{GeV}$ and $z_{\rm vtx} > z_{\rm target}$.
+% The total efficiency includes all tight cuts, and shows the combined effect of the vertex projection cut, \psum and $\min\frac{|y_0|}{y0_{\rm err}}$ cuts as listed in \Cref{tab:tight_selection:ap:miny0y0err_cuts}.
+
+
+% \begin{table}[htb]
+%     \centering
+%     \resizebox{\linewidth}{!}{
+%     \begin{tabular}{cc|ccc|ccc|ccc}
+%         \toprule
+%         & & \multicolumn{3}{c|}{\psum} & \multicolumn{3}{c|}{$\min\frac{|y_0|}{y0_{\rm err}}$} & \multicolumn{3}{c}{total} \\
+%         \multicolumn{2}{c|}{mass/MeV} & L1L1 & L1L2 & L2L2 & L1L1 & L1L2 & L2L2 & L1L1 & L1L2 & L2L2 \\
+%         \midrule
+%         70 & data & \qty{100.0}{\%} & \qty{74.52}{\%} & \qty{83.81}{\%} & \qty{0.09}{\%} & \qty{0.07}{\%} & \qty{0.08}{\%} & \qty{0.003}{\%} & \qty{0.001}{\%} & \qty{0.015}{\%}\\
+%         70 & \ap & \qty{100.0}{\%} & \qty{89.12}{\%} & \qty{93.74}{\%} & \qty{0.99}{\%} & \qty{8.03}{\%} & \qty{28.21}{\%} & \qty{0.694}{\%} & \qty{4.883}{\%} & \qty{21.488}{\%}\\
+%         \hline
+%         80 & data & \qty{100.0}{\%} & \qty{80.80}{\%} & \qty{86.97}{\%} & \qty{0.03}{\%} & \qty{0.05}{\%} & \qty{0.06}{\%} & \qty{0.002}{\%} & \qty{0.002}{\%} & \qty{0.004}{\%}\\
+%         80 & \ap & \qty{100.0}{\%} & \qty{92.65}{\%} & \qty{94.14}{\%} & \qty{2.28}{\%} & \qty{14.22}{\%} & \qty{35.21}{\%} & \qty{1.980}{\%} & \qty{10.441}{\%} & \qty{28.333}{\%}\\
+%         \hline
+%         90 & data & \qty{100.0}{\%} & \qty{75.11}{\%} & \qty{88.22}{\%} & \qty{0.03}{\%} & \qty{0.04}{\%} & \qty{0.06}{\%} & \qty{0.005}{\%} & \qty{0.000}{\%} & \qty{0.005}{\%}\\
+%         90 & \ap & \qty{100.0}{\%} & \qty{91.27}{\%} & \qty{93.48}{\%} & \qty{5.90}{\%} & \qty{18.92}{\%} & \qty{38.22}{\%} & \qty{5.372}{\%} & \qty{14.053}{\%} & \qty{31.654}{\%}\\
+%         \hline
+%         100 & data & \qty{100.0}{\%} & \qty{77.17}{\%} & \qty{89.07}{\%} & \qty{0.02}{\%} & \qty{0.02}{\%} & \qty{0.05}{\%} & \qty{0.001}{\%} & \qty{0.002}{\%} & \qty{0.010}{\%}\\
+%         100 & \ap & \qty{100.0}{\%} & \qty{92.00}{\%} & \qty{97.37}{\%} & \qty{9.44}{\%}  & \qty{22.58}{\%} & \qty{39.62}{\%} & \qty{8.747}{\%} & \qty{17.633}{\%} & \qty{33.229}{\%}\\
+%         \hline
+%         110 & data & \qty{100.0}{\%} & \qty{78.84}{\%} & \qty{89.53}{\%} & \qty{0.02}{\%} & \qty{0.02}{\%} & \qty{0.07}{\%} & \qty{0.002}{\%} & \qty{0.002}{\%} & \qty{0.009}{\%}\\
+%         110 & \ap & \qty{100.0}{\%} & \qty{93.68}{\%} & \qty{98.11}{\%} & \qty{12.26}{\%} & \qty{24.98}{\%} & \qty{38.92}{\%} & \qty{11.421}{\%} & \qty{19.869}{\%} & \qty{33.067}{\%}\\
+%         \hline
+%         120 & data & \qty{100.0}{\%} & \qty{80.11}{\%} & \qty{90.46}{\%} & \qty{0.01}{\%} & \qty{0.02}{\%} & \qty{0.04}{\%} & \qty{0.002}{\%} & \qty{0.003}{\%} & \qty{0.017}{\%}\\
+%         120 & \ap & \qty{100.0}{\%} & \qty{93.69}{\%} & \qty{97.98}{\%} & \qty{14.67}{\%} & \qty{26.05}{\%} & \qty{38.76}{\%} & \qty{13.754}{\%} & \qty{21.117}{\%} & \qty{33.203}{\%}\\
+%         \hline
+%         130 & data & \qty{100.0}{\%} & \qty{81.39}{\%} & \qty{91.18}{\%} & \qty{0.02}{\%} & \qty{0.02}{\%} & \qty{0.03}{\%} & \qty{0.004}{\%} & \qty{0.000}{\%} & \qty{0.008}{\%}\\
+%         130 & \ap & \qty{100.0}{\%} & \qty{94.89}{\%} & \qty{98.85}{\%} & \qty{16.61}{\%} & \qty{27.63}{\%} & \qty{37.66}{\%} & \qty{15.622}{\%} & \qty{22.746}{\%} & \qty{32.815}{\%}\\
+%         \hline
+%         140 & data & \qty{69.26}{\%} & \qty{82.08}{\%} & \qty{91.18}{\%} & \qty{0.01}{\%} & \qty{0.02}{\%} & \qty{0.07}{\%} & \qty{0.002}{\%} & \qty{0.001}{\%} & \qty{0.010}{\%}\\
+%         140 & \ap & \qty{89.76}{\%} & \qty{95.39}{\%} & \qty{98.14}{\%} & \qty{18.06}{\%} & \qty{28.22}{\%} & \qty{37.66}{\%} & \qty{14.855}{\%} & \qty{23.433}{\%} & \qty{32.745}{\%}\\
+%         \hline
+%         150 & data & \qty{70.84}{\%} & \qty{82.65}{\%} & \qty{91.08}{\%} & \qty{0.01}{\%} & \qty{0.02}{\%} & \qty{0.06}{\%} & \qty{0.003}{\%} & \qty{0.000}{\%} & \qty{0.014}{\%}\\
+%         150 & \ap & \qty{90.09}{\%} & \qty{95.57}{\%} & \qty{98.85}{\%} & \qty{19.04}{\%} & \qty{28.53}{\%} & \qty{36.93}{\%} & \qty{16.022}{\%} & \qty{23.965}{\%} & \qty{32.291}{\%}\\
+%         \hline
+%         160 & data & \qty{71.87}{\%} & \qty{83.29}{\%} & \qty{92.13}{\%} & \qty{0.01}{\%} & \qty{0.01}{\%} & \qty{0.02}{\%} & \qty{0.001}{\%} & \qty{0.000}{\%} & \qty{0.000}{\%}\\
+%         160 & \ap & \qty{90.08}{\%} & \qty{94.88}{\%} & \qty{98.66}{\%} & \qty{19.90}{\%} & \qty{28.60}{\%} & \qty{35.61}{\%} & \qty{16.889}{\%} & \qty{24.154}{\%} & \qty{31.231}{\%}\\
+%         \hline
+%         170 & data & \qty{73.01}{\%} & \qty{84.00}{\%} & \qty{92.55}{\%} & \qty{0.01}{\%} & \qty{0.01}{\%} & \qty{0.03}{\%} & \qty{0.001}{\%} & \qty{0.000}{\%} & \qty{0.000}{\%}\\
+%         170 & \ap & \qty{91.91}{\%} & \qty{95.15}{\%} & \qty{98.10}{\%} & \qty{20.48}{\%} & \qty{28.09}{\%} & \qty{34.98}{\%} & \qty{17.686}{\%} & \qty{23.902}{\%} & \qty{30.797}{\%}\\
+%         \hline
+%         180 & data & \qty{74.07}{\%} & \qty{84.525}{\%} & \qty{92.60}{\%} & \qty{0.00}{\%} & \qty{0.01}{\%} & \qty{0.07}{\%} & \qty{0.000}{\%} & \qty{0.000}{\%} & \qty{0.000}{\%}\\
+%         180 & \ap & \qty{92.20}{\%} & \qty{96.68}{\%} & \qty{99.37}{\%} & \qty{20.67}{\%} & \qty{27.80}{\%} & \qty{33.82}{\%} & \qty{18.009}{\%} & \qty{23.654}{\%} & \qty{29.765}{\%}\\
+%         \bottomrule
+%     \end{tabular}
+%     }
+%     \caption[Selection efficiencies of $\min\frac{|y_0|}{y0_{\rm err}}$-style cuts per mass.]{Selection efficiencies of $\min\frac{|y_0|}{y0_{\rm err}}$-style cuts per mass. The selection efficiencies are given relative to a preselected sample in a given hit category and mass window with $\psum > \qty{2.8}{GeV}$ and $z_{\rm vtx} > z_{\rm target}$. The total selection efficiency is determined after applying the full tight selection, including \gls{vps} cuts.}
+%     \label{tab:tight_selection:intuition:ap:miny0y0err:efficiency}
+% \end{table}
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/tight_efficiency__l1l1_mass_window_miny0err.pdf}
+%         \caption{L1L1}
+%         \label{fig:tight_selection:intuition:miny0y0erreff:l1l1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/tight_efficiency__l1l2_mass_window_miny0err.pdf}
+%         \caption{L1L2}
+%         \label{fig:tight_selection:intuition:miny0y0erreff:l1l2}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/min_y0_y0err/tight_efficiency__l2l2_mass_window_miny0err.pdf}
+%         \caption{L2L2}
+%         \label{fig:tight_selection:intuition:miny0y0erreff:l2l2}
+%     \end{subfigure}%
+%     \caption{Combined selection efficiency of $\min\frac{|y_0|}{y0_{\rm err}}$ tight selection.}
+%     \label{fig:tight_selection:intuition:miny0y0erreff}
+% \end{figure}
+
+% \clearpage
+% \subsubsection{$z_{\rm vtx}$-binned Selection}\label{sec:tight_selection:intuition:ap:zbinned}
+
+% Lastly, a selection inspired by the original displaced \ap analysis is explored in which sloped cuts in $y_0/y0_{\rm err}$ vs $z_{\rm vtx}$ are applied to the datasets.
+% From the other optimization efforts, it has become evident that $y_0/y0_{\rm err}$ has slightly higher discriminating power between signal and background than $y_0$ alone.
+% Therefore, a sloped cut in $y_0/y0_{\rm err}$ vs $z_{\rm vtx}$ rather than a cut in $y_0$ vs $z_{\rm vtx}$ has been chosen.
+
+% To determine a reasonable slope and offset for the $y_0/y0_{\rm err}$ cut, each \ap signal sample is divided into four sub-samples: electron and positron tracks with $y_0 > 0$ or $y_0 < 0$.
+% Within each sub-sample, the data is binned in $z_{\rm vtx}$ such that each bin contains approximately the same number of events.
+% Then, within each bin, the $y_0/y0_{\rm err}$ cut value is found that preserves a given amount, e.g. \qty{95}{\%}, of the signal.
+% For a fixed mass hypothesis, this process of determining the bin-by-bin cut values is repeated for each investigated coupling $\varepsilon$.
+% This is illustrated in \Cref{fig:tight_selection:intuition:zbinned:quantiles}, where the points indicate the cut position as a function of $z_{\rm vtx}$.
+% The color of the markers indicates the $\varepsilon^2$ that was used to reweigh this sample before determining the cut value.
+% In most $z_{\rm vtx}$-bins, the $y_0/y0_{\rm err}$ cut values for different $\varepsilon^2$ are very close, and the points appear to lie on top of each other.
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/ele_pos_y0_y0err_cut_vs_vertex_pos_z.pdf}
+%         \caption{Electron, $y_0 > 0$}
+%         \label{fig:tight_selection:intuition:zbinned:quantiles:ele_pos}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/pos_pos_y0_y0err_cut_vs_vertex_pos_z.pdf}
+%         \caption{Positron, $y_0 > 0$}
+%         \label{fig:tight_selection:intuition:zbinned:quantiles:pos_pos}
+%     \end{subfigure}
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/ele_neg_y0_y0err_cut_vs_vertex_pos_z.pdf}
+%         \caption{Electron, $y_0 < 0$}
+%         \label{fig:tight_selection:intuition:zbinned:quantiles:ele_neg}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.49\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/pos_neg_y0_y0err_cut_vs_vertex_pos_z.pdf}
+%         \caption{Positron, $y_0 < 0$}
+%         \label{fig:tight_selection:intuition:zbinned:quantiles:pos_neg}
+%     \end{subfigure}%
+%     \caption[Illustration of sloped $y_0/y0_{\rm err}$ cuts using \qty{120}{MeV} \ap MC in the L1L1 hit category]{Illustration of sloped $y_0/y0_{\rm err}$ cuts using \qty{120}{MeV} \ap MC in the L1L1 hit category. For each sub-sample, multiple $y_0/y0_{\rm err}$ cutoffs are determined as a function of $\varepsilon$. Linear fits corresponding to different `selection efficiencies' are included as well.}
+%     \label{fig:tight_selection:intuition:zbinned:quantiles}
+% \end{figure}
+
+% Lastly, a linear function
+% \begin{equation}
+%     \left(\frac{y_0}{y0_{\rm err}}\right)_{\rm cut}(z_{\rm vtx}) = m \times \frac{z_{\rm vtx}}{\qty{1}{mm}} + b
+% \end{equation}
+% is fit to the $\frac{y_0}{y0_{\rm err}}$ cut values in each $z_{\rm vtx}$ bin for all $\varepsilon$ combined.
+% Here, the very first and last bins are excluded from the fit.
+% This is because the first bin contains mostly prompt events, and the last bin spans too large a $z_{\rm vtx}$ range to be meaningful because of low statistics.
+% An example of the fits is also included in \Cref{fig:tight_selection:intuition:zbinned:quantiles}, where multiple cut fractions are tested, as indicated by the different colored lines.
+% The procedure is repeated for each mass.
+% The fit results for the \qty{80}{\%} cuts in the L1L1 hit category are given in \Cref{tab:tight_selection:intuition:zbinned:fits}.
+
+% \begin{table}[htb]
+%     \centering
+%     \begin{tabular}{c|cc|cc|cc|cc}
+%         \toprule
+%         & \multicolumn{4}{c|}{electron} & \multicolumn{4}{c}{positron} \\
+%         & \multicolumn{2}{c|}{$y_0 > 0$} & \multicolumn{2}{c|}{$y_0 < 0$} & \multicolumn{2}{c|}{$y_0 > 0$} & \multicolumn{2}{c}{$y_0 < 0$} \\
+%         mass/MeV & $(s_{y_0})_{+}^{e^-}$ & $(y_0^{\rm offset})_{+}^{e^-}$ & $(s_{y_0})_{-}^{e^-}$ & $(y_0^{\rm offset})_{-}^{e^-}$ & $(s_{y_0})_{+}^{e^+}$ & $(y_0^{\rm offset})_{+}^{e^+}$ & $(s_{y_0})_{-}^{e^+}$ & $(y_0^{\rm offset})_{-}^{e^+}$ \\
+%         \midrule
+%         70 & 0.52 & 0.20 & -0.83 & 0.06 & 0.40 & 0.28 & -0.67 & -0.08\\
+%         80 & 0.62 & 0.04 & -1.02 & 0.22 & 0.43 & 0.38 & -0.90 & 0.20 \\
+%         90 & 0.60 & 0.32 & -1.06 & -0.03 & 0.53 & 0.30 & -1.06 & 0.24\\
+%         100 & 0.70 & 0.15 & -1.17 & 0.14 & 0.58 & 0.34 & -1.09 & 0.03\\
+%         110 & 0.68 & 0.37 & -1.26 & 0.14 & 0.59 & 0.51 & -1.27 & 0.57\\
+%         120 & 0.79 & 0.12 & -1.36 & 0.24 & 0.73 & 0.09 & -1.23 & -0.14 \\
+%         130 & 0.83 & 0.03 & -1.41 & 0.28 & 0.69 & 0.55 & -1.44 & 0.55\\
+%         140 & 0.89 & 0.20 & -1.40 & 0.23 & 0.80 & 0.24 & -1.40 & 0.42\\
+%         150 & 1.02 & -0.32 & -1.42 & -0.58 & 0.90 & -0.30 & -1.51 & 0.833\\
+%         160 & 1.02 & 0.03 & -1.60 & 0.50 & 0.89 & 0.10 & -1.57 & 0.87 \\
+%         170 & 1.08 & -0.36 & -1.69 & 0.35 & 1.09 & -0.64 & -1.39 & -0.14\\
+%         180 & 1.22 & -1.22 & -1.51 & -0.30 & 1.01 & -0.32 & -1.66 & 0.85\\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{Fit results for all `\qty{80}{\%}' $y_0/y0_{\rm err}$ slope cuts in the L1L1 hit category.}
+%     \label{tab:tight_selection:intuition:zbinned:fits}
+% \end{table}
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/data_ap_vertex.pos_z_120MeV_q0.85_l1l1.pdf}
+%         \caption{85\% cut}
+%         \label{fig:tight_selection:intuition:zbinned:signal_bkg_z:85}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/data_ap_vertex.pos_z_120MeV_q0.8_l1l1.pdf}
+%         \caption{80\% cut}
+%         \label{fig:tight_selection:intuition:zbinned:signal_bkg_z:80}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/data_ap_vertex.pos_z_120MeV_q0.75l1l1.pdf}
+%         \caption{75\% cut}
+%         \label{fig:tight_selection:intuition:zbinned:signal_bkg_z:75}
+%     \end{subfigure}%
+%     \caption{Effect of the sloped $y_0/y0_{\rm err}$ cut on the signal and background $z_{\rm vtx}$ distributions in the \qty{120}{MeV} mass window for the L1L1 hit category.}
+%     \label{fig:tight_selection:intuition:zbinned:signal_bkg_z}
+% \end{figure}
+
+% Since it is necessary to remove as many long-lived backgrounds from the data sample as possible, the strictest possible $y_0/y0_{\rm err}$ cut is chosen.
+% \Cref{fig:tight_selection:intuition:zbinned:signal_bkg_z} highlights the effect of different cut `level' on the background and signal samples.
+% If the $y_0/y0_{\rm err}$ slope cut is too aggressive, it starts shaping the signal samples, as seen in \Cref{fig:tight_selection:intuition:zbinned:signal_bkg_z:75}.
+% At \qty{80}{\%}, the shape of the signal distributions is not fundamentally changed from the uncut version, and some more background events are removed from the data sample than for \qty{85}{\%}, for example.
+% Therefore, the \qty{80}{\%} cut level is chosen.
+% It is important to note that this cut level does not correspond to an actual cut efficiency.
+% \Cref{tab:tight_selection:intuition:zbinned:efficiency} contains the actual selection efficiencies of the `\qty{80}{\%}' cut.
+% The effect of this cut for different hit categories is shown in \Cref{fig:tight_selection:intuition:zbinned:signal_bkg_z}.
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/data_ap_vertex.pos_z_120MeV_q0.8_l1l1.pdf}
+%         \caption{L1L1}
+%         \label{fig:tight_selection:intuition:zbinned:signal_bkg_z:80l1l1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/data_ap_vertex.pos_z_120MeV_q0.8_l1l2.pdf}
+%         \caption{L1L2}
+%         \label{fig:tight_selection:intuition:zbinned:signal_bkg_z:80l1l2}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/data_ap_vertex.pos_z_120MeV_q0.8_l2l2.pdf}
+%         \caption{L2L2}
+%         \label{fig:tight_selection:intuition:zbinned:signal_bkg_z:80l2l2}
+%     \end{subfigure}%
+%     \caption{Effect of the sloped \qty{80}{\%} $y_0/y0_{\rm err}$ cut on the signal and background $z_{\rm vtx}$ distributions in the \qty{120}{MeV} mass window.}
+%     \label{fig:tight_selection:intuition:zbinned:signal_bkg_z}
+% \end{figure}
+
+% \begin{table}[htb]
+%     \centering
+%     \begin{tabular}{cc|ccc}
+%         \toprule
+%         &  & \multicolumn{3}{c}{sloped $y_0$ cut} \\
+%         \multicolumn{2}{c|}{mass/MeV} & L1L1 & L1L2 & L2L2 \\
+%         \midrule
+%         70 & data & \qty{81.40}{\%} & \qty{83.41}{\%} & \qty{64.76}{\%} \\
+%         70 & \ap & \qty{80.88}{\%} & \qty{80.50}{\%} & \qty{61.78}{\%} \\
+%         \hline
+%         80 & data & \qty{83.40}{\%} & \qty{81.70}{\%} & \qty{61.70}{\%} \\
+%         80 & \ap & \qty{80.86}{\%} & \qty{82.22}{\%} & \qty{64.93}{\%} \\
+%         \hline
+%         90 & data & \qty{83.04}{\%} & \qty{89.96}{\%} & \qty{71.86}{\%} \\
+%         90 & \ap & \qty{82.56}{\%} & \qty{89.99}{\%} & \qty{64.44}{\%} \\
+%         \hline
+%         100 & data & \qty{85.79}{\%} & \qty{87.68}{\%} & \qty{94.00}{\%} \\
+%         100 & \ap & \qty{88.34}{\%} & \qty{85.13}{\%} & \qty{90.47}{\%} \\
+%         \hline
+%         110 & data & \qty{83.69}{\%} & \qty{85.51}{\%} & \qty{96.01}{\%} \\
+%         110 & \ap & \qty{86.91}{\%} & \qty{83.83}{\%} & \qty{92.44}{\%} \\
+%         \hline
+%         120 & data & \qty{90.01}{\%} & \qty{88.94}{\%} & \qty{98.39}{\%} \\
+%         120 & \ap & \qty{91.02}{\%} & \qty{89.06}{\%} & \qty{98.57}{\%} \\
+%         \hline
+%         130 & data & \qty{87.83}{\%} & \qty{96.78}{\%} & \qty{99.52}{\%} \\
+%         130 & \ap & \qty{92.39}{\%} & \qty{97.95}{\%} & \qty{98.24}{\%} \\
+%         \hline
+%         140 & data & \qty{91.71}{\%} & \qty{97.75}{\%} & \qty{99.87}{\%} \\
+%         140 & \ap & \qty{95.44}{\%} & \qty{95.95}{\%} & \qty{99.05}{\%} \\
+%         \hline
+%         150 & data & \qty{92.35}{\%} & \qty{99.30}{\%} & \qty{99.97}{\%} \\
+%         150 & \ap & \qty{95.70}{\%} & \qty{99.44}{\%} & \qty{98.31}{\%} \\
+%         \hline
+%         160 & data & \qty{94.96}{\%} & \qty{99.28}{\%} & \qty{99.98}{\%} \\
+%         160 & \ap & \qty{98.24}{\%} & \qty{97.77}{\%} & \qty{98.73}{\%} \\
+%         \hline
+%         170 & data & \qty{95.66}{\%} & \qty{99.05}{\%} & \qty{100.0}{\%} \\
+%         170 & \ap & \qty{98.47}{\%} & \qty{99.48}{\%} & \qty{98.94}{\%} \\
+%         \hline
+%         180 & data & \qty{95.90}{\%} & \qty{99.57}{\%} & \qty{100.0}{\%} \\
+%         180 & \ap & \qty{98.64}{\%} & \qty{99.67}{\%} & \qty{96.56}{\%} \\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{efficiency}
+%     \label{tab:tight_selection:intuition:zbinned:efficiency}
+% \end{table}
+
+% For this type of tight selection cut, the signal search is carried out in bins of $\qty{2}{mm}$ width along the $z$-axis. 
+% Since the sloped cut does not remove the prompt background peak, the $z_{\rm vtx} \leq \qty{5}{mm}$ is dominated by backgrounds.
+% Therefore, the proposed signal search windows start at \qty{6}{mm} and extend to \qty{14}{mm}.
+% The expected signal yield in each $z$ window is summarized in \Cref{fig:tight_selection:intuition:zbinned:sig_estimate}, the remaining backgrounds can be found in \Cref{fig:tight_selection:intuition:zbinned:bkg_estimate}. 
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/data_displaced_bkg_scatter_l1l1.pdf}
+%         \caption{L1L1}
+%         \label{fig:tight_selection:intuition:zbinned:bkg:l1l1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/data_displaced_bkg_scatter_l1l2.pdf}
+%         \caption{L1L2}
+%         \label{fig:tight_selection:intuition:zbinned:bkg:l1l2}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/data_displaced_bkg_scatter_l2l2.pdf}
+%         \caption{L2L2}
+%         \label{fig:tight_selection:intuition:zbinned:bkg:l2l2}
+%     \end{subfigure}%
+%     \caption{Background rates in each mass window for \qty{1}{\%} luminosity data for varying $z$-regions and hit categories.}
+%     \label{fig:tight_selection:intuition:zbinned:bkg_estimate}
+% \end{figure}
+
+% \begin{figure}[htb]
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_6.0_8.0_l1l1.pdf}
+%         \caption{L1L1, $6 < z < 8$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l1_r1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_6.0_8.0_l1l2.pdf}
+%         \caption{L1L2, $6 < z < 8$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l2_r1}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_6.0_8.0_l2l2.pdf}
+%         \caption{L2L2, $6 < z < 8$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l2l2_r1}
+%     \end{subfigure}
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_8.0_10.0_l1l1.pdf}
+%         \caption{L1L1, $8 < z < 10$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l1_r2}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_8.0_10.0_l1l2.pdf}
+%         \caption{L1L2, $8 < z < 10$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l2_r2}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_8.0_10.0_l2l2.pdf}
+%         \caption{L2L2, $8 < z < 10$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l2l2_r2}
+%     \end{subfigure}
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_10.0_12.0_l1l1.pdf}
+%         \caption{L1L1, $10 < z < 12$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l1_r3}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_10.0_12.0_l1l2.pdf}
+%         \caption{L1L2, $10 < z < 12$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l2_r3}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_10.0_12.0_l2l2.pdf}
+%         \caption{L2L2, $10 < z < 12$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l2l2_r3}
+%     \end{subfigure}
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_12.0_14.0_l1l1.pdf}
+%         \caption{L1L1, $12 < z < 14$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l1_r4}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_12.0_14.0_l1l2.pdf}
+%         \caption{L1L2, $12 < z < 14$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l1l2_r4}
+%     \end{subfigure}%
+%     \begin{subfigure}{0.33\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/tight_selection/ap_optimization/zbinned/estimates/displaced_yield_2d_12.0_14.0_l2l2.pdf}
+%         \caption{L2L2, $12 < z < 14$}
+%         \label{fig:tight_selection:intuition:zbinned:sig:l2l2_r4}
+%     \end{subfigure}%
+%     \caption{Expected displaced signal yield in \qty{1}{\%} data per $z$ region and hit category.}
+%     \label{fig:tight_selection:intuition:zbinned:sig_estimate}
+% \end{figure}
+
+% \subsubsection{Final Selection}\label{sec:tight_selection:intuition:ap:final}
+
+% We are still in the process of deciding the best way to move forward with this analysis.
+% Given that the signal yields are extremely low, none of the proposed methods is able to reduce the background appropriately while keeping enough signal for a proper \ap search.
+% We welcome the feedback of the review committee on this problem and will give a presentation explaining the analysis methods during an upcoming analysis meeting.

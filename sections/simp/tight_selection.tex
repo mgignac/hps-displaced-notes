@@ -1,0 +1,351 @@
+\clearpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{SIMP Tight Selection Cuts}\label{sec:tight_selection:intuition:simp}
+
+The optimal tight selection cut values for the SIMP model is obtained via a grid search that is detailed below.
+
+\subsection{Optimization Procedure}\label{simp:tightsel:opt}
+
+The optimization is performed over a grid of $m_{\ap}$ and $\varepsilon$ hypotheses, with $A^{'}$ masses ranging from 50 to 300~MeV in 25~MeV increments and 20 logarithmically spaced $\varepsilon$ values between $10^{-4}$ and $10^{-2}$. The following selections are held fixed throughout the optimization:
+\begin{itemize}
+    \item $1.5 < P_{\mathrm{sum}} < 3.0$~GeV
+    \item $z_\textrm{vertex} > z_\textrm{target}$
+    \item $|m_{e^+e^-} - m_{V_D}| < 1.7\sigma(m_{V_D})$ 
+\end{itemize}
+The remaining selection parameters are scanned over three degrees of freedom: $VPS$, $\min |y_0|$, and $\Delta\min |y_0|$. The $VPS$ (Section~\ref{sec:selection:tight:VPS}) requirement is an upper bound, scanned from 1.0 to 4.0 in increments of 0.1. The $\min|y_0|$ (Section~\ref{sec:selection:tight:miny0}) requirement is a lower bound, scanned from 0.1 to 0.49 in increments of 0.01.
+The parameter $\Delta\min |y_0|$ divides the signal region into two intervals, $(\min |y_0|,\, \min |y_0| + \Delta\min |y_0|)$ and $(\min |y_0| + \Delta\min |y_0|,\, \infty)$. $\Delta\min |y_0|$ is scanned from 0.0 to 0.5 in increments of 0.05. The scan is conducted over each hit category separately. Table~\ref{tab:scans} summarizes the different parameters and their scan ranges.
+
+\begin{table}[htbp]
+\centering
+\caption{Optimization scan values (explicit enumeration)}
+\small
+\begin{tabular}{@{}l l p{8.5cm} r@{}}
+\toprule
+Scan quantity & Symbol & Values scanned & $N$ \\
+\midrule
+
+Hit Category & hitcat & L1L1, L1L2, L2L2, L2L3, L3L3 & 5 \\
+
+$A'$ mass [MeV] & $m_{A'}$ &
+50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300
+& 11 \\[6pt]
+
+Kinetic mixing & $\varepsilon$ &
+$1.00\times10^{-4}$,\ $1.27\times10^{-4}$,\ $1.62\times10^{-4}$,\ $2.07\times10^{-4}$,\
+$2.64\times10^{-4}$,\ $3.36\times10^{-4}$,\ $4.28\times10^{-4}$,\ $5.46\times10^{-4}$,\
+$6.95\times10^{-4}$,\ $8.86\times10^{-4}$,\ $1.13\times10^{-3}$,\ $1.44\times10^{-3}$,\
+$1.83\times10^{-3}$,\ $2.34\times10^{-3}$,\ $2.98\times10^{-3}$,\ $3.79\times10^{-3}$,\
+$4.83\times10^{-3}$,\ $6.16\times10^{-3}$,\ $7.85\times10^{-3}$,\ $1.00\times10^{-2}$
+& 20 \\[6pt]
+
+Impact param. & $\min|y_0|$ &
+0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19,\
+0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29,\
+0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39,\
+0.40, 0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49,\
+& 40 \\[6pt]
+
+$\min|y_0|$ region split & $\Delta \min|y_0|$ &
+0.00, 0.05, 0.10, 0.15, 0.20 , 0.25, 0.30 , 0.35, 0.40, 0.45
+& 10 \\[6pt]
+
+Vertex proj. sig. & VPS &
+1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9,\
+2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9,\
+3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9,\ 
+4.0, 4.1, 4.2, 4.3, 4.4, 4.5
+& 36 \\
+
+
+\bottomrule
+\end{tabular}
+\label{tab:scans}
+\end{table}
+
+For each of approximately $15.8 \times 10^6$ selection configurations, the weighted signal yield passing the selection and the corresponding background yield are evaluated. The background yield is converted to a 68\% confidence-level Poisson upper limit (i.e. an observed a background count
+of zero converts to 1.14). The yields are then scaled to the full dataset luminosity, and the binomial significance, $Z_{\mathrm{bi}}$, is calculated. The reported $Z_{\mathrm{bi}}$ is obtained by adding the contributions from the two orthogonal$\min|y0|$ regions, created by $\Delta\min|y0|$, in quadrature. 
+
+\subsection{Optimization on the 1\% Luminosity dataset}\label{simp:tightsel:1per}
+
+In this section, the 1\% luminosity dataset is assumed to be background and used as an in-situ background estimation. We then search for an optimal tight-selection that separates background from the SIMP simulations. Results are always projected to 100\% luminosity. Rather than optimizing selections independently at each point in the $(m_\ap,\varepsilon)$ plane, we seek a single tight selection prescription for each hit category that performs optimally across the full grid. For each tight selection configuration $(\min|y0|,\Delta\min|y0|,\mathrm{VPS})$, $Z_{\mathrm{bi}}$ is evaluated throughout the $(m_\ap,\varepsilon)$ plane, and the corresponding $Z_{\mathrm{bi}}=1.28$ contour is extracted. An example is illustrated in Figure~\ref{fig:simp_tightsel:L1L1example}. The $Z_{\mathrm{bi}}=1.28$ contours for several tight selection configurations on the L1L1 hit category are plotted in Figure~\ref{fig:simp_tightsel:L1L1contours}. The optimal tight selection configuration is identified as that which yields the contour reaching the lowest $\varepsilon$ values over the broadest mass range. This is determined by averaging, over all mass bins, the lowest $\varepsilon$ value at which $Z_{\mathrm{bi}}=1.28$ is reached. The optimal selections identified for each hit category are summarized in Table~\ref{tab:simp_tight_selections}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/combined_Z_bi_isL1L1.png}
+    \caption[The values of $Z_{\mathrm{bi}}$ across the $(m_\ap,\varepsilon)$ plane for a single tight selection configuration]{The values of $Z_{\mathrm{bi}}$ across the $(m_\ap,\varepsilon)$ plane for the tight selection configuration with $\min|y0| = 0.24$, $\Delta\min|y0|=0.10$, $\mathrm{VPS}=2.5$ on the L1L1 hit category. The $Z_{\mathrm{bi}}=1.28$ contour, drawn in cyan, provides the primary figure of merit for evaluating different tight selection configurations. }
+    \label{fig:simp_tightsel:L1L1example}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/L1L1_percentile_cuts.pdf}
+    \caption[Contours of $Z_{\mathrm{bi}}=1.28$ for a representative set of SIMP-tight selection values applied to the L1L1 hit category]{Contours of $Z_{\mathrm{bi}}=1.28$ for a representative set of SIMP-tight selection configurations applied to the L1L1 hit category. The optimal selection is defined as that which yields the contour reaching the lowest $\varepsilon$ values over the broadest mass range.}
+    \label{fig:simp_tightsel:L1L1contours}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Optimal SIMP-tight selection configurations for each hit category.}
+    \label{tab:simp_tight_selections}
+    \begin{tabular}{lccc}
+        \hline
+        Hit category & VPS & $\min|y_0|_{\mathrm{low}}$ &
+        $\Delta\min|y_0|$ \\
+        \hline
+        L1L1 & 2.5 & 0.24 & 0.10 \\
+        L1L2 & 2.8 & 0.28 & 0.20 \\
+        L2L2 & 3.9 & 0.36 & 0.30 \\
+        L2L3 & 3.2 & 0.49 & 0.25 \\
+        L3L3 & 4.5 & 0.42 & 0.40 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\paragraph{Tight Selection Signal and Background Yield}
+
+The signal-yield is shown at various stages of the tight-selection in Figure~\ref{fig:signalyieldscuts}. Both $z_\textrm{vertex} > z_\textrm{target}$ and $1.5 < P_{\mathrm{sum}} < 3.0$~GeV have a small effect on signal yield, consistent with the expected kinematics and displacement of SIMPs. The remain selections illustrate the tight selections for the L1L1, high $\min|y0|$ signal region. The corresponding backgrounds for the 1\% sample, scaled to 100\%, are illustrated in Figure~\ref{fig:simp_tightsel:L1L1backgrounds}.
+
+\begin{figure}[H]
+  \centering
+  \subcaptionbox{Displaced SIMP yield \label{fig:yield_nocuts}}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/displaced_simp_yield.png}}
+  \hfill
+  \subcaptionbox{ $z_\textrm{vertex} > z_\textrm{target}$, $1.5 < P_{\mathrm{sum}} < 3.0$~GeV  \label{fig:yield_psum}}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/simp_yield_psum.png}} \\[6pt]
+  \subcaptionbox{L1L1, $|m_{e^+e^-} - m_{V_D}| < 1.7\sigma(m_{V_D})$ \label{fig:yield_psum_L1L1}}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/simp_yield_L1L1sigma.png}}
+  \hfill
+  \subcaptionbox{$\textrm{VPS}<2.5$, $\min|y0|>0.34$.  \label{fig:yield_proj}}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/simp_yield_final.png}} \\[6pt]
+  \caption{SIMP yield estimates, based on the $1\%$ sample and projected to the full integrated luminosity, at successive stages of the tight selection. (a) Displaced-SIMP yield after preselection. (b) Yield after sequentially applying $z_{\mathrm{vertex}} > z_{\mathrm{target}}$ and $1.5 < P_{\mathrm{sum}} < 3.0~\mathrm{GeV}$. (c) Yield after selecting the L1L1 hit category and subsequently applying $\left|m_{e^+e^-}-m_{V_D}\right| < 1.7\sigma(m_{V_D})$. (d) Yield after sequentially applying $\mathrm{VPS}<2.5$ and $\min|y_0|>0.34$.}
+  \label{fig:signalyieldscuts}
+\end{figure}
+
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/background_yield_isL1L1_high.png}
+    \caption[Remaining backgrounds in the high $\min|y_o|$ signal region for the optimal L1L1 tight selection]{Remaining backgrounds in the high $\min|y_o|$ signal region for the optimal L1L1 tight selection. The background yield is obtained from the 1\% sample, converted to a 68\% confidence-level Poisson upper limit, then scaled to the full dataset luminosity.}
+    \label{fig:simp_tightsel:L1L1backgrounds}
+\end{figure}
+
+
+\paragraph{N-1 plots}
+
+To examine the behavior of the tight selections and verify that they are not applied in statistically limited regions, we produce $N-1$ plots for each tight-selection variable. In each $N-1$ plot, the selection on one variable is removed while all other selections are retained. We focus on the L1L1 hit category, the high-$\min|y0|$ signal region, $m_{A'} = 150$ MeV, and $\epsilon = 10^{-3}$. We show unit-normalized distributions before and after applying the $N-1$ condition, as well as a comparison of signal and background after the $N-1$ condition. Figure~\ref{fig:nminus1_proj} shows the projected-significance distribution.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/nm1_VPS_signal.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/nm1_VPS_data.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/nm1_VPS_both.png}
+    \caption{\(N-1\) plots for vertex-projection significance at \(m_{A'} = 150\) MeV and \(\epsilon = 10^{-3}\) in the L1L1 hit category. All other tight selections corresponding to the high-\(\min|y0|\) region are applied. Left: signal distribution with the \(N-1\) condition applied, compared with the distribution after applying only the L1L1 hit-category selection. Center: same comparison for background. Right: signal and background distributions with the \(N-1\) condition applied.}
+    \label{fig:nminus1_proj}
+\end{figure}
+
+The signal distribution is nearly unchanged after applying the other two cuts, indicating that these cuts do not significantly shape the signal distribution in this variable. In contrast, the background distribution is strongly affected: the third plot shows that the background is shifted toward projected-significance values well above the chosen cut value. Thus, the projected-significance cut removes a large fraction of the background while retaining most of the signal. Similarly, Figure~\ref{fig:nminus1_miny0} shows that the $\min|y0|$ selection removes nearly all backgrounds while retaining a considerable fraction of the signal events.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/nm1_miny0_signal.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/nm1_miny0_data.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/nm1_miny0_both.png}
+    \caption{\(N-1\) plots for \(\min|y0|\)  at \(m_{A'} = 150\) MeV and \(\epsilon = 10^{-3}\) in the L1L1 hit category. All other tight selections corresponding to the high-\(\min|y0|\) region are applied. Left: unit normalized signal distribution with N-1 condition applied vs no cuts. Center: same for background. Right: signal vs.\ background with N-1 condition.}
+    \label{fig:nminus1_miny0}
+\end{figure}
+
+
+\subsection{Optimization on the 10\% Luminosity dataset}
+
+We repeat the same procedure described in Sections~\ref{simp:tightsel:opt}and~\ref{simp:tightsel:1per}, except this time optimizing on the 10\% Luminosity dataset. The optimal tight selection configurations for each hit category are specified in Table~\ref{tab:simp_tight_selections_10per}. The previously reported selections optimized on the 1\%-data sample are also included in parentheses. Figure~\ref{fig:simp_tightsel:L1L1contours_10per} shows the $Z_{Bi}=1.28$ contours for the L1L1 hit category for three cases: (1) the selection optimized on the 10\%-data sample and evaluated on that same sample (blue, solid); (2) the selection optimized on the 1\%-data sample but evaluated on the 10\%-data sample (red, solid); and (3) the 1\%-optimized selection evaluated on the 1\%-data sample itself (green, dashed). Comparing the red and blue curves indicates how robust the 1\%-optimized selection is when applied to the 10\%-data sample, while the green curve serves as a reference showing the corresponding result on the 1\%-data sample itself.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Optimal SIMP-tight selection configurations for each hit category. Values in parentheses are the previously reported selections optimized on the 1\%-data sample; the values shown are re-optimized on the 10\%-data sample.}
+    \label{tab:simp_tight_selections_10per}
+    \begin{tabular}{lccc}
+        \hline
+        Hit category & VPS & $\min|y_0|_{\mathrm{low}}$ &
+        $\Delta\min|y_0|$ \\
+        \hline
+        L1L1 & 2.6 (2.5) & 0.27 (0.24) & 0.20 (0.10) \\
+        L1L2 & 2.6 (2.8) & 0.43 (0.28) & 0.15 (0.20) \\
+        L2L2 & 2.2 (3.9) & 0.49 (0.36) & 0.25 (0.30) \\
+        L2L3 & 1.8 (3.2) & 0.47 (0.49) & 0.45 (0.25) \\
+        L3L3 & 2.2 (4.5) & 0.45 (0.42) & 0.45 (0.40) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/contour_compare_isL1L1_10per_vs_1persel.png}
+    \caption[Contours of $Z_{\mathrm{bi}}=1.28$ for tight selection configuration optimized on the 10\% sample]{Comparison of the $Z_{Bi}=1.28$ contours in the $(m_{\ap},\varepsilon)$ plane for the L1L1 hit category, evaluated under three combinations of selection and background sample: the selection optimized on the 10\%-data sample and evaluated on that same sample (blue, solid); the selection optimized on the 1\%-data sample but evaluated on the 10\%-data sample (red, solid); and the 1\%-optimized selection evaluated on the 1\%-data sample itself, i.e. the originally reported result (green, dashed).}
+    \label{fig:simp_tightsel:L1L1contours_10per}
+\end{figure}
+
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/tightselectionplots/efficiency_total_cutflow.png}
+%     \caption{The net efficiency of all our cuts for signal as a function of mass and $\epsilon$.}
+%     \label{fig:efficiencies}
+% \end{figure}
+
+% The same selection-efficiency analysis is performed on the $1\%$ background dataset, as shown in Figure~\ref{fig:backgroundcutflow}. For example, in the 150 MeV mass window, the background count after sequential cuts is 141432500, 66007100, 34684500, 33648200.0, and 600. 
+
+% This doesn't make any sense. 
+%After projection to $100\%$ luminosity, and with a min $y_{0}$ cut of 0.22 mm, this corresponds to a significance estimate of $137\setminus \sqrt{600}$ for $\epsilon=.001$. Figure~\ref{fig:toteff} shows the total background cut efficiency.
+
+%The same selection efficiency analysis is performed on the 1\% background dataset and is shown in~\Cref{fig:backgroundcutflow}. A typical background count within a mass window can go as follows (for mass 150): 141432500, 66007100, 34684500, 33648200.0, 600. This is projected to $100\%$ much as the signal with a $min$ $y_{0}$ cut of 0.22. With this cut, for instance, the significance would be quite high for this mass and epsilon of $.001$ at $137\setminus \sqrt{600}$. We can also include now the plots of cut efficiency in background in total. This is shown in Figure~\ref{fig:toteff}.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/backeff/survival_0_uncut.png}
+%     \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/backeff/survival_1_psum.png}  \\
+%     \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/backeff/survival_2_psum_L1L1.png}
+%     \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/backeff/survival_3_proj.png} \\
+%     \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/backeff/survival_4_allcuts.png}
+%     \caption{Remaining background yields for our chosen SIMP mass heirarchies for 1. no cuts, 2. psum cuts, 3. psum and $L1L1$, 4. psum, $L1L1$, and projected significance, and 5. all cuts.}
+%     \label{fig:backgroundcutflow}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/tightselectionplots/backeff/efficiency_total_cutflow.png}
+%     \caption{The net efficiency of all our cuts for background as a function of mass.}
+%     \label{fig:toteff}
+% \end{figure}
+
+% \subsection{Table Showing Final Selection}
+
+% We begin this discussion of optimization with scale. This note is meant to justify an un-blinding of data to $10\%$. Depending on what one projects background to, $10\%$ or $100\%$, one could obtain different selection values for the optimal min $y_{0}$ threshold. Furthermore, it is possible that the (projected) $100\%$ background derived values are inaccurate due to the wild fluctuations of backgrounds at very high cuts when projecting from $1\%$ to $100\%$. We will demonstrate the optimal $min$ $y_{0}$ and projected significance value for selections based on not projecting, projecting to $10\%$, and finally projecting to $100\%$. For each such projection, we will show the signal obtained for optimal values, the backgrounds, the optimal cut parameters, and the significances. We will end with a table on the optimal selection values determined from these fits. \textbf{Note that I will only include plots for the first hit category, namely $L1L1$ in this section.} First off, Figure~\ref{fig:maxZbi_grid_L1L1} shows the grid of maximum binomial significances with each scan.
+
+% \begin{figure}[H]
+%   \centering
+%   \subcaptionbox{1\% sample.\label{fig:maxZbi_L1L1_x1}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/maxZbi_grid_isL1L1_cut_x1.png}}
+%   \hfill
+%   \subcaptionbox{10\% sample.\label{fig:maxZbi_L1L1_x10}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/maxZbi_grid_isL1L1_cut_x10.png}}
+%   \hfill
+%   \subcaptionbox{100\% sample.\label{fig:maxZbi_L1L1_x100}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/maxZbi_grid_isL1L1_cut_x100.png}}
+%   \caption{Maximum $Z_{bi}$ over the mass--$\epsilon$ grid for the
+%            1\%~(\subref{fig:maxZbi_L1L1_x1}), 10\%~(\subref{fig:maxZbi_L1L1_x10}),
+%            and 100\%~(\subref{fig:maxZbi_L1L1_x100}) dataset samples.}
+%   \label{fig:maxZbi_grid_L1L1}
+% \end{figure}
+  
+% Figure~\ref{fig:ValCut_at_maxZbi_grid_L1L1} gives the position of the min $y_{0}$ cut in mm (where the scan peaked at $0.5$), while Figure~\ref{fig:Val2Cut_at_maxZbi_grid_L1L1} does the same for projected significances.
+% The cut values for the projected 10\% and 100\% from the scaled 1\% dataset do not change significantly since most regions have statistically limited in the backgrounds in the high tails. 
+
+% \begin{figure}[H]
+%   \centering
+%   \subcaptionbox{1\% sample.\label{fig:ValCut_L1L1_x1}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/ValCut_at_maxZbi_grid_isL1L1_cut_x1.png}}
+%   \hfill
+%   \subcaptionbox{10\% sample.\label{fig:ValCut_L1L1_x10}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/ValCut_at_maxZbi_grid_isL1L1_cut_x10.png}}
+%   \hfill
+%   \subcaptionbox{100\% sample.\label{fig:ValCut_L1L1_x100}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/ValCut_at_maxZbi_grid_isL1L1_cut_x100.png}}
+%   \caption{Optimal $z_0$ cut value at maximum $Z_{bi}$ for the
+%            1\%~(\subref{fig:ValCut_L1L1_x1}), 10\%~(\subref{fig:ValCut_L1L1_x10}),
+%            and 100\%~(\subref{fig:ValCut_L1L1_x100}) dataset samples.}
+%   \label{fig:ValCut_at_maxZbi_grid_L1L1}
+% \end{figure}
+
+% \begin{figure}[H]
+%   \centering
+%   \subcaptionbox{1\% sample.\label{fig:Val2Cut_L1L1_x1}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Val2Cut_at_maxZbi_grid_isL1L1_cut_x1.png}}
+%   \hfill
+%   \subcaptionbox{10\% sample.\label{fig:Val2Cut_L1L1_x10}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Val2Cut_at_maxZbi_grid_isL1L1_cut_x10.png}}
+%   \hfill
+%   \subcaptionbox{100\% sample.\label{fig:Val2Cut_L1L1_x100}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Val2Cut_at_maxZbi_grid_isL1L1_cut_x100.png}}
+%   \caption{Optimal vertex projection significance cut at maximum $Z_{bi}$ for the
+%            1\%~(\subref{fig:Val2Cut_L1L1_x1}), 10\%~(\subref{fig:Val2Cut_L1L1_x10}),
+%            and 100\%~(\subref{fig:Val2Cut_L1L1_x100}) dataset samples.}
+%   \label{fig:Val2Cut_at_maxZbi_grid_L1L1}
+% \end{figure}
+
+% Finally, Figures~\ref{fig:Signal_at_maxZbi_grid_L1L1} and \ref{fig:Background_at_maxZbi_grid_L1L1} give the signal and background yields for the maximum cuts.
+
+% \begin{figure}[H]
+%   \centering
+%   \subcaptionbox{1\% sample.\label{fig:Signal_L1L1_x1}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Signal_at_maxZbi_grid_isL1L1_cut_x1.png}}
+%   \hfill
+%   \subcaptionbox{10\% sample.\label{fig:Signal_L1L1_x10}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Signal_at_maxZbi_grid_isL1L1_cut_x10.png}}
+%   \hfill
+%   \subcaptionbox{100\% sample.\label{fig:Signal_L1L1_x100}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Signal_at_maxZbi_grid_isL1L1_cut_x100.png}}
+%   \caption{Signal yield at maximum $Z_{bi}$ for the
+%            1\%~(\subref{fig:Signal_L1L1_x1}), 10\%~(\subref{fig:Signal_L1L1_x10}),
+%            and 100\%~(\subref{fig:Signal_L1L1_x100}) dataset samples.}
+%   \label{fig:Signal_at_maxZbi_grid_L1L1}
+% \end{figure}
+
+% \begin{figure}[H]
+%   \centering
+%   \subcaptionbox{1\% sample.\label{fig:Background_L1L1_x1}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Background_at_maxZbi_grid_isL1L1_cut_x1.png}}
+%   \hfill
+%   \subcaptionbox{10\% sample.\label{fig:Background_L1L1_x10}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Background_at_maxZbi_grid_isL1L1_cut_x10.png}}
+%   \hfill
+%   \subcaptionbox{100\% sample.\label{fig:Background_L1L1_x100}}{%
+%       \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/Background_at_maxZbi_grid_isL1L1_cut_x100.png}}
+%   \caption{Background yield at maximum $Z_{bi}$ for the
+%            1\%~(\subref{fig:Background_L1L1_x1}), 10\%~(\subref{fig:Background_L1L1_x10}),
+%            and 100\%~(\subref{fig:Background_L1L1_x100}) dataset samples.}
+%   \label{fig:Background_at_maxZbi_grid_L1L1}
+% \end{figure}
+
+% With these plots obtained, we split the optimized selections into two search regions. The optimal cut locations appear largely invariant under the luminosity scale factor, so we use a single cut value for each region. Table~\ref{tab:final_selection} gives the final selection tuples for masses below and above 150 MeV, in terms of min $y_{0}$, as inferred from the plots for each projection. Here, min $y_{0}$ is in mm, and ‘light’ and ‘heavy’ refer to masses below and above 150 MeV, respectively.
+
+% %With these plots obtained, we would like to split the optimized selections into 2 search regions. We note that the optimal cut locations seem to be invariant with respect to the scale factor, so we will use a single cut value regardless of scale. We include in Table~\ref{tab:final_selection} the tupples of final selections we will use for below and after $150$ MeV in terms of $min\textrm{ }y_{0}$ as inferred from the above plots for each projection. Here min $y_{0}$ is in mm and light and heavy refer to below and above $150$ MeV.
+
+% \begin{table}[H]
+%   \centering
+%   \begin{tabular}{cccc}
+%       \hline
+%       Category & $\min y_{0}$ (low-mass) & $\min y_{0}$ (high-mass) & Projected Significance \\
+%       \hline
+%       L1L1 & 0.32 & 0.24 & 2.8 \\
+%       L1L2 & 0.40 & 0.30 & 2.8 \\
+%       L2L2 & 0.48 & 0.20 & 2.8 \\
+%       L2L3 & 0.50 & 0.44 & 2.8 \\
+%       \hline
+%   \end{tabular}
+%   \caption{Optimal selection values as determined by eye for each hit category. Here ``light'' refers to cut values deemed optimal for $m \leq 150$~MeV and ``heavy'' for $m > 150$~MeV. The values do not meaningfully shift at higher mass scales.}
+%   \label{tab:final_selection}
+% \end{table}
+
+% With these selections inferred, there are just a few more things to plot. Namely we will plot the signal and background yields for the chosen optimal cuts, as well as $N-1$ plots of all observables. Yields obtained from the $1\%$ sample may be scaled by factors of 1, 10, or 100 to estimate the corresponding $1\%$, $10\%$, or $100\%$ luminosity yields.
+
+% %One may multiply these yields by 1, 10 or 100 percent to find what values one would obtain for significances.
+
+% \subsection{$L1L1$ Signal and Background Yields in 2D Plots After Our Optimal Selections}
+
+% Figure~\ref{fig:onthefly_L1L1_z034_proj28} gives the yields for signal and background, and corresponding significances for the low mass cut on $L1L1$ at $100\%$. We have shown estimates for $1\%$ in earlier plots. One may multiply by 10 or 100 to obtain estimates for larger datasets. This demonstrates that for higher masses, the cut that should be employed removes nearly all backgrounds and is too aggressive to obtain a sensible significance estimate.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/finalcutsignbackyield/maxZbi_grid_isL1L1_cut_minZ0_0.3200_projSig_2.8000.png}
+%     \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/finalcutsignbackyield/Signal_at_maxZbi_grid_isL1L1_cut_minZ0_0.3200_projSig_2.8000.png}
+%     \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots/finalcutsignbackyield/Background_at_maxZbi_grid_isL1L1_cut_minZ0_0.3200_projSig_2.8000.png}
+%     \caption{$Z_{bi}$ (left), signal yield (center), and background yield (right) over the mass $\epsilon$ grid for the L1L1 selection with min $y_{0} > 0.32$ mm and vertex projection significance $< 2.8$. All yields are scaled to 100\% of the dataset luminosity. }
+%     \label{fig:onthefly_L1L1_z034_proj28}
+% \end{figure}
+
+
+
+%In order to see the general trend of each cut, and ensure we aren't apply cuts on statistically limited regions of each variable, $N-1$ plots of each tight selection cut. The $N-1$ plots show, independently, each variable with its cut removed, but with all other cuts imposed. For our study we only employ 3 variables: psum, min $y_{0}$, and projected vertex significance. We will include for our $N-1$ plots unit normalized distributions of psum in signal and background before and after the $N-1$ condition and together after the $N-1$ condition (i.e. comparing signal and background with the $N-1$ condition applied). Lets first look at projected significance in Figure~\ref{fig:nminus1_proj}.

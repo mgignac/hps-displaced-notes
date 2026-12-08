@@ -5,70 +5,6 @@
 
 This section presents the latest results of the analysis.  The results presented below are based on the 10\% dataset only. In this version of the note, the analysis remains blinded beyond the 10\% dataset. 
 
-\subsection{Statistical Interpretation}
-
-\subsubsection{\CLs{} Method}
-
-The standard frequentist approach to excluding a signal hypothesis is to
-compute a $p$-value under the signal-plus-background hypothesis ($H_1$) and
-reject $H_1$ when that $p$-value falls below some threshold $\alpha$ (e.g.\
-$\alpha = 0.05$ for 95\% CL).  In regions where the experiment has little
-sensitivity — where the expected signal is much smaller than the background
-fluctuation — this procedure can spuriously exclude a signal that was never
-actually testable.  The \CLs{} method~\cite{Read2002,Junk1999} corrects for
-this by normalising the signal $p$-value by the background-only $p$-value,
-producing a conservative but well-behaved exclusion criterion.
-
-The HPS limit calculation uses the one-sided profile likelihood ratio test
-statistic $\tilde{q}_\mu$, defined as
-%
-\begin{equation}
-  \tilde{q}_\mu =
-  \begin{cases}
-    -2\ln\dfrac{\mathcal{L}(\mu,\,\hat{\hat{\boldsymbol{\theta}}}_\mu)}
-               {\mathcal{L}(\hat{\mu},\,\hat{\boldsymbol{\theta}})}
-    & \hat{\mu} \geq 0, \\[10pt]
-    -2\ln\dfrac{\mathcal{L}(\mu,\,\hat{\hat{\boldsymbol{\theta}}}_\mu)}
-               {\mathcal{L}(0,\,\hat{\hat{\boldsymbol{\theta}}}_0)}
-    & \hat{\mu} < 0,
-  \end{cases}
-\end{equation}
-%
-where $\mu$ is the signal-strength parameter of interest (POI),
-$\boldsymbol{\theta}$ are nuisance parameters encoding systematic
-uncertainties, $\hat{\mu}$ and $\hat{\boldsymbol{\theta}}$ are the global
-maximum-likelihood estimators, and $\hat{\hat{\boldsymbol{\theta}}}_\mu$ is
-the conditional MLE for the nuisance parameters at fixed $\mu$.  The
-one-sided form $\tilde{q}_\mu$ ensures that over-fluctuations of the data
-relative to the signal hypothesis are not used to exclude the signal.
-
-For a given $\mu$, two $p$-values are computed from the distribution of
-$\tilde{q}_\mu$:
-%
-\begin{itemize}
-  \item $p_{s+b}(\mu)$: probability, under $H_1(\mu)$, of observing a test
-    statistic at least as signal-like as observed;
-  \item $p_b(\mu)$: probability, under $H_0$ (background only), of observing
-    a test statistic at least as signal-like.
-\end{itemize}
-%
-The \CLs{} value is then
-%
-\begin{equation}
-  \CLs(\mu) = \frac{p_{s+b}(\mu)}{1 - p_b(\mu)}.
-\end{equation}
-%
-The denominator $1-p_b$ suppresses the exclusion power when the experiment is
-insensitive: if the observed data fluctuates toward the background-only
-prediction regardless of $\mu$, both numerator and denominator are small and
-\CLs{} stays near unity.  A signal hypothesis is excluded at confidence level
-CL when $\CLs(\mu) < 1 - \mathrm{CL}$, i.e.\ $\CLs < 0.10$ for 90\% CL.
-
-The 90\% CL upper limit on $\mu$ is the value $\mu_\text{upper}$ where
-$\CLs(\mu_\text{upper}) = 0.10$.  In practice this is found by root-finding
-over a scan of $\mu$ values. Upper limits are set using the modified frequentist 
-$\mathrm{CL}_s$ method with the asymptotic ($\tilde q_\mu$) test statistic. 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
 \subsection{SIMP results: 10\% dataset}
@@ -156,13 +92,13 @@ The window-summed events as a function of mass are shown in~\Cref{fig:abcd_L1L1,
   \begin{subfigure}[b]{0.48\textwidth}
     \includegraphics[width=\textwidth]{images/background/abcd_simp_10pc/abcd_L2L3_bin1_signal_overlay.pdf}
     \caption{Bin 1}
-    \label{fig:abcd_L2L2_bin1}
+    \label{fig:abcd_L2L3_bin1}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.48\textwidth}
     \includegraphics[width=\textwidth]{images/background/abcd_simp_10pc/abcd_L2L3_bin2_signal_overlay.pdf}
     \caption{Bin 2}
-    \label{fig:abcd_L2L2_bin2}
+    \label{fig:abcd_L2L3_bin2}
   \end{subfigure}
   \caption{ABCD distributions for the L2L3 selection.}
   \label{fig:abcd_L2L3}
@@ -173,13 +109,13 @@ The window-summed events as a function of mass are shown in~\Cref{fig:abcd_L1L1,
   \begin{subfigure}[b]{0.48\textwidth}
     \includegraphics[width=\textwidth]{images/background/abcd_simp_10pc/abcd_L3L3_bin1_signal_overlay.pdf}
     \caption{Bin 1}
-    \label{fig:abcd_L2L2_bin1}
+    \label{fig:abcd_L3L3_bin1}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.48\textwidth}
     \includegraphics[width=\textwidth]{images/background/abcd_simp_10pc/abcd_L3L3_bin2_signal_overlay.pdf}
     \caption{Bin 2}
-    \label{fig:abcd_L2L2_bin2}
+    \label{fig:abcd_L3L3_bin2}
   \end{subfigure}
   \caption{ABCD distributions for the L3L3 selection.}
   \label{fig:abcd_L3L3}
@@ -272,87 +208,4 @@ maximal for $m_{A'}\sim100$--$175$~MeV, where $\mu_\mathrm{up}$ reaches its mini
   \end{subfigure}  
   \caption{Expected 90\% CL exclusion with 10\% of the dataset, obtained from scaling background yields from the 1\% dataset.}
   \label{fig:results:simps:summary_plot}
-\end{figure}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\clearpage
-\subsection{Nominal A' results}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-The nominal \ap analysis remains blinded beyond 1\% at this point.
-Expected results are shown below, assuming zero background events.
-
-\subsubsection{Statistical Interpretation}
-
-
-The two optimization scenarios were evaluated as background-free searches: the
-$A'\to e^+e^-$ displaced-vertex yields for the three hit categories (L1L1, L1L2,
-L2L2) are combined in a simultaneous fit with the background prediction set to
-zero, and a $90\%$~CL upper limit on the signal strength $\mu$ is computed with
-the $\mathrm{CL}_s$ method for each $(m_{A'},\varepsilon^2)$ point. With the
-$10\%$ dataset neither scenario reaches exclusion of the nominal signal
-($\mu_{\mathrm{up}}>1$ everywhere), so no $\mu=1$ contour is set; the figures of
-merit are instead the most stringent (smallest) upper limits on $\mu$.
-
-The looser ``remaining background $=0.1$'' optimization sets the smaller upper
-limit, reaching $\mu_{\mathrm{up}}\approx 2.5$ at $m_{A'}\approx 100$~MeV, compared
-with $\mu_{\mathrm{up}}\approx 3.6$ at $m_{A'}\approx 110$~MeV for the
-``remaining background $=0$'' optimization. In both cases the minimum occurs near
-$\varepsilon^2\sim 3\times10^{-9}$, where the displaced-vertex signal acceptance
-peaks.
-
-% ── Combined mu upper-limit maps ──────────────────────────────────────────
-\begin{figure}[htbp]
-\centering
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_10pc/hps_a_l1l1_rmng_bkg_0_10_zerobkg_mu_2d_combined.png}
-  \caption{$r_\mathrm{bkg}=0$, 10\%}
-\end{subfigure}\hfill
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_100pc/hps_a_l1l1_rmng_bkg_0_100_lumi_zerobkg_sig8.98339x_mu_2d_combined.png}
-  \caption{$r_\mathrm{bkg}=0$, 100\%}
-\end{subfigure}
-
-\medskip
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_10pc/hps_a_l1l1_rmng_bkg_0_1_10_zerobkg_mu_2d_combined.png}
-  \caption{$r_\mathrm{bkg}=0.1$, 10\%}
-\end{subfigure}\hfill
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_100pc/hps_a_l1l1_rmng_bkg_0_1_100_lumi_zerobkg_sig8.98339x_mu_2d_combined.png}
-  \caption{$r_\mathrm{bkg}=0.1$, 100\%}
-\end{subfigure}
-\caption{Combined 90\% CL $\mu$ upper-limit maps in the $(m_{A'},\varepsilon^2)$
-  plane for the two optimization strategies ($r_\mathrm{bkg}=0$, top;
-  $r_\mathrm{bkg}=0.1$, bottom) at 10\% (left) and the 100\% projection
-  (right). Background-free, so the observed and expected panels coincide.}
-\label{fig:ap_mu2d_combined}
-\end{figure}
-
-% ── Per-category / combined exclusion contours ────────────────────────────
-\begin{figure}[htbp]
-\centering
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_10pc/hps_a_l1l1_rmng_bkg_0_10_zerobkg_mu_comparison.png}
-  \caption{$r_\mathrm{bkg}=0$, 10\%}
-\end{subfigure}\hfill
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_100pc/hps_a_l1l1_rmng_bkg_0_100_lumi_zerobkg_sig8.98339x_mu_comparison.png}
-  \caption{$r_\mathrm{bkg}=0$, 100\%}
-\end{subfigure}
-
-\medskip
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_10pc/hps_a_l1l1_rmng_bkg_0_1_10_zerobkg_mu_comparison.png}
-  \caption{$r_\mathrm{bkg}=0.1$, 10\%}
-\end{subfigure}\hfill
-\begin{subfigure}{0.49\textwidth}
-  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_100pc/hps_a_l1l1_rmng_bkg_0_1_100_lumi_zerobkg_sig8.98339x_mu_comparison.png}
-  \caption{$r_\mathrm{bkg}=0.1$, 100\%}
-\end{subfigure}
-\caption{Per-category and combined 90\% CL $\mu=1$ exclusion contours in the
-  $(m_{A'},\varepsilon^2)$ plane, for the two strategies at 10\% (left) and the
-  100\% projection (right). Black: combined (solid observed, dashed expected,
-  $\pm1\sigma/\pm2\sigma$ bands); coloured dashed: L1L1, L1L2, L2L2.}
-\label{fig:ap_mu_comparison}
 \end{figure}

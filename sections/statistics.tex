@@ -1,0 +1,64 @@
+% Statistical interpretation (CLs), split out of results.tex; not included in any note yet.
+\section{Statistical Interpretation}
+
+\subsection{\CLs{} Method}
+
+The standard frequentist approach to excluding a signal hypothesis is to
+compute a $p$-value under the signal-plus-background hypothesis ($H_1$) and
+reject $H_1$ when that $p$-value falls below some threshold $\alpha$ (e.g.\
+$\alpha = 0.05$ for 95\% CL).  In regions where the experiment has little
+sensitivity — where the expected signal is much smaller than the background
+fluctuation — this procedure can spuriously exclude a signal that was never
+actually testable.  The \CLs{} method~\cite{Read2002,Junk1999} corrects for
+this by normalising the signal $p$-value by the background-only $p$-value,
+producing a conservative but well-behaved exclusion criterion.
+
+The HPS limit calculation uses the one-sided profile likelihood ratio test
+statistic $\tilde{q}_\mu$, defined as
+%
+\begin{equation}
+  \tilde{q}_\mu =
+  \begin{cases}
+    -2\ln\dfrac{\mathcal{L}(\mu,\,\hat{\hat{\boldsymbol{\theta}}}_\mu)}
+               {\mathcal{L}(\hat{\mu},\,\hat{\boldsymbol{\theta}})}
+    & \hat{\mu} \geq 0, \\[10pt]
+    -2\ln\dfrac{\mathcal{L}(\mu,\,\hat{\hat{\boldsymbol{\theta}}}_\mu)}
+               {\mathcal{L}(0,\,\hat{\hat{\boldsymbol{\theta}}}_0)}
+    & \hat{\mu} < 0,
+  \end{cases}
+\end{equation}
+%
+where $\mu$ is the signal-strength parameter of interest (POI),
+$\boldsymbol{\theta}$ are nuisance parameters encoding systematic
+uncertainties, $\hat{\mu}$ and $\hat{\boldsymbol{\theta}}$ are the global
+maximum-likelihood estimators, and $\hat{\hat{\boldsymbol{\theta}}}_\mu$ is
+the conditional MLE for the nuisance parameters at fixed $\mu$.  The
+one-sided form $\tilde{q}_\mu$ ensures that over-fluctuations of the data
+relative to the signal hypothesis are not used to exclude the signal.
+
+For a given $\mu$, two $p$-values are computed from the distribution of
+$\tilde{q}_\mu$:
+%
+\begin{itemize}
+  \item $p_{s+b}(\mu)$: probability, under $H_1(\mu)$, of observing a test
+    statistic at least as signal-like as observed;
+  \item $p_b(\mu)$: probability, under $H_0$ (background only), of observing
+    a test statistic at least as signal-like.
+\end{itemize}
+%
+The \CLs{} value is then
+%
+\begin{equation}
+  \CLs(\mu) = \frac{p_{s+b}(\mu)}{1 - p_b(\mu)}.
+\end{equation}
+%
+The denominator $1-p_b$ suppresses the exclusion power when the experiment is
+insensitive: if the observed data fluctuates toward the background-only
+prediction regardless of $\mu$, both numerator and denominator are small and
+\CLs{} stays near unity.  A signal hypothesis is excluded at confidence level
+CL when $\CLs(\mu) < 1 - \mathrm{CL}$, i.e.\ $\CLs < 0.10$ for 90\% CL.
+
+The 90\% CL upper limit on $\mu$ is the value $\mu_\text{upper}$ where
+$\CLs(\mu_\text{upper}) = 0.10$.  In practice this is found by root-finding
+over a scan of $\mu$ values. Upper limits are set using the modified frequentist 
+$\mathrm{CL}_s$ method with the asymptotic ($\tilde q_\mu$) test statistic. 
