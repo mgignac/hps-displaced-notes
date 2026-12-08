@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+    \coordinate (scatter) at (0,0);
+    \coordinate (eleout) at (1,-0.75);
+    \coordinate (straight) at (1,0);
+    \coordinate (apend) at (1,0.75);
+    
+    % e line
+    \draw[black, postaction={on each segment={mid arrow}}] (-1.,0) -- (0,0);
+    \node[anchor=east, black] at (-1.,0) (elein) {$e^-$};
+
+    \draw[dashed] (0,0) -- (1.5,0);
+    
+    % gamma brems
+    \draw[black, <-] (1,0.75) -- (0,0);
+    \node[anchor=south, black] at (1,0.75) (gammabrems) {$\vec{p}_{\rm vtx}$};
+
+    \pic [draw, thick, "$\theta_{\rm vtx}$", angle eccentricity=1.4, angle radius=1cm] {angle = straight--scatter--apend};
+    
+    \pic [draw, thick, "$\theta_R$", angle eccentricity=1.5, angle radius=0.75cm] {angle = eleout--scatter--straight};
+
+    \draw[black] (0,0) -- (1,-0.75);
+    \draw[black,postaction={on each segment={mid arrow}}] (0.6,-0.45) -- (1,-0.75);
+    \node[anchor=west, black] at (1,-0.75) (eleout) {$e^-$};
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+    \drawhpsfirsttwolayers
+    \fill[BrickRed!20] (\targetx-5*\targethalfthick,0.2) rectangle (2.5,-0.2);
+    \draw[BrickRed, ->] (\targetx-5*\targethalfthick,0) -- (2.5,0) node[anchor=west] {\(e^-\)};
+    \fill[BrickRed] (\targetx-\targethalfthick,0.2) rectangle (\targetx+\targethalfthick,-0.2);
+    \draw[BurntOrange,->] (\targetx+2.0,0.2) -- (2.5,2) node[anchor=west] {\(e^-\)};
+    \draw[BurntOrange,->] (\targetx+2.0,0.2) -- (2.5,-1.8) node[anchor=west] {\(e^+\)};
+    \node at (\targetx+2,0.2) [vertex, blue] {};
+    \draw[blue, <-, very thick] (\targetx+\targethalfthick,0.1) -- (\targetx+2,0.2);
+    \node[anchor=south, blue] at (\targetx+1,0.1) {$-\vec{p}_\text{vtx}$};
+
+    \node[vertex,label=right:{true vertex},blue] (vtxlabel) at (\targetx,-2.0) {};
+    \node[beamspot,label=right:{beamspot},below=5.0pt of vtxlabel, BrickRed] (hitlabel) {};
+\end{tikzpicture}

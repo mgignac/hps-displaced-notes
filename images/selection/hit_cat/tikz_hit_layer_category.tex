@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+    \drawhpsfirsttwolayers
+    \node at (\targetx,+2) {L1L1};
+    \node at (\targetx+1,0.) [circle,fill,inner sep=1.5pt] {};
+    \draw[black,->] (\targetx+1,0.) -- (2.5,2.1) node[anchor=west] {$e^-$};
+    \draw[black,->] (\targetx+1,0.) -- (2.5,-2) node[anchor=west] {$e^+$};
+    \node[blue] at (\targetx,+1.5) {L1L2};
+    \node[blue] at (\targetx+2.0,0.2) [circle,fill,inner sep=1.5pt] {};
+    \draw[blue,->] (\targetx+2.0,0.2) -- (2.5,1.7) node[anchor=west] {$e^-$};
+    \draw[blue,->] (\targetx+2.0,0.2) -- (2.5,-1.5) node[anchor=west] {$e^+$};
+\end{tikzpicture}

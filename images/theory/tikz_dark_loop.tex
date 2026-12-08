@@ -1,0 +1,52 @@
+\tikzset{snake it/.style={decorate, decoration=snake}}
+\tikzset{
+  % style to apply some styles to each segment of a path
+  on each segment/.style={
+    decorate,
+    decoration={
+      show path construction,
+      moveto code={},
+      lineto code={
+        \path [#1]
+        (\tikzinputsegmentfirst) -- (\tikzinputsegmentlast);
+      },
+      curveto code={
+        \path [#1] (\tikzinputsegmentfirst)
+        .. controls
+        (\tikzinputsegmentsupporta) and (\tikzinputsegmentsupportb)
+        ..
+        (\tikzinputsegmentlast);
+      },
+      closepath code={
+        \path [#1]
+        (\tikzinputsegmentfirst) -- (\tikzinputsegmentlast);
+      },
+    },
+  },
+  % style to add an arrow in the middle of a path
+  mid arrow/.style={thick,postaction={decorate,decoration={
+        markings,
+        mark=at position .5 with {\arrow[#1]{to}}
+      }}},
+}
+
+\begin{tikzpicture}
+
+% A' in
+\draw[thick, snake it] (0,0) -- (-1.4,0);
+\node[anchor=south west] at (-1.4,0.1) (aprime) {$A'$};
+
+% loop
+% \draw[thick](0.7,0) circle (0.7);
+\node[anchor=south] at (0.7, 0.7) (phi) {$\Phi'$};
+\node[anchor=north] at (0.7, -0.7) (phi) {$\Phi$};
+\draw[thick, ->] (1.4,0) arc (0:90:0.7);
+\draw[thick] (0.7,0.7) arc (90:180:0.7);
+\draw[thick, ->] (0,0) arc (180:270:0.7);
+\draw[thick] (0.7,-0.7) arc (270:360:0.7);
+
+% photon out
+\draw[thick, snake it] (1.4,0) -- (2.8,0);
+\node[anchor=south east] at (2.8,0.1) (photon) {$\gamma$};
+
+\end{tikzpicture}

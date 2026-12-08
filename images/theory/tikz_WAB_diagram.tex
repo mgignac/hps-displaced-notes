@@ -1,0 +1,27 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+    % Z line
+    \draw[thick, gray!70] (-1.5,-1.5) -- (2,-1.5);
+    \draw[thick,-stealth, gray!70] (-0.5,-1.5) -- (0.5,-1.5);
+    \node[anchor=east, gray!70] at (-1.5,-1.5) (zin) {$Z$};
+    \node[anchor=west, gray!70] at (2,-1.5) (zout) {$Z$};
+    % e line
+    \draw[thick, BrickRed] (-1.5,0) -- (2,0);
+    \draw[thick,-stealth, BrickRed] (-0.5,0) -- (0.5,0);
+    \node[anchor=east, BrickRed] at (-1.5,0) (elein) {$e^-$};
+    \node[anchor=west, BrickRed] at (2,0) (eleout) {$e^-$};
+    % gamma
+    \draw[thick, snake it] (-0.5,-1.5) -- (-0.5,0);
+    \node[anchor=west] at (-0.5,-0.75) (gamma) {$\gamma$};
+    % gamma brems
+    \draw[thick, snake it, photon] (0,0) -- (1,1);
+    \node[anchor=south east, photon] at (0.5,0.5) (gammabrems) {$\gamma$};
+    % decay
+    \draw[thick, postaction={on each segment={mid arrow}}, BurntOrange] (2,0.5) -- (1,1);
+    \node[anchor=west, BurntOrange] at (2,0.5) (lplus) {$e^+$};
+    \draw[thick, postaction={on each segment={mid arrow}}, BurntOrange] (1,1) -- (2,1.5);
+    \node[anchor=west, BurntOrange] at (2,1.5) (lminus) {$e^-$};
+
+    % red rounded rectangle highlighting the lplus and lminus final-state leptons
+    % \draw[draw=gray, very thick, rounded corners=4pt]
+        % ($(eleout)+(-0.6,-0.25)$) rectangle ($(lplus)+(0.6,0.25)$);
+\end{tikzpicture}

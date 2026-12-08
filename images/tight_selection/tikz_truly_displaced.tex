@@ -1,0 +1,29 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+    \drawhpsfirsttwolayers
+    \draw[BrickRed, ->] (\targetx-5*\targethalfthick,0) -- (2.5,0) node[anchor=west] {\(e^-\)};
+    \node[anchor=north west,align=left,text depth=\baselineskip] at (\targetx,+3)
+        {truly displaced\\$|y_{0}^{e^-}| > \qty{0}{\mm}$\\$|y_{0}^{e^+}| > \qty{0}{\mm}$};
+    \draw[BurntOrange,->] (\targetx+2.0,0.1) -- (2.5,2) node[anchor=west] {\(e^-\)};
+    \node at (\layeronex-\sensorhalfsep,\elelayeronestereoy) [hit, BurntOrange] {};
+    \node at (\layeronex+\sensorhalfsep,\elelayeroneaxialy) [hit, BurntOrange] {};
+    \node at (\layertwox-\sensorhalfsep,\elelayertwostereoy) [hit, BurntOrange] {};
+    \node at (\layertwox+\sensorhalfsep,\elelayertwoaxialy) [hit, BurntOrange] {};
+    \draw[BurntOrange,->] (\targetx+2.0,0.1) -- (2.5,-1.8) node[anchor=west] {\(e^+\)};
+    \node at (\layeronex-\sensorhalfsep,\poslayeronestereoy) [miss] {};
+    \node at (\layeronex+\sensorhalfsep,\poslayeroneaxialy) [miss] {};
+    \node at (\layertwox-\sensorhalfsep,\poslayertwostereoy) [hit, BurntOrange] {};
+    \node at (\layertwox+\sensorhalfsep,\poslayertwoaxialy) [hit, BurntOrange] {};
+    \draw[BurntOrange,dotted]
+        (\targetx+2,0.1) -- (\targetx,\eleyzero)
+        (\targetx+2,0.1) -- (\targetx,\posyzero);
+    \node at (\targetx+2,0.1) [vertex, blue] {};
+    \draw[blue,dashed] (\targetx+\targethalfthick,0) -- (\targetx+2,0.1);
+    \draw[decoration={brace,raise=5pt},decorate]
+        (\targetx,\eleyzero) -- node[left=6pt] {$y_{0}^{e^-}$} (\targetx,0);
+    \draw[decoration={brace,raise=5pt},decorate]
+        (\targetx,0) -- node[left=6pt] {$y_{0}^{e^+}$} (\targetx,\posyzero);
+    \node[vertex,label=right:{true vertex},blue] (vtxlabel) at (\targetx,-2.0) {};
+    \node[hit,label=right:{hit},below=5.0pt of vtxlabel, BurntOrange] (hitlabel) {};
+    \node[miss,label=right:{missed},below=5.0pt of hitlabel] (pups){};
+    \node[miss,below=5.0pt of pups, white] {};
+\end{tikzpicture}

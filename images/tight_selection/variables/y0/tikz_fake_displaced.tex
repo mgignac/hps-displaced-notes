@@ -1,0 +1,29 @@
+\begin{tikzpicture}
+    \drawhpsfirsttwolayers
+    \draw[BrickRed, ->] (\targetx-5*\targethalfthick,0) -- (2.5,0) node[anchor=west] {\(e^-\)};
+    \node[anchor=north west,align=left] at (\targetx,+3)
+        {falsely displaced\\$y_0^{e^-}\approx\qty{0}{\mm}$\\$|y_0^{e^+}|>\qty{0}{\mm}$};
+    \draw[BurntOrange,->] (\targetx+\targethalfthick,0.0) -- (2.5,2) node[anchor=west] {\(e^-\)};
+    \node at (\layeronex-\sensorhalfsep,\fdelelayeronestereoy) [hit, BurntOrange] {};
+    \node at (\layeronex+\sensorhalfsep,\fdelelayeroneaxialy) [hit, BurntOrange] {};
+    \node at (\layertwox-\sensorhalfsep,\fdelelayertwostereoy) [hit, BurntOrange] {};
+    \node at (\layertwox+\sensorhalfsep,\fdelelayertwoaxialy) [hit, BurntOrange] {};
+    \draw[BurntOrange,->] (\fdposx, \fdposy) -- (2.5,-1.8) node[anchor=west] {\(e^+\)};
+    \draw[dashed,BurntOrange] (\layertwox,\fdposlayertwoaxialy) -- (\targetx+\targethalfthick,0.0)
+        node[near start,below,sloped,font=\scriptsize] {True \(e^+\)};
+    \node at (\layeronex-\sensorhalfsep,\fdbadhitstereoy) [hit, BurntOrange] {};
+    \node at (\layeronex+\sensorhalfsep,\fdbadhitaxialy) [miss] {};
+    \node at (\layeronex-\sensorhalfsep,\fdtruhitstereoy) [miss] {};
+    \node at (\layeronex+\sensorhalfsep,\fdtruhitaxialy) [miss] {};
+    \node at (\layertwox-\sensorhalfsep,\fdposlayertwostereoy) [hit, BurntOrange] {};
+    \node at (\layertwox+\sensorhalfsep,\fdposlayertwoaxialy) [hit, BurntOrange] {};
+    \node at (\fdposx,\fdposy) [vertex, blue] {};
+    \node at (\targetx+\targethalfthick,0.0) [vertex, photonColor] {};
+    \draw[BurntOrange,dotted] (\fdposx,\fdposy) -- (\targetx,\fdposyzero);
+    \draw[decoration={brace,raise=5pt},decorate]
+        (\targetx,0) -- node[left=6pt] {$y_{0}^{e^+}$} (\targetx,\fdposyzero);
+    \node[vertex,label=right:{true vertex},photonColor] (vtxlabel) at (\targetx,-2.0) {};
+    \node[vertex,label=right:{false vertex},below=5.0pt of vtxlabel, blue] (fakevtxlabel) {};
+    \node[hit,label=right:{hit},below=5.0pt of fakevtxlabel, BurntOrange] (hitlabel) {};
+    \node[miss,label=right:{missed},below=5.0pt of hitlabel] {};
+\end{tikzpicture}

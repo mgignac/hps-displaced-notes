@@ -1,0 +1,1992 @@
+%
+% reconstruction.tex
+%
+\section{Dataset \& Reconstruction}\label{sec:dataset}
+
+\subsection{Reconstruction}
+
+\subsubsection{SVT Detector Alignment}
+
+The SVT is a seven-layer silicon microstrip detector operating in a 0.24\,T dipole field, with
+the innermost sensor layer placed 0.5\,mm from the beam. Precise hardware alignment is essential
+given these tight tolerances. A brief description of the alignment procedure and results are discussed below. More detailed studies of the alignment and calibration of the SVT is described in \href{https://www.overleaf.com/read/hmgbkkhbzgqk#bc7845}{2021 SVT Alignment Note}. 
+
+\paragraph{SVT alignment.}
+Alignment was performed using the Millepede global least-squares method, which
+simultaneously fits all detector degrees of freedom by minimizing track hit residuals.
+Full-energy electron (FEE) events — in which beam electrons scatter elastically and
+deposit their full 3.74\,GeV in the ECal — served as the alignment reference due to
+their well-constrained kinematics. In addition to sensor-level corrections, global rigid
+motions of the SVT (translations, opening angle, yaw, and pitch) were determined.
+Because detector conditions varied throughout the run period, run-by-run alignment
+constants were extracted from 25 representative runs spanning the full dataset and
+interpolated via polynomial fits for all 300$+$ runs. The alignment was iterated through
+multiple versions (v4--v9) to converge on unbiased residuals across all seven layers.
+
+\paragraph{Calibration performance.}
+Following alignment, several calibration cross-checks were performed. The FEE momentum
+peak agrees with the beam energy of 3.74\,GeV within a few percent and across all track-parameter ranges
+($\tan\lambda$, $\phi_0$), with a relative momentum resolution of 6--9\% as shown in~\Cref{fig:alignment:momentum_scale_run_by_run}. The ratio
+$E/p$ of ECal cluster energy to SVT track momentum is within $\sim$5\% of unity across
+the detector acceptance and is stable run-by-run. As a mass-scale validation, the
+unconstrained M\o{}ller invariant mass reconstructs to $44.35 \pm 0.02$\,MeV, consistent
+with the theoretical value of 44.3\,MeV at 1.92\,GeV beam energy. The alignment model
+was further validated on a dedicated 1.92\,GeV M\o{}ller dataset via interpolation of
+the run-by-run constants, yielding hit residuals consistent with zero across all layers
+and a stable FEE momentum peak.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{1.0\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/alignment/momentum_scale/mean_v8.png}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{1.0\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/alignment/momentum_scale/sigma_v8.png}
+    \end{subfigure}   
+    \begin{subfigure}[b]{1.0\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/alignment/momentum_scale/rel_v8.png}
+    \end{subfigure}
+    \hfill    
+    \par\bigskip
+    \caption{FEE momentum scale (top), absolute momentum resolution (middle), and relative momentum resolution (bottom) as a function of run number.}
+    \label{fig:alignment:momentum_scale_run_by_run}
+\end{figure}
+
+
+
+\subsubsection{Kalman Filter Track Reconstruction }
+
+Charged particle tracks in a solenoidal magnetic field (oriented along $+\hat{z}$) follow
+a helical trajectory that can be decomposed into a circle in the transverse ($xy$) plane
+and a straight line in the longitudinal ($sz$) projection, where $s$ is the arc length
+along the transverse circle. Each track is described by five parameters referred to as the \emph{L3 helix
+parameters}:
+
+\begin{equation}
+\mathbf{h} = \bigl(C,\;\phi_0,\;\delta,\;\tan\lambda,\;z_0\bigr).
+\end{equation}
+
+\noindent
+Their definitions, relative to a reference point $(x_r, y_r, z_r)$, are as follows:
+
+\begin{itemize}
+\item $C$ — signed transverse curvature, $C = qB/(2p_T)$, where $q$ is the particle
+      charge and $p_T$ is the transverse momentum.  Positive (negative) curvature
+      corresponds to counter-clockwise (clockwise) rotation in the $xy$ plane for a
+      positive charge in a field along $+\hat{z}$.
+
+\item $\phi_0$ — azimuthal angle of the momentum vector at the point of closest
+      approach (PCA) to the reference point in the transverse plane.
+
+\item $\delta$ — signed transverse impact parameter, equal to the distance of closest
+      approach in the $xy$ plane with a sign convention such that
+      $x_0 - x_r = -\delta\sin\phi_0$ and $y_0 - y_r = +\delta\cos\phi_0$, where
+      $(x_0, y_0)$ is the PCA.
+
+\item $\tan\lambda$ — longitudinal slope, $\tan\lambda = p_z/p_T = \mathrm{d}z/\mathrm{d}s$.
+      It is related to the polar angle $\theta$ by $\tan\theta = 1/\tan\lambda$.
+
+\item $z_0$ — $z$ coordinate of the PCA in the $xy$ plane.  The longitudinal
+      trajectory is $z(s) = z_0 + s\tan\lambda$.
+\end{itemize}
+
+These tracking parameters can be visualized in~\Cref{fig:tracking:tps}.
+
+\begin{figure}[htbp]
+  \centering
+  % Insert hodoscope photo here
+  \includegraphics[width=0.48\textwidth]{images/tracking/TP_YX.png} \includegraphics[width=0.48\textwidth]{images/tracking/TP_SZ.png}
+  \caption{Graphical representations of the tracking parameters used in the Kalman Filtering track reconstruction. }
+  \label{fig:tracking:tps}
+\end{figure}
+
+The Kalman filter (KF) track reconstruction is an iterative optimal state-estimator in
+which a track state vector $\mathbf{x}$ (five helix parameters) and its covariance matrix
+$\mathbf{C}$ are propagated sequentially through the silicon vertex tracker (SVT) layers via
+alternating \textit{predict} and \textit{update} steps.  Each prediction uses a Runge--Kutta
+transport through the measured magnetic field together with process-noise matrices encoding
+multiple Coulomb scattering and energy loss; each update (filter step) incorporates the nearest
+strip cluster residual to yield the minimum-$\chi^2$ filtered state.  A five-hit seed initialises
+the linear helix estimate, whereupon the filter propagates outward (passing through dead or empty
+layers without measurement update but with correct material accounting) and a backward smoother
+subsequently re-visits all sites to yield globally optimal track parameters.  Two global
+pattern-recognition iterations are executed per event, each offering up to 19 predefined
+five-layer seeding strategies (17 in the first iteration), and within each pass the KF
+itself iterates $n_{\rm iter}$ times to smooth kinks.
+
+The parameters governing seeding and overall track quality are listed in
+Table~\ref{tab:kfparams}.  Seed candidates are pre-filtered on curvature $\kappa_{\max}$,
+transverse impact parameter $|d_0|_{\max}$, longitudinal intercept $|z_0|_{\max}$, and
+dip angle $|\tan\lambda|_{\max}$; the second-iteration values of these cuts are loosened
+relative to the first to recover high-angle or slightly displaced tracks.  The most
+consequential change from the code defaults in the 2021 steering is the maximum
+$\chi^2/\text{hit}$ threshold: setting \texttt{maxChi2}$= 11.55$ tightens the
+first-iteration value through the internal relation
+$\chi^2_{\max,0} = \min(16.0,\,0.5\times11.55) = 5.77$, a significant reduction from
+the default 16.0.  Similarly, the minimum accepted hit multiplicity is raised to
+$N_{\rm hits}\geq 9$ (first iteration) and $\geq 8$ (second) per tracker half to
+suppress short, low-quality track candidates.
+
+Hit extension and track refinement are controlled by a residual gate (in units of the
+local strip resolution $\sigma$) and two complementary $\chi^2$-increment thresholds:
+$\Delta\chi^2_{\max} = 12.32$ to accept a hit and $\Delta\chi^2_{\rm bad} = 9.21$ to
+trigger removal of an outlier.  A limited number of strip clusters may be shared between
+tracks subject to independent residual and $\chi^2$-increment cuts; the five-hit vertex
+$\chi^2$ gate is relaxed to 5.51 (default 1.0) to accommodate the looser beam-region
+constraint used in 2021.  The seed duplicate-removal threshold $\theta_{\rm comp}$ is
+raised to 0.347 (default 0.05) to be less aggressive in pruning geometrically similar
+seeds.  Beam-spot $(x,y)$ positions are read from the conditions database on a run-by-run basis with the target location fixed at $z=-1.1$~mm, while the transverse beam-spot sizes
+($\sigma_x = 55~\upmu\text{m}$, $\sigma_z = 45~\upmu\text{m}$) enter the
+vertex-constrained $\chi^2$ used in particle reconstruction. In the Kalman Filter reconstruction, the target $z$ position defines the location of the target plane in Kalman coordinates. It is used for: defining where the seed helix is evaluated at the target, the Runge-Kutta propagation endpoint for helixAtOrigin, the beam-spot vertex constraint applied to 5-hit tracks, the AtTarget track state written to the output, and the B-field value used for momentum calculations at the origin.
+
+%-----------------------------------------------------------------------
+\begin{longtable}{@{}p{3.8cm} p{5.6cm} c r r@{}}
+\caption{%
+  Kalman filter track-reconstruction parameters for the 2021 HPS physics-run
+  reconstruction (\texttt{PhysicsRun2021\_pass5\_recon\_skimmed\_dataqual.lcsim}).
+  For two-iteration quantities the format is (iter\,1\,/\,iter\,2).
+  $\dagger$~Parameter absent from the steering file; code default is used.
+  $\ddagger$~Steering value rejected by the internal validator; code default is used.
+  $\ast$~Not configurable from the steering file.%
+}\label{tab:kfparams}\\
+\toprule
+Parameter & Description & Unit & Default & Configured \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\small\itshape (continued from previous page)}\\[2pt]
+\toprule
+Parameter & Description & Unit & Default & Configured \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\small\itshape (continued on next page)}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+%%% Algorithm Control
+\multicolumn{5}{@{}l}{\textit{Algorithm Control}}\\[2pt]
+$n_{\rm trials}$
+& Global pattern-recognition iterations
+& ---  & 2    & 2    \\
+$n_{\rm iter}$
+& Kalman-filter iterations per track
+& ---  & 1    & 1    \\
+$l_{\rm first}$
+& First tracking layer index
+& ---  & 0$^\ast$  & ---  \\
+$N_{\rm strat,1}$
+& Seed strategies used in iteration 1 (of 19 total)
+& ---  & 17$^\dagger$  & 17$^\dagger$ \\
+$N_{\rm hits,lim}$
+& Max strip hits per event (monster-event veto)
+& ---  & none$^\ast$ & 400 \\[6pt]
+
+%%% Seed Pre-filter Cuts
+\multicolumn{5}{@{}l}{\textit{Seed Pre-filter Cuts (two pattern-recognition iterations)}}\\[2pt]
+$\kappa_{\rm max}$
+& Max seed curvature ($1/p_{T}$)
+& $\text{GeV}^{-1}$ & $4.0\,/\,8.0$   & $4.0\,/\,8.88$  \\
+$\kappa_{\rm min}$
+& Min seed curvature ($1/p_{T}$)
+& $\text{GeV}^{-1}$ & $0.0^\dagger$    & $0.0^\dagger$   \\
+$|\tan\lambda|_{\rm max}$
+& Max seed $|\tan\lambda|$ (dip angle)
+& ---               & $0.104\,/\,0.130$& $0.104\,/\,5.0$ \\
+$|d_{0}|_{\rm max}$
+& Max transverse impact parameter at target
+& mm  & $15.0\,/\,25.0$  & $15.0\,/\,39.25$ \\
+$|z_{0}|_{\rm max}$
+& Max longitudinal intercept at target
+& mm  & $3.0\,/\,7.5$    & $3.0\,/\,8.38$  \\[6pt]
+
+%%% Track Quality Requirements
+\multicolumn{5}{@{}l}{\textit{Track Quality Requirements (two iterations)}}\\[2pt]
+$(\chi^{2}/\text{hit})_{\rm max}$
+& Max $\chi^{2}$ per hit for accepted tracks
+& ---  & $16.0\,/\,32.0$  & $5.77\,/\,11.55$ \\
+$N_{\rm hits,top}^{\rm min}$
+& Min SVT hits, top tracker half
+& ---  & $7\,/\,6$        & $9\,/\,8$        \\
+$N_{\rm hits,bot}^{\rm min}$
+& Min SVT hits, bottom tracker half
+& ---  & $7\,/\,6$        & $9\,/\,8$        \\
+$N_{\rm filt}^{\rm min}$
+& Min hits accepted in initial outward filter
+& ---  & $5^\ast$         & ---              \\
+$N_{\rm stereo}^{\rm min}$
+& Min stereo hits on track
+& ---  & $4\,/\,3$        & $4\,/\,3^\dagger$\\
+$N_{\rm axial}^{\rm min}$
+& Min axial hits on track
+& ---  & $2^\ast$         & ---              \\
+$\Delta t_{\rm max}$
+& Max hit time spread per track
+& ns   & 30.0             & 40.0             \\[6pt]
+
+%%% Hit Pickup and Refinement
+\multicolumn{5}{@{}l}{\textit{Hit Pickup and Track Refinement}}\\[2pt]
+$r_{\rm max}$
+& Max hit residual for pickup (two iterations)
+& $\sigma$ & $50\,/\,100^\dagger$ & $50\,/\,100^\dagger$ \\
+$\Delta\chi^{2}_{\rm add}$
+& Max $\chi^{2}$ increment to add a hit
+& ---  & 10.0             & 12.32            \\
+$\Delta\chi^{2}_{\rm rm}$
+& Min $\chi^{2}$ increment to remove a bad hit
+& ---  & 10.0             & 9.21             \\
+$e_{\rm seed}^{\rm min}$
+& Min cluster ADC energy for seeding (all layers)
+& ADC  & $1.3^\dagger$    & $1.3^\dagger$    \\
+$\epsilon_{\rm edge}$
+& Detector edge tolerance
+& mm   & $1.0^\ast$       & ---              \\
+$f_{\rm lowph}$
+& Low-pulse-height hit preference ratio
+& ---  & $0.25$           & $0.25^\ddagger$  \\[6pt]
+
+%%% Shared Hits and Cleanup
+\multicolumn{5}{@{}l}{\textit{Shared Hits and Track Cleanup}}\\[2pt]
+$N_{\rm shared}^{\rm max}$
+& Max shared strip hits per track
+& ---  & 2                & 2                \\
+$r_{\rm share}^{\rm max}$
+& Max residual for a hit to be shared
+& $\sigma$ & $20.0^\dagger$ & $20.0^\dagger$ \\
+$\Delta\chi^{2}_{\rm share}$
+& Max $\chi^{2}$ increment to retain a shared hit
+& ---  & 6.0              & 5.86             \\
+$\chi^{2}_{\rm vtx,5h}$
+& Max $\chi^{2}$ for 5-hit track with vertex constraint
+& ---  & 1.0              & 5.51             \\
+$\theta_{\rm comp}$
+& Seed duplicate-removal fractional threshold
+& ---  & 0.05             & 0.347            \\[6pt]
+
+%%% Beam and Vertex Constraints
+\multicolumn{5}{@{}l}{\textit{Beam Position and Vertex Constraints (HPS lab coordinates)}}\\[2pt]
+$b_{z}^{\rm beam}$
+& Beam position along beam axis ($z_{\rm HPS}$)
+& mm   & 0.0              & $-1.1$ (fixed)   \\
+$b_{x}$
+& Beam position, horizontal ($x_{\rm HPS}$)
+& mm   & 0.0              & from DB          \\
+$b_{y}$
+& Beam position, vertical ($y_{\rm HPS}$)
+& mm   & 0.0              & from DB          \\
+$\sigma_{b,x}$
+& Beam spot $\sigma$, horizontal
+& mm   & 0.050            & 0.055            \\
+$\sigma_{b,z}^{\rm beam}$
+& Beam spot $\sigma$, beam direction
+& mm   & $1.0^\dagger$    & $1.0^\dagger$    \\
+$\sigma_{b,y}$
+& Beam spot $\sigma$, vertical
+& mm   & 0.020            & 0.045            \\
+
+\end{longtable}
+
+As suggested by the above table, the KF track reconstruction algorithm does occasionally allow for two tracks to share a hit. The manner in which the shared hit retention decision is performed is that each track is assigned a score of $\chi^{2}$ per hit plus $300*(1-\frac{n_{hits}}{14})$. The lowest score tracks are the “best” and always retain the shared track. For the other tracks with a shared hit, the shared hit is removed if the additional $\chi^{2}$ added to the track exceeds some $\Delta\chi^{2}_{share}$ or the hit's contribution to the track residual exceeds $r_{share}^{max}$. Track candidates are killed in order of worst tracks first if the number of tracks sharing some hit exceeds $N^{max}_{shared}$.
+
+
+\subsubsection{Event Reconstruction}
+
+Raw data are first quality-filtered, retaining only events with good SVT readout (no overlap flags), after which the RF signal is fitted to provide a precise bunch-crossing time reference. ECal and hodoscope channels are pedestal-subtracted using running pedestals loaded from the conditions database,
+and ECal pulses are fit, time-corrected, and clustered into \texttt{EcalClusters}, which are then copied into a corrected collection (\texttt{EcalClustersCorr}). SVT raw hits are fit using a pileup-aware algorithm with per-sensor, per-phase time corrections, then clustered into strip hits with a $4\sigma$ seed threshold and a 24~ns neighbor coincidence window. 
+
+Tracks are found using a Kalman-filter-based pattern recognition run over two iterations with at least 8--9 hits required, followed by a single smoothing pass.Note that "pattern recognition" refers to the process by which the tracks are initially seeded with linear or quadratic fits. These small 5-6 hit seeds are propagated to full tracks using KF interpolation. The parameters of the Kalman-filter tracking can be found in the previous section. Final-state particles are formed by matching Kalman tracks to ECal clusters. For each Kalman-filter track the helix is propagated to the ECal face and the
+three-dimensional impact point is extracted from the stored \texttt{TrackState} at the ECal.
+The track time is taken from the weighted mean hit time stored in the
+\texttt{KFTrackData} object associated with the track. Matching candidates are restricted to the same spectrometer half as the track. A candidate track–cluster pair must satisfy two pre-selection criteria.
+First, a timing requirement
+\begin{equation}
+\left| t_{\rm cluster}^{\rm seed} - t_{\rm offset} - t_{\rm track} \right|
+< \Delta t_{\rm max},
+\label{eq:tc_dt}
+\end{equation}
+where $t_{\rm cluster}^{\rm seed}$ is the seed-crystal hit time of the cluster,
+$t_{\rm offset} = 40\;\text{ns}$ is a fixed time-of-flight and electronics
+latency offset, and $\Delta t_{\rm max} = 40\;\text{ns}$.
+Second, loose spatial windows $|\Delta x| < 20\;\text{mm}$ and
+$|\Delta y| < 20\;\text{mm}$ are applied on the residuals between the
+cluster centroid position and the track impact point at the ECal.
+Among all candidate clusters that satisfy both requirements for a given track,
+the cluster with the smallest transverse distance
+$\Delta r = \sqrt{\Delta x^{2} + \Delta y^{2}}$ is selected.
+Since the trigger for this analysis does not explicitly require an electron cluster, 
+tracks without a matched ECal cluster are retained for analysis. 
+For analysis workflow consistency, the tracks without ECal clusters still 
+form a final-state particle without a linked calorimeter cluster.
+
+
+Opposite-sign track pairs (one electron, one positron) from opposite
+spectrometer halves are passed to the \texttt{BilliorVertexer}, an
+implementation of the Billior linearised least-squares vertex fitter
+\cite{Billior1984,Hulsbergen2005}.
+The fitter operates in the tracking coordinate frame
+($x_{\rm trk} = z_{\rm HPS}$, $y_{\rm trk} = x_{\rm HPS}$,
+$z_{\rm trk} = y_{\rm HPS}$) and takes as input the five perigee
+helix parameters and their covariance matrices for each track,
+together with the local magnetic field magnitude extracted from the
+track state at the perigee reference point.
+Three vertex hypotheses are produced for each pair.
+
+\paragraph{Unconstrained vertex (UCVtx).}
+The unconstrained fit finds the point of closest approach of the two
+helices with no external constraint.
+Because the Billior formalism linearises the helix equations about the
+reference point, a two-step procedure is used to reduce linearisation
+bias for displaced decays: an initial fit is performed relative to the
+origin, the tracks are then propagated to the resulting vertex position,
+and a second fit is performed about that new reference point.
+The vertex $\chi^2$ has 1 degree of freedom.
+
+\paragraph{Beamspot-constrained vertex (BSCVtx).}
+After the unconstrained refit, an additional constraint is applied using
+the progressive least-squares method of Hulsbergen \cite{Hulsbergen2005}.
+The constraint requires the $V^0$ four-momentum direction, extrapolated
+backward from the fitted vertex, to pass through the beam position.
+The beam spot covariance used in the constraint matrix is
+$\sigma_x = 0.001\;\text{mm}$,
+$\sigma_y = 0.055\;\text{mm}$,
+$\sigma_z = 0.045\;\text{mm}$ (tracking frame),
+with the nominal beam position loaded run-by-run from the conditions
+database and the $z$-coordinate (along the beam) fixed to
+$z_{\rm tgt} = -1.1\;\text{mm}$ in the detector coordinate system.
+The beamspot-constrained $\chi^2$ has 3 degrees of freedom.
+
+\paragraph{Target-constrained vertex (TCVtx).}
+The target-constrained fit applies the same progressive constraint but
+with the vertex position pinned to the target plane
+($z_{\rm HPS} = z_{\rm tgt}$) rather than requiring only a momentum
+point-back.
+This is equivalent to setting \texttt{pointback = false} in the constraint
+matrix, which removes the transverse degrees of freedom from the vertex
+position while retaining the full momentum fit.
+The target-constrained $\chi^2$ has 4 degrees of freedom.
+
+
+\subsubsection{Hit Categories \label{sec:hit_cat}}
+
+Events are partitioned into five mutually exclusive hit-layer categories
+based on the innermost silicon layer struck by each of the two reconstructed
+tracks, as shown in~\Cref{fig:selection:hit_category}.
+Because an $A'$ decaying at increasing distance from the target will produce
+tracks that miss one or more of the innermost SVT layers, the hit pattern
+encodes the approximate decay-vertex displacement and determines both the
+vertex-$z$ acceptance and the achievable invariant-mass resolution.
+The definition of all hit categories used in this analysis is defined in~\Cref{tab:hit_categories}.
+Both the vertex-z and mass resolution are studies in these exclusive hit categories as shown in~\Cref{sec:reco:vtxres,sec:reco:mass_res:signal}, respectively.
+
+\begin{figure}[htb]
+    \centering
+    \resizebox{0.5\textwidth}{!}{\input{images/selection/hit_cat/tikz_hit_layer_category}}
+    \caption{Illustration of the L1L1 and L1L2 hit categories. Depending on the layer containing the first hit for each track, vertices are sorted into different hit categories.}
+    \label{fig:selection:hit_category}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Hit-layer categories used in this analysis.
+Each track is required to have a hit in its assigned innermost layer
+and all layers outward of it ($\checkmark$),
+and is required to have no hit in layers inward of it ($\times$).
+Mixed categories (L1L2, L2L3) are symmetric: either lepton may
+occupy the innermost role.}
+\label{tab:hit_categories}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{l ccc ccc}
+\hline\hline
+Category
+& \multicolumn{3}{c}{$e^-$ layers}
+& \multicolumn{3}{c}{$e^+$ layers} \\
+& L1 & L2 & L3
+& L1 & L2 & L3 \\
+\hline
+L1L1
+& $\checkmark$ & $\checkmark$ & $\checkmark$
+& $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+L2L2
+& $\times$ & $\checkmark$ & $\checkmark$
+& $\times$ & $\checkmark$ & $\checkmark$ \\
+L3L3
+& $\times$ & $\times$ & $\checkmark$
+& $\times$ & $\times$ & $\checkmark$ \\
+\hline
+L1L2
+& $\checkmark$ & $\checkmark$ & $\checkmark$
+& $\times$     & $\checkmark$ & $\checkmark$ \\
+(or)
+& $\times$     & $\checkmark$ & $\checkmark$
+& $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+\hline
+L2L3
+& $\times$ & $\checkmark$ & $\checkmark$
+& $\times$ & $\times$     & $\checkmark$ \\
+(or)
+& $\times$ & $\times$     & $\checkmark$
+& $\times$ & $\checkmark$ & $\checkmark$ \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\subsection{Data}\label{sec:dataset:data}
+\subsubsection{Data quality requirements}
+
+High-quality track reconstruction requires that the silicon vertex tracker (SVT)
+operate under nominal conditions throughout data-taking.
+This section describes the event-level data quality (DQ) requirements applied to
+the 2021 HPS physics dataset in the pass-5 reconstruction, implemented in the steering file
+\texttt{PhysicsRun2021\_pass5\_recon\_skimmed\_dataqual.lcsim}.
+Two categories of cuts are enforced: a hard event-rejection flag requiring SVT
+readout integrity, and an occupancy-based veto protecting the track reconstruction
+from pathological high-multiplicity events.
+
+SVT event quality is assessed by the \texttt{SvtEventFlagger} class during EVIO
+decoding, which writes six integer flags into each event's parameter map.
+These flags are summarised in Table~\ref{tab:svtflags}.
+For the 2021 reconstruction, only the \texttt{svt\_readout\_overlap\_good} flag 
+is required to pass as part of the data processing checks.
+The readout overlap condition is the most critical single-event DQ
+requirement because it directly corrupts SVT hit data.
+The APV25 analogue pipeline chip integrates charge over a fixed shaping time;
+if a physics trigger arrives while the chip is already clocking out a previous
+readout, the analogue samples for the new event are contaminated.
+The \texttt{SvtEventFlagger} identifies such events by computing the expected
+APV readout arrival time from the trigger timestamp and the phase constants
+$\phi_0$, $\phi_1$, \texttt{trigDel}, and cut windows $(c^L_0, c^H_0, c^L_1,
+c^H_1)$ stored in the conditions database, and flags the event as bad if the
+timestamps overlap. 
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{%
+SVT event quality flags set by \texttt{SvtEventFlagger}.
+The ``Applied'' column indicates whether the flag is required to be good in
+the pass-5 reconstruction steering (\cmark) or suppressed (\xmark).
+}
+\label{tab:svtflags}
+\begin{tabularx}{\textwidth}{@{}lXc@{}}
+\toprule
+Flag name & Definition & Applied \\
+\midrule
+\texttt{svt\_readout\_overlap\_good}
+& Trigger timestamp does not fall inside the APV25 readout
+window; window boundaries loaded from the \texttt{svt\_readout\_sync\_phases}
+conditions table
+& \cmark \\[4pt]
+\texttt{svt\_bias\_good}
+& SVT high-voltage bias was on at the event timestamp,
+verified against the time-stamped \texttt{svt\_bias\_constants} table
+& \xmark \\[4pt]
+\texttt{svt\_position\_good}
+& SVT sensor motor position matches the nominal alignment angle
+within $\epsilon = 10^{-4}$~rad, from \texttt{svt\_motor\_positions}
+and \texttt{svt\_alignments} conditions tables
+& \xmark \\[4pt]
+\texttt{svt\_burstmode\_noise\_good}
+& Fewer than 4 isolated raw strips with all 6 APV samples below
+pedestal$+4\sigma$ (burst-mode noise indicator)
+& \xmark \\[4pt]
+\texttt{svt\_event\_header\_good}
+& SVT EVIO event header and trailer words are internally
+consistent
+& \xmark \\[4pt]
+\texttt{svt\_latency\_good}
+& SVT sampling latency satisfies \texttt{offsetTime}$\leq 27$~ns,
+or the trigger phase condition
+$(t_{\rm trig} - 4\,\phi_{\rm off})\bmod 24 < 16$
+& \xmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The five suppressed flags (\path{svt_bias_good}, \path{svt_position_good},
+\path{svt_burstmode_noise_good}, \path{svt_event_header_good},
+\path{svt_latency_good}) are computed and stored in the event record but are
+not used as hard rejection criteria in this pass. 
+These flags are manually enforced by rejecting runs where the SVT was not in
+nominal operating conditions as part of the good run list.
+These conditions are expected to be stable over the 2021 run period --- the SVT
+was operated continuously at nominal voltage and position --- and their exclusion
+from the hard cut avoids unnecessary efficiency loss while the monitoring
+information remains available for offline studies.
+
+Events containing an anomalously large number of SVT strip clusters arise from
+beam halo, beam-gas interactions, or DAQ artifacts.
+Such events impose prohibitive combinatorial load on the Kalman filter pattern
+recognition and can contaminate the event sample with spurious tracks.
+Two complementary vetoes are applied in series.
+
+\paragraph{Strip cluster clearing.}
+The \texttt{DataTrackerHitDriver} is configured with
+\texttt{saveMonsterEvents\,=\,false} and
+\texttt{thresholdMonsterEvents\,=\,400}.
+If the number of one-dimensional strip clusters in the event exceeds 400, the
+entire strip-hit collection is replaced with an empty list before it is written
+to the event store.
+All subsequent drivers therefore see zero SVT clusters for the affected event;
+the event itself is not discarded, but no tracks are reconstructed.
+
+\paragraph{KF pattern recognition bypass.}
+As a second safeguard, the \texttt{KalmanPatRecDriver} independently checks
+the strip cluster count via the parameter \texttt{siHitsLimit\,=\,400}.
+If more than 400 clusters are present, the Kalman pattern recognition is
+skipped entirely for that event, and an empty track collection is written.
+This guard catches any clusters that could, in principle, survive the first
+veto (e.g.\ if event parameter maps are not cleared in the expected order).
+
+Together these two cuts ensure that events with more than 400 SVT strip clusters
+produce no reconstructed tracks and contribute only empty collections to the
+downstream reconstruction chain.
+
+During data quality studies, a few runs were flagged as problematic. The first is run 14272, where the beam position appears to be unstable. Significant tails in both the vertex $x$ and $y$ positions are observed, as seen in~\Cref{fig:grl:badrun_14272}. This run contains a small amount of data. From the JLab Hall B logbook, the following notes were made during operations, indicating that beam stability may have been the cause of this issue:
+
+\vspace{0.2cm}
+{\ttfamily\small
+\noindent
+8:51 Run 14272 started after resetting SVT bias on L1B hybrid 3. \\ However, very little beam is being delivered.\\
+9:10 Now we have 120 nA and run 14272 is looking good.\\
+9:45 Ending run 14272. Beam availability has been really bad, \\ something to do with Hall D work.  \\ MCC will call when ready to deliver good beam.
+}
+\vspace{0.2cm}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.48\textwidth]{images/background/data_mc_preselection/bad_run_14272/stack_loose_loose_vtx_x.pdf}
+    \includegraphics[width=0.48\textwidth]{images/background/data_mc_preselection/bad_run_14272/stack_loose_loose_vtx_y.pdf} 
+    \caption{Data/MC comparison of the vertex $x$ and $y$ positions for run 14272.}
+    \label{fig:grl:badrun_14272}
+\end{figure}
+
+The next set of runs are excluded due to missing inner layers. For the displaced search, the nominal operation of the inner most SVT layers is critical. Several runs were taken where the innermost layer had readout problems in the top or bottom detectors. These runs, shown in~\Cref{tab:data:hps2021_l0disabled}, are excluded from this analysis. The total luminosity of all these excluded runs is 5.85~pb$^{-1}$ and contains over 2305M events.
+
+\begin{table}[htbp]
+\centering
+\caption{HPS 2021 bad production runs during which the beam is observed to be unstable or the inner SVT layers were partially or fully disabled. They are excluded from the primary physics dataset.}
+\label{tab:data:hps2021_l0disabled}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{r r r p{6.5cm}}
+\hline\hline
+Run & Events & $\mathcal{L}$ [pb$^{-1}$] & Comments \\
+\hline 
+14272  & 14.3M & 0.039 & Beam position unstable \\
+\hline
+14577 & 390.2M & 0.9571 & L0b stereo turned off. \\
+14578 & 273.3M & 0.7053 & L0b stereo off, SVT alarm present. Run ended by DAQ. \\
+14579 & 306.6M & 0.7515 & L0b stereo off, SVT alarm present. \\
+14608 & 486.8M & 1.2465 & L0t axial and L0b stereo both turned off; ECal HV issues on Channel 12 bottom. \\
+14609 & 395.8M & 0.9997 & L0t axial and L0b stereo disabled. \\
+14610 & 163.5M & 0.4135 & L0t axial and L0b stereo disabled. \\
+14611 & 237.3M & 0.5952 & L0b stereo disabled. \\
+14612 &  52.4M & 0.1462 & L0b stereo disabled. Ended early to troubleshoot L0b stereo. \\
+\hline
+\textbf{Total} & \textbf{2320.2M} & \textbf{5.8539} & \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Good run lists}
+
+The integrated luminosity as a function of data for the HPS 2021 dataset 
+is shown in~\Cref{fig:luminosity_2021} separately for physics runs collected 
+at 3.74~GeV and M\o{}ller runs at 1.92\,GeV beam energy. Only runs 
+satisfying the good run quality criteria described in the previous sections are shown.
+A tabulated summary is shown in~\Cref{tab:hps2021_main} 
+for the main physics runs at 3.74~GeV and the 1-pass lower energy Moller runs in~\Cref{tab:hps2021_moller}.
+The total integrated luminosity of the physics runs is 161.84~pb$^{-1}$ and the Moller runs is 2.79~pb$^{-1}$.
+The physics runs will be processed in their entirety while only 10\% of the Moller runs will be processed
+since the 10\% dataset of the Moller runs provides ample statistics to perform a mass calibration analysis.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{images/dq/luminosity_2021.png}
+  \caption{Integrated luminosity as a function of date for the HPS 2021 dataset.
+  Top: main production runs at 3.74\,GeV beam energy, accumulating a total of
+  167.65\,pb$^{-1}$ over 293 runs spanning September 8 through November 7, 2021.
+  Bottom: dedicated M\o{}ller runs at 1.92\,GeV beam energy, accumulating
+  2.79\,pb$^{-1}$ over 17 runs concentrated in the period October 21--25, 2021.
+  Each step corresponds to a single run; only runs flagged as selected for
+  physics analysis are included.}
+  \label{fig:luminosity_2021}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{HPS 2021 Production Runs (3.742 GeV, 20 $\mu$m W target). Run 14272 is excluded due to unstable beam conditions, and Runs 14577, 14578, 14579, 14608--14612 are excluded due to disabled inner SVT layers (see Table~\ref{tab:data:hps2021_l0disabled}).}
+\label{tab:hps2021_main}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{r r r | r r r | r r r | r r r | r r r}
+\hline\hline
+Run & Events & $\mathcal{L}$ [pb$^{-1}$] & Run & Events & $\mathcal{L}$ [pb$^{-1}$] & Run & Events & $\mathcal{L}$ [pb$^{-1}$] & Run & Events & $\mathcal{L}$ [pb$^{-1}$] & Run & Events & $\mathcal{L}$ [pb$^{-1}$] \\
+\hline
+14166 & 10.8M & 0.0266 & 14170 & 24.6M & 0.0656 & 14176 & 19.0M & 0.0417 & 14177 & 64.7M & 0.1410 & 14180 & 42.2M & 0.0916 \\
+14184 & 74.5M & 0.2188 & 14185 & 142.4M & 0.3670 & 14191 & 332.5M & 0.8737 & 14192 & 44.9M & 0.1263 & 14193 & 11.4M & 0.0350 \\
+14194 & 80.0M & 0.2077 & 14200 & 281.0M & 0.7345 & 14201 & 214.5M & 0.5522 & 14204 & 124.9M & 0.3233 & 14205 & 14.0M & 0.0448 \\
+14206 & 12.7M & 0.0465 & 14207 & 14.1M & 0.0378 & 14209 & 43.2M & 0.1140 & 14210 & 46.3M & 0.1228 & 14211 & 366.7M & 0.9404 \\
+14213 & 174.4M & 0.4470 & 14217 & 30.3M & 0.0827 & 14219 & 32.6M & 0.0845 & 14222 & 256.1M & 0.6616 & 14226 & 149.3M & 0.3869 \\
+14229 & 344.1M & 0.8779 & 14231 & 397.5M & 1.0133 & 14232 & 212.8M & 0.5523 & 14243 & 14.4M & 0.0440 & 14244 & 192.5M & 0.5055 \\
+14245 & 239.2M & 0.6221 & 14256 & 186.2M & 0.4883 & 14257 & 313.0M & 0.8129 & 14258 & 160.5M & 0.4345 & 14262 & 204.3M & 0.5318 \\
+14264 & 24.1M & 0.0656 & 14266 & 27.7M & 0.0858 & 14268 & 429.2M & 1.1246 & 14269 & 209.6M & 0.5471 & 14270 & 227.5M & 0.5948 \\
+14271 & 390.5M & 1.0202 & 14277 & 223.7M & 0.5869 & 14282 & 353.5M & 0.9274 & 14283 & 108.6M & 0.2938 & 14285 & 57.5M & 0.1536 \\
+14286 & 302.9M & 0.7944 & 14287 & 26.8M & 0.0730 & 14288 & 95.1M & 0.2523 & 14289 & 238.6M & 0.6253 & 14290 & 17.9M & 0.0516 \\
+14291 & 136.0M & 0.3700 & 14294 & 85.5M & 0.2334 & 14296 & 52.0M & 0.1395 & 14297 & 91.7M & 0.2553 & 14299 & 165.3M & 0.4446 \\
+14303 & 303.3M & 0.7956 & 14305 & 360.5M & 0.9542 & 14306 & 25.4M & 0.0729 & 14307 & 26.8M & 0.0736 & 14310 & 435.8M & 1.1486 \\
+14311 & 268.2M & 0.7040 & 14312 & 414.7M & 1.0935 & 14313 & 441.8M & 1.1600 & 14314 & 233.1M & 0.6223 & 14315 & 161.0M & 0.4215 \\
+14316 & 398.6M & 1.0410 & 14318 & 193.2M & 0.5066 & 14319 & 405.6M & 1.0433 & 14320 & 429.6M & 1.1022 & 14323 & 240.1M & 0.7219 \\
+14325 & 287.0M & 0.7340 & 14326 & 38.3M & 0.0989 & 14327 & 33.6M & 0.0870 & 14328 & 217.9M & 0.5730 & 14329 & 133.3M & 0.3416 \\
+14330 & 17.5M & 0.0573 & 14332 & 381.2M & 0.9775 & 14334 & 180.5M & 0.4627 & 14335 & 121.8M & 0.3082 & 14337 & 132.1M & 0.3349 \\
+14338 & 23.8M & 0.0773 & 14339 & 189.2M & 0.5493 & 14340 & 131.5M & 0.3780 & 14342 & 323.7M & 0.9207 & 14343 & 224.0M & 0.6377 \\
+14344 & 190.6M & 0.5485 & 14345 & 401.7M & 1.1455 & 14346 & 312.1M & 0.8922 & 14347 & 86.5M & 0.2468 & 14348 & 170.3M & 0.5227 \\
+14349 & 246.8M & 0.7007 & 14350 & 37.6M & 0.1104 & 14351 & 268.8M & 0.7667 & 14354 & 384.3M & 1.0969 & 14355 & 115.1M & 0.3335 \\
+14357 & 122.7M & 0.3112 & 14358 & 25.1M & 0.0650 & 14359 & 73.6M & 0.2256 & 14360 & 401.2M & 1.0158 & 14367 & 234.0M & 0.5930 \\
+14368 & 18.3M & 0.0528 & 14369 & 114.6M & 0.2992 & 14374 & 62.4M & 0.1595 & 14376 & 12.2M & 0.0333 & 14379 & 170.0M & 0.4329 \\
+14380 & 11.2M & 0.0348 & 14381 & 440.1M & 1.1168 & 14382 & 48.3M & 0.1385 & 14389 & 436.0M & 1.1146 & 14391 & 81.3M & 0.2106 \\
+14394 & 241.3M & 0.6343 & 14395 & 418.1M & 1.0988 & 14401 & 308.8M & 0.7907 & 14402 & 238.1M & 0.6186 & 14407 & 228.0M & 0.5741 \\
+14408 & 283.0M & 0.8802 & 14412 & 110.8M & 0.2913 & 14413 & 45.6M & 0.1217 & 14414 & 552.7M & 1.4026 & 14415 & 194.8M & 0.4952 \\
+14416 & 129.6M & 0.3294 & 14417 & 32.8M & 0.0871 & 14419 & 428.7M & 1.0818 & 14420 & 12.3M & 0.0523 & 14421 & 48.8M & 0.1224 \\
+14423 & 224.8M & 0.6110 & 14425 & 396.5M & 0.9959 & 14426 & 291.5M & 0.7297 & 14428 & 403.0M & 1.0103 & 14430 & 385.8M & 0.9690 \\
+14431 & 104.0M & 0.2606 & 14432 & 131.3M & 0.3319 & 14433 & 240.5M & 0.6079 & 14434 & 104.3M & 0.2621 & 14441 & 403.9M & 1.0698 \\
+14442 & 90.5M & 0.2387 & 14443 & 39.1M & 0.1028 & 14444 & 317.5M & 0.8091 & 14449 & 377.3M & 0.9608 & 14451 & 138.2M & 0.3604 \\
+14454 & 65.0M & 0.1661 & 14455 & 290.0M & 0.7382 & 14457 & 260.2M & 0.6596 & 14458 & 208.0M & 0.5439 & 14459 & 141.6M & 0.3917 \\
+14460 & 411.2M & 1.0397 & 14464 & 130.7M & 0.3325 & 14465 & 420.9M & 1.0595 & 14466 & 353.1M & 0.9086 & 14468 & 221.2M & 0.5587 \\
+14470 & 45.1M & 0.1163 & 14471 & 174.2M & 0.4386 & 14472 & 113.9M & 0.2889 & 14473 & 415.6M & 1.0445 & 14475 & 29.6M & 0.0762 \\
+14476 & 229.8M & 0.5809 & 14482 & 77.6M & 0.2090 & 14483 & 65.2M & 0.1772 & 14484 & 263.3M & 0.7085 & 14485 & 177.2M & 0.4759 \\
+14486 & 228.6M & 0.6352 & 14487 & 225.8M & 0.5852 & 14490 & 361.2M & 0.9336 & 14491 & 41.5M & 0.1347 & 14492 & 403.3M & 1.0452 \\
+14493 & 102.1M & 0.2670 & 14495 & 189.0M & 0.5043 & 14496 & 412.1M & 1.0609 & 14497 & 11.4M & 0.0323 & 14501 & 232.4M & 0.5938 \\
+14504 & 269.2M & 0.6908 & 14505 & 415.4M & 1.0652 & 14506 & 297.3M & 0.7638 & 14507 & 224.5M & 0.5969 & 14508 & 86.9M & 0.2248 \\
+14512 & 282.0M & 0.7230 & 14513 & 155.6M & 0.4009 & 14514 & 375.4M & 0.9641 & 14515 & 422.0M & 1.0838 & 14516 & 175.6M & 0.5273 \\
+14520 & 32.5M & 0.0936 & 14521 & 184.5M & 0.4919 & 14522 & 35.5M & 0.0948 & 14533 & 350.4M & 0.9030 & 14534 & 150.2M & 0.3912 \\
+14536 & 389.7M & 1.0050 & 14537 & 88.8M & 0.2300 & 14538 & 234.1M & 0.6054 & 14539 & 82.9M & 0.2160 & 14540 & 42.5M & 0.1097 \\
+14541 & 67.4M & 0.1844 & 14542 & 286.1M & 0.7355 & 14543 & 427.1M & 1.1017 & 14544 & 405.5M & 1.0483 & 14545 & 409.1M & 1.0554 \\
+14546 & 81.4M & 0.2122 & 14547 & 76.1M & 0.2366 & 14548 & 376.5M & 0.9695 & 14549 & 183.3M & 0.4707 & 14550 & 135.1M & 0.3710 \\
+14552 & 127.2M & 0.3360 & 14556 & 42.1M & 0.1139 & 14562 & 70.0M & 0.1850 & 14563 & 48.3M & 0.1225 & 14566 & 338.9M & 0.8518 \\
+14567 & 407.2M & 1.0554 & 14568 & 342.1M & 0.8825 & 14569 & 336.2M & 0.8465 & 14570 & 406.2M & 1.0269 & 14571 & 330.3M & 0.8315 \\
+14572 & 13.2M & 0.0474 & 14573 & 113.1M & 0.2895 & 14574 & 361.4M & 0.9161 & 14582 & 439.7M & 1.1808 & 14583 & 423.9M & 1.0396 \\
+14584 & 371.6M & 0.9132 & 14585 & 170.2M & 0.4524 & 14594 & 114.3M & 0.2917 & 14596 & 412.0M & 1.0403 & 14597 & 164.6M & 0.4256 \\
+14598 & 50.6M & 0.1342 & 14600 & 350.8M & 0.8883 & 14604 & 304.3M & 0.7688 & 14613 & 326.4M & 0.8309 & 14615 & 541.7M & 1.3594 \\
+14616 & 73.0M & 0.2072 & 14618 & 57.0M & 0.1472 & 14619 & 135.1M & 0.3701 & 14621 & 349.2M & 0.8820 & 14685 & 422.3M & 1.0814 \\
+14688 & 333.0M & 0.8572 & 14689 & 120.4M & 0.3076 & 14690 & 132.7M & 0.3460 & 14691 & 390.0M & 1.0020 & 14693 & 64.2M & 0.1663 \\
+14694 & 13.1M & 0.0351 & 14696 & 272.3M & 0.7041 & 14697 & 188.1M & 0.4969 & 14699 & 72.3M & 0.2099 & 14700 & 348.1M & 0.8921 \\
+14701 & 427.9M & 1.1372 & 14702 & 116.2M & 0.3145 & 14706 & 408.8M & 1.0948 & 14707 & 426.9M & 1.0926 & 14708 & 453.1M & 1.1595 \\
+14709 & 388.8M & 0.9908 & 14710 & 362.7M & 0.9213 & 14712 & 417.4M & 1.0574 & 14713 & 390.1M & 0.9896 & 14714 & 219.9M & 0.5767 \\
+14715 & 369.6M & 0.9382 & 14716 & 37.7M & 0.1200 & 14718 & 325.4M & 0.8315 & 14719 & 11.0M & 0.0315 & 14720 & 47.9M & 0.1342 \\
+14721 & 53.7M & 0.1377 & 14722 & 382.8M & 0.9765 & 14726 & 411.7M & 1.0526 & 14727 & 302.7M & 0.7911 & 14728 & 432.0M & 1.1004 \\
+14729 & 420.1M & 1.0702 & 14730 & 466.3M & 1.1873 & 14731 & 401.1M & 1.0230 & 14732 & 249.2M & 0.6364 & 14734 & 319.7M & 0.8104 \\
+14736 & 285.5M & 0.7589 & 14737 & 399.5M & 1.0201 & 14738 & 390.1M & 1.0281 & 14739 & 360.9M & 0.9231 & 14741 & 414.9M & 1.0647 \\
+14742 & 203.0M & 0.5292 & 14744 & 332.6M & 0.8531 & 14745 & 103.0M & 0.2744 & 14746 & 107.5M & 0.2853 & 14747 & 60.4M & 0.1559 \\
+14748 & 10.0M & 0.0335 & 14749 & 148.6M & 0.3869 & 14750 & 419.6M & 1.0704 & 14751 & 446.4M & 1.1449 & 14756 & 396.5M & 1.0209 \\
+14757 & 345.7M & 0.8911 & 14770 & 26.1M & 0.0700 & 14771 & 593.2M & 1.5289 & 14772 & 301.4M & 0.8142 & & & \\
+\hline
+\multicolumn{3}{r|}{\textbf{Total (284 runs)}} & \multicolumn{3}{r|}{\textbf{62102.5M}} & \multicolumn{3}{r|}{\textbf{161.7999}} & \multicolumn{3}{r|}{} & \multicolumn{3}{r}{} \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering
+\caption{HPS 2021 M\o{}ller Runs (1.92 GeV, 8 $\mu$m W target)}
+\label{tab:hps2021_moller}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{r r r | r r r}
+\hline\hline
+Run & Events & $\mathcal{L}$ [pb$^{-1}$] & Run & Events & $\mathcal{L}$ [pb$^{-1}$] \\
+\hline
+14628 & 354.5M & 0.0939 & 14661 & 350.5M & 0.2485 \\
+14629 & 379.0M & 0.0998 & 14662 & 287.7M & 0.2091 \\
+14633 & 25.4M & 0.0126 & 14663 & 74.9M & 0.0558 \\
+14634 & 14.7M & 0.0075 & 14665 & 296.4M & 0.2174 \\
+14636 & 338.8M & 0.2304 & 14670 & 421.9M & 0.3059 \\
+14637 & 400.4M & 0.2751 & 14671 & 319.1M & 0.2320 \\
+14638 & 242.0M & 0.1675 & 14672 & 349.0M & 0.2553 \\
+14649 & 122.5M & 0.0852 & 14673 & 128.2M & 0.0941 \\
+14654 & 267.8M & 0.1990 & & & \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\subsubsection{Event skimming \& slimming}\label{sec:reco:skimming}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The processing chain runs at ${\sim}5$--6~events/s per job for the
+\texttt{evio\_to\_lcio} stage and ${\sim}1$~ms/event for \texttt{hpstr}.
+In order to reduce the output file sizes, the \texttt{MultiSkimDriver} selects interesting events for downstream physics analysis. 
+Only the V0 skim is active in this configuration; FEE, M\o ller, and three-body skims are disabled.
+The V0 skim operates on the \texttt{UnconstrainedV0Candidates\_KF} collection and requires at least one V0 candidate to pass all selection criteria listed in Table~\ref{tab:v0skim}. Passing events are written to a separate output file (\texttt{\_v0skim.slcio}) with intermediate reconstruction collections, such as the raw hits, strip clusters, fit parameters, and readout banks, are stripped to reduce file size, retaining only the high-level physics objects needed for analysis. Removing these output collections reduces the output file size by more than 50\%. The filter efficiency of the V0 skimmer is approximately 17\%. 
+Detailed job-level diagnostics are given in Appendix~\ref{sec:data_processing_diag}.
+
+\begin{table}[h]
+  \centering
+  \caption{V0 skimming selection criteria applied per V0 candidate. An event is retained if at least one candidate satisfies all cuts.}
+  \label{tab:v0skim}
+  \begin{tabular}{lcc}
+      \hline\hline
+      Variable & Requirement & Applied to \\
+      \hline
+      Number of tracker hits & $\geq 8$ & each track \\
+      Track $\chi^2/\mathrm{NDF}$ & $< 30$ & each track \\
+      Track momentum $|\vec{p}|$ & $< 4.5$~GeV & each track \\
+      Scalar sum of track momenta $|\vec{p}_{e^-}| + |\vec{p}_{e^+}|$ & $< 4.5$~GeV & V0 \\
+      V0 vertex $\chi^2$ & $< 30$ & V0 \\
+      Track time difference $|\Delta t|$ & $< 20$~ns & V0 \\
+      \hline\hline
+  \end{tabular}
+\end{table}
+
+The skimming criteria was specified to be loose enough to perform all the studies described in this analysis note, and to be inclusive to the pre-selection criteria described in~\Cref{sec:selection:pre}. This assumption was validated by comparing the skimmed output to un-skimmed data files within the pre-selection phase-space. Good agreement across all analysis variables was observed, explicitly validating that the skimming criteria is looser than the pre-selection criteria. An example comparison showing the skimming validation for the p-sum distribution is shown in~\Cref{fig:skimming:closure}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/reconstruction/comparison_skimming_unc_vtx_psum_14346.pdf}
+    \caption{Comparison of the p-sum distribution before and after skimming for run 14346.}
+    \label{fig:skimming:closure}
+\end{figure}
+
+\clearpage
+\subsubsection{Data subsets}
+
+Several subsets of the dataset are used to perform the analysis. A 1\% pass of the dataset has been completely unblinded and used for optimizations. The data is assumed to be purely background in nature and is used in-situ for signal optimization studies. This dataset is derived from an initial 5\% pass of the dataset, and to achieve the targeted 1\% every fifth run is included. A summary of the included runs and corresponding luminosity can be found in~\Cref{tab:1pc_runs}. This corresponds to $\mathcal{L} = 1.70$~pb$^{-1}$. 
+
+A 10\% dataset is the target dataset for unblinding the analysis as optimized using the unblinded 1\% dataset. This includes validation of the background estimation in regions close to the signal region, but expected to be void of signal, followed by unblinding of the signal sensitive regions. The option to re-tune the analysis based on the 10\% results is reserved. A summary of the runs and corresponding luminosity for the 10\% dataset can be found in~\Cref{tab:10pc_runs}. This corresponds to $\mathcal{L} = 18.66$~pb$^{-1}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Run numbers and integrated luminosities for the 2021 HPS dataset used in this analysis (1\% pre-scale pass). Runs with no valid entry in the run-summary file are excluded. The total integrated luminosity
+across all 54 runs is $\mathcal{L} = 1.6515$~pb$^{-1}$.}
+\label{tab:1pc_runs}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{r r | r r | r r | r r}
+\hline\hline
+Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] \\
+\hline
+14185 & 0.01864 & 14332 & 0.04839 & 14475 & 0.01176 & 14621 & 0.04331 \\
+14200 & 0.03628 & 14339 & 0.02676 & 14485 & 0.02310 & 14691 & 0.04903 \\
+14207 & 0.01231 & 14345 & 0.05606 & 14493 & 0.01465 & 14699 & 0.01393 \\
+14217 & 0.00973 & 14350 & 0.01421 & 14504 & 0.03377 & 14707 & 0.05353 \\
+14231 & 0.05043 & 14358 & 0.01224 & 14512 & 0.03554 & 14713 & 0.04805 \\
+14256 & 0.02405 & 14369 & 0.01581 & 14520 & 0.01397 & 14719 & 0.01350 \\
+14268 & 0.05526 & 14394 & 0.03122 & 14536 & 0.05019 & 14727 & 0.03866 \\
+14277 & 0.02837 & 14408 & 0.04236 & 14541 & 0.01336 & 14732 & 0.03150 \\
+14287 & 0.01251 & 14416 & 0.01671 & 14546 & 0.01263 & 14739 & 0.04601 \\
+14294 & 0.01331 & 14423 & 0.02982 & 14552 & 0.01646 & 14746 & 0.01549 \\
+14305 & 0.04679 & 14430 & 0.04793 & 14567 & 0.05190 & 14751 & 0.05659 \\
+14312 & 0.05382 & 14441 & 0.05200 & 14572 & 0.01756 & 14772 & 0.03989 \\
+14318 & 0.02452 & 14454 & 0.01186 & 14594 & 0.01538 &       &         \\
+14326 & 0.01068 & 14460 & 0.05183 & 14604 & 0.03786 &       &         \\
+\hline\hline
+\multicolumn{8}{c}{Total: $1.6694$~pb$^{-1}$} \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Run numbers and integrated luminosities for the 10\% 2021 dataset. The total integrated luminosity across all 270 runs is $\mathcal{L} = 18.0109$~pb$^{-1}$.}
+\label{tab:10pc_runs}
+\setlength{\tabcolsep}{5pt}
+\small
+\begin{tabular}{r r | r r | r r | r r | r r | r r}
+\hline\hline
+Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] & Run & $\mathcal{L}$~[pb$^{-1}$] \\
+\hline
+14185 & 0.04482 & 14296 & 0.03670 & 14359 & 0.04413 & 14465 & 0.10444 & 14544 & 0.10475 & 14700 & 0.08713 \\
+14191 & 0.08593 & 14297 & 0.03938 & 14360 & 0.10114 & 14466 & 0.08874 & 14545 & 0.10416 & 14701 & 0.11211 \\
+14192 & 0.04356 & 14299 & 0.04614 & 14367 & 0.06018 & 14468 & 0.05814 & 14546 & 0.03788 & 14702 & 0.04233 \\
+14193 & 0.03447 & 14303 & 0.07885 & 14368 & 0.04098 & 14470 & 0.03649 & 14547 & 0.04512 & 14706 & 0.10770 \\
+14194 & 0.04108 & 14305 & 0.09358 & 14369 & 0.04078 & 14471 & 0.04679 & 14548 & 0.09562 & 14707 & 0.10707 \\
+14200 & 0.07256 & 14306 & 0.03951 & 14381 & 0.10955 & 14472 & 0.03911 & 14549 & 0.04923 & 14708 & 0.11466 \\
+14201 & 0.05558 & 14307 & 0.03764 & 14382 & 0.04060 & 14473 & 0.10204 & 14550 & 0.04440 & 14709 & 0.09819 \\
+14204 & 0.03992 & 14310 & 0.11295 & 14389 & 0.10968 & 14475 & 0.03609 & 14552 & 0.04179 & 14710 & 0.08923 \\
+14205 & 0.04481 & 14311 & 0.07008 & 14391 & 0.03633 & 14476 & 0.05928 & 14556 & 0.03882 & 14712 & 0.10354 \\
+14206 & 0.04652 & 14312 & 0.10763 & 14394 & 0.06452 & 14482 & 0.03674 & 14562 & 0.03918 & 14713 & 0.09650 \\
+14207 & 0.03694 & 14313 & 0.11546 & 14395 & 0.10788 & 14483 & 0.03806 & 14563 & 0.03763 & 14714 & 0.05935 \\
+14209 & 0.03731 & 14314 & 0.06324 & 14401 & 0.07686 & 14484 & 0.06967 & 14566 & 0.08423 & 14715 & 0.09202 \\
+14210 & 0.03648 & 14315 & 0.04500 & 14402 & 0.06334 & 14485 & 0.04998 & 14567 & 0.10380 & 14716 & 0.04500 \\
+14211 & 0.09112 & 14316 & 0.10219 & 14407 & 0.05833 & 14486 & 0.06486 & 14568 & 0.08625 & 14718 & 0.08107 \\
+14213 & 0.04712 & 14318 & 0.05161 & 14408 & 0.08669 & 14487 & 0.05869 & 14569 & 0.08420 & 14719 & 0.03149 \\
+14217 & 0.02919 & 14319 & 0.10305 & 14412 & 0.04049 & 14490 & 0.09135 & 14570 & 0.10140 & 14720 & 0.03935 \\
+14219 & 0.02764 & 14320 & 0.10891 & 14413 & 0.03789 & 14492 & 0.10258 & 14571 & 0.08228 & 14721 & 0.03595 \\
+14222 & 0.06616 & 14323 & 0.07189 & 14414 & 0.13754 & 14493 & 0.03908 & 14572 & 0.04740 & 14722 & 0.09670 \\
+14226 & 0.04281 & 14325 & 0.07333 & 14415 & 0.05120 & 14495 & 0.05309 & 14573 & 0.04033 & 14726 & 0.10467 \\
+14229 & 0.08728 & 14326 & 0.03203 & 14416 & 0.04058 & 14496 & 0.10569 & 14574 & 0.09136 & 14727 & 0.07866 \\
+14231 & 0.10009 & 14327 & 0.03235 & 14417 & 0.03734 & 14497 & 0.03174 & 14582 & 0.11515 & 14728 & 0.10870 \\
+14232 & 0.05634 & 14328 & 0.05745 & 14419 & 0.10625 & 14501 & 0.06130 & 14583 & 0.10349 & 14729 & 0.10635 \\
+14243 & 0.04350 & 14329 & 0.03835 & 14420 & 0.05292 & 14504 & 0.06793 & 14584 & 0.08936 & 14730 & 0.11722 \\
+14244 & 0.05235 & 14330 & 0.03909 & 14421 & 0.03532 & 14505 & 0.10423 & 14585 & 0.05477 & 14731 & 0.10095 \\
+14245 & 0.06253 & 14332 & 0.09677 & 14423 & 0.05965 & 14506 & 0.07587 & 14594 & 0.03965 & 14732 & 0.06510 \\
+14256 & 0.05081 & 14334 & 0.04860 & 14425 & 0.09595 & 14507 & 0.06117 & 14596 & 0.10190 & 14734 & 0.07999 \\
+14257 & 0.08033 & 14335 & 0.04044 & 14426 & 0.07242 & 14508 & 0.03679 & 14597 & 0.04473 & 14736 & 0.07607 \\
+14258 & 0.04613 & 14337 & 0.04131 & 14428 & 0.09773 & 14512 & 0.07230 & 14598 & 0.03722 & 14737 & 0.09992 \\
+14262 & 0.05516 & 14338 & 0.04595 & 14430 & 0.09586 & 14513 & 0.04327 & 14600 & 0.08653 & 14738 & 0.10065 \\
+14266 & 0.04291 & 14339 & 0.05775 & 14431 & 0.03842 & 14514 & 0.09410 & 14604 & 0.07612 & 14739 & 0.09202 \\
+14268 & 0.11012 & 14340 & 0.04685 & 14432 & 0.04103 & 14515 & 0.10597 & 14613 & 0.08126 & 14741 & 0.10471 \\
+14269 & 0.05668 & 14342 & 0.09184 & 14433 & 0.06208 & 14516 & 0.05688 & 14615 & 0.13471 & 14742 & 0.05437 \\
+14270 & 0.06020 & 14343 & 0.06409 & 14434 & 0.03852 & 14520 & 0.04192 & 14616 & 0.04002 & 14744 & 0.08489 \\
+14271 & 0.09973 & 14344 & 0.05674 & 14441 & 0.10442 & 14521 & 0.05191 & 14619 & 0.04450 & 14745 & 0.04056 \\
+14277 & 0.06053 & 14345 & 0.11166 & 14442 & 0.03738 & 14522 & 0.03807 & 14621 & 0.08662 & 14746 & 0.04130 \\
+14282 & 0.09225 & 14346 & 0.08780 & 14443 & 0.03824 & 14533 & 0.08921 & 14685 & 0.10700 & 14747 & 0.03781 \\
+14283 & 0.04049 & 14347 & 0.04144 & 14444 & 0.08003 & 14534 & 0.04497 & 14688 & 0.08375 & 14748 & 0.03348 \\
+14285 & 0.03676 & 14348 & 0.05633 & 14449 & 0.09512 & 14536 & 0.10038 & 14689 & 0.04064 & 14749 & 0.04435 \\
+14286 & 0.07784 & 14349 & 0.07062 & 14454 & 0.03558 & 14537 & 0.03742 & 14690 & 0.04253 & 14750 & 0.10502 \\
+14287 & 0.03753 & 14350 & 0.04216 & 14455 & 0.07350 & 14538 & 0.06143 & 14691 & 0.09847 & 14751 & 0.11317 \\
+14288 & 0.03801 & 14351 & 0.07708 & 14457 & 0.06596 & 14539 & 0.03797 & 14693 & 0.03742 & 14756 & 0.10093 \\
+14289 & 0.06357 & 14354 & 0.10766 & 14458 & 0.05645 & 14540 & 0.03728 & 14694 & 0.03465 & 14757 & 0.08772 \\
+14290 & 0.03926 & 14355 & 0.04577 & 14459 & 0.04531 & 14541 & 0.04008 & 14696 & 0.07099 & 14770 & 0.03988 \\
+14291 & 0.04323 & 14357 & 0.04090 & 14460 & 0.10326 & 14542 & 0.07392 & 14697 & 0.05184 & 14771 & 0.15260 \\
+14294 & 0.03785 & 14358 & 0.03714 & 14464 & 0.04090 & 14543 & 0.10871 & 14699 & 0.04179 & 14772 & 0.08064 \\
+\hline
+\multicolumn{12}{r}{Total: $18.0109$~pb$^{-1}$} \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+
+\clearpage
+\subsection{Monte Carlo}\label{sec:dataset:mc}
+\gls{mc} data is used to determine the radiative fraction, \frad, which is relevant for estimating the signal yield, see \Cref{sec:signal_yield}, as well as to study the signal and background processes.
+Especially the signal \gls{mc} samples, see \Cref{sec:dataset:mc:ap_signal} and \Cref{sec:dataset:mc:simp_signal}, are vital for optimizing the event selection.
+The following sections will give a brief overview of the \gls{mc} production and samples. For more details, refer to the \href{https://www.overleaf.com/read/dkxsfqmwfnhz#8c4d04}{MC production note}.
+
+\subsubsection{MC Production Overview}\label{sec:dataset:mc:production}
+At \gls{hps} the \gls{mc} production is separated into a series of steps that build upon each other. Their function and the conditions for \gls{mc} production will be briefly described in the following.
+
+\paragraph{Event generation}
+First, the underlying physics process has to be simulated using so-called event generators.
+The generators use the differential cross section to draw random four-momentum vectors of the final-state particles in accordance with the physics of the underlying process. 
+All \gls{mc} samples, except for M\o llers, are generated using MG5~\cite{Alwall_2014}. For M\o llers, the EGS5~\cite{Hirayama_2005} event generator is used.
+For the \ap signal samples, effectively only the generation of the \ap via dark bremsstrahlung is simulated\footnote{The MG5 \ap event generation includes the prompt \ap decay into electron-like dummy particles.}.
+The displacement and decay of the dark photon are handled downstream.The SIMPs perform an almost identical operation; there are differences in the LHE files in that the SIMP LHE file uses real election IDs while the A' employs pseudo-electron IDs. Correspondingly, they use different software to later displace the $e^{+}e^{-}$ decay within the detector. This does not equate to a materially different process in generation, only that one must be careful to check that both signal models displace uniformly out to the same distance.
+
+\paragraph{Target interactions}
+The next step is to simulate the interaction of the final state particles with the target material. Target processing is performed by EGS5; EGS5 handles coulomb scattering, collisional energy loss, secondaries, etc. that arise when the MG5 generated LHE files interact with the simulated tungsten target. This step also includes simulating the position and orientation of the beam on the target, which might change between different run periods. In the case of the dark photon and \gls{simp} signal, this also includes sampling the lifetime and decay length from a flat distribution and subsequently simulating its decay into \epem. Interactions of particles produced from the target interaction are also simulated with the target material (i.e. two-step processes) for tritrig and WAB process. Events are assigned a random starting position drawn from (0,T) where T is the target thickness. The final-state particles are propagated through the target, taking into account electromagnetic interactions with the target. Particles exiting the target are output into an stdhep file, transformed into beam coordinates, and smeared to account for beamspot size.
+
+\paragraph{Detector simulation}
+In addition to accounting for the interactions at the target, it is necessary to simulate the passage of the particles through the HPS detector. This is done using the software package \gls{slic}~\cite{SLIC}.
+
+\paragraph{Signal-pulser overlay}
+To include general noise coming from the beam background seen in the physical detector, the simulated background samples and the signal events are overlaid with pulser-triggered data.
+The pulser is a timed trigger that records the detector status at given intervals.
+There are five major pulser runs in the 2021 HPS data.
+Since the run conditions and detector alignment change slightly between those runs, separate \gls{mc} samples are generated for each pulser run.
+To avoid oversampling the pulser data and to speed up the \gls{mc} production, a simple event filter is applied at the overlay stage, removing simulated events without a hit in the hodoscope. As singles3 requires a hodoscope hit, this removes events that would not have passed the \texttt{single3} trigger from the simulated dataset. 
+
+\paragraph{Readout and Reconstruction}
+Lastly, a readout simulation is carried out to mimic the detector response to the passing particles. This simulation includes both the digitization system and the trigger system; simulated ADCs are generated for each above threshold strip and events are only kept if their simulated electrical response would pass the trigger (which, in most cases, is the positron Hodoscope trigger). At the end of this step, the simulated data has a similar format and content to the measured data and can be processed further using the same reconstruction software.
+During the reconstruction step, additional hit killing as well as time and position smearing are applied, see \Cref{sec:reco:calibration:hit_killing}.
+The \gls{mc} calibration process also includes curvature and vertical impact parameter smearing of the reconstructed tracks (\Cref{sec:reco:calibration:track_smearing}) to match the momentum and $y_{0}$ resolution of the data.
+
+\paragraph{MC conditions}
+Most \gls{mc} settings, i.e. target thickness, beam energy, and most of the beam characteristics, are the same across all \gls{mc} samples.
+These universal settings are summarized in \Cref{tab:dataset:mc:prod:universal_conditions}.
+The main difference lies between M\o ller samples and all other \gls{mc} samples -- the M\o ller runs are at $E_{\rm beam} = \qty{1.92}{GeV}$ and have a thinner target.
+Because the run conditions change over the course of the entire 2021 run period, the \gls{mc} data is simulated using two different settings depending on the run number. These settings and deviations from the universal settings are summarized in \Cref{tab:dataset:mc:prod:settings}. Wire scan data taken during operations motivated two different MC sets to model the entire dataset: one with the beam $y$ position at $\qty{0}{\micro m}$ and another at $\qty{120}{\micro m}$.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{c|cc}
+    \toprule
+    Beam characteristics & Physics & M\o ller \\
+    \midrule
+    $d_{\rm target}$ & \qty{0.002}{mm} & \qty{0.0008}{mm}\\
+    $E_{\rm beam}$ & \qty{3.74}{GeV} & \qty{1.92}{GeV} \\
+    $N_{e^-}/{\rm bunch}$ & 1500 & 875 \\
+    \midrule
+    $x_{\rm beam}$ & \qty{0.0}{mm} \\
+    $y_{\rm beam}$ & see \Cref{tab:dataset:mc:prod:settings} \\
+    $z_{\rm beam}$ & \qty{-1.1}{mm} & \qty{-0.75}{mm}\\
+    $\sigma_{x,\rm beam}$ & \qty{0.055}{mm} \\
+    $\sigma_{y,\rm beam}$ & \qty{0.045}{mm} \\
+    ${\rm rot}_x$ & 0.0 \\
+    ${\rm rot}_y$ & 0.0305 \\
+    ${\rm rot}_z$ & 0.0 \\
+    \bottomrule
+    \end{tabular}
+    \caption[Universal beam and target conditions for Monte Carlo]{Universal beam and target conditions for Monte Carlo. Most settings are the same across all \gls{mc} samples. The settings for M\o ller runs are given separately when they differ from the default values.}
+    \label{tab:dataset:mc:prod:universal_conditions}
+\end{table}
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{c|cc}
+    \toprule
+    & \multicolumn{2}{c}{pulser run RN}\\
+    & 14275 & 14590 \\
+    \midrule
+    readout/recon RN & 14272 & 14596 \\
+    detector & {\small \texttt{HPS\_Run2021Pass1\_v9\_14272}} & {\small \texttt{HPS\_Run2021Pass1\_v9\_14596}}\\
+    beam y-position & \qty{0.0}{mm} & \qty{0.12}{mm}\\
+    \bottomrule
+    \end{tabular}
+    \caption[Monte Carlo settings by pulser run]{Monte Carlo settings by pulser run. Depending on the pulser run, the readout and reconstruction run numbers and detector are adjusted, alongside the beam $y$-position.}
+    \label{tab:dataset:mc:prod:settings}
+\end{table}
+
+\paragraph{Alignment}
+It is important to keep in mind that the \gls{mc} samples are always reconstructed at perfect alignment, no matter the specific run conditions.
+This is because the simulations of the detector response and readout are done with the same detector that is used during reconstruction.
+To simulate misalignment effects, separate \gls{mc} samples have to be produced using a perturbed version of the detector for SLIC and readout, and the original detector for reconstruction, or vice versa.
+
+\subsubsection{Background Samples} \label{sec:dataset:mc:backgrounds}
+Background \gls{mc} samples play an important role in estimating the signal yield via the radiative fraction \frad, as discussed in~\Cref{sec:signal_yield}.
+\gls{mc} is used to determine \frad, since it is necessary to know the underlying processes for each reconstructed vertex. Here, the relevant \gls{mc} samples are converted wide-angle bremsstrahlung events (WABs), \gls{rad}, and tritrig events, which consist of radiative tridents, \gls{bh} tridents, and cross terms, referred to in the following as tritrig or full tridents.
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.33\linewidth}
+        \centering
+        \includegraphics[width=\columnwidth]{images/reconstruction/xsec_tritrig.pdf}
+        \caption{\centering Full tridents,\\
+        $\langle\sigma\rangle=\qty{4.026e9}{pb}$}
+        \label{fig:mc:xsec:tritrig}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\linewidth}
+        \centering
+        \includegraphics[width=\columnwidth]{images/reconstruction/rad_xsec.pdf}
+        \caption{\centering Radiative tridents,\\
+        $\langle\sigma\rangle=\qty{3.421e7}{pb}$}
+        \label{fig:mc:xsec:rad}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\linewidth}
+        \centering
+        \includegraphics[width=\columnwidth]{images/reconstruction/xsec_wab.pdf}
+        \caption{WAB,\\
+        $\langle\sigma\rangle=\qty{8.079e10}{pb}$}
+        \label{fig:mc:xsec:wab}
+    \end{subfigure}%
+    \caption[Distribution of generated cross sections for background MC samples]{Distribution of generated cross sections for background MC samples.}
+    \label{fig:mc:xsec}
+\end{figure}
+
+WABs, \gls{tritrig}s, and \gls{rad}s are simulated separately and overlaid with pulser events extracted from data to mimic the beam background.
+To achieve a reasonable \frad, all background \gls{mc} samples have to be scaled according to their respective cross sections. These are obtained directly from the MG5 output, see \Cref{fig:mc:xsec}.
+The average cross sections of the generated background samples are summarized in \Cref{tab:mc:xsec}.
+
+Furthermore, it is important to keep track of the number of simulated events going into readout, $N^{\rm evt}_{\rm slcio}$.
+This number is given by the number of events per Les Houches Event (LHE) file, $N^{\rm evt}_{\rm LHE}$, times the number of \gls{mc} files used per pulser file during the overlay step.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c}
+    \toprule 
+    Background           & Cross Section [pb]       & N$^{evt}_{LHE}$  & N$^{evt}_{slcio}$  & N$_{\text{gen}}$     \\
+    \midrule
+    Full tridents        &  $4.026 \times 10^{9}$   & 10k              & 80k                & $2.8 \times 10^{8}$      \\
+    Radiative tridents   &  $3.432 \times 10^{7}$   & 10k              & 50k                & $1.2 \times 10^{8}$      \\
+    WAB                  &  $8.079 \times 10^{10}$  & 10k              & 200k               & $1.2 \times 10^{9}$        \\
+    \bottomrule
+    \end{tabular}
+    \caption{Cross section for SM background processes. }
+    \label{tab:mc:xsec}
+\end{table}
+
+\paragraph{Full tridents}
+Full tridents consist of radiative tridents, Bethe-Heitler tridents, and their cross-terms.
+Because of the divergence in the \gls{bh} cross section, see \Cref{sec:theory:bkg:bh}, a complex set of kinematic cuts has to be applied during tritrig event generation to ensure that MadGraph is well behaved.
+These generator-level cuts are summarized in \Cref{tab:mc:tritrig:gen_cuts}. 
+For more details on the development of this selection, refer to the \href{https://www.overleaf.com/read/dkxsfqmwfnhz#8c4d04}{MC production note}.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{llrr}
+        \toprule
+        \multicolumn{2}{l}{\textbf{description}} & \multicolumn{1}{c}{\textbf{min}} & \multicolumn{1}{c}{\textbf{max}} \\
+        \midrule
+        energy cuts & recoil electron & $\qty{0.0}{GeV}$ & $\qty{4.0}{GeV}$ \\
+        & positron & $\qty{0.2}{GeV}$ & $\qty{100.0}{GeV}$ \\
+        & vertex electron & $\qty{0.0}{GeV}$ & $\qty{4.0}{GeV}$ \\
+        % \midrule
+        angular cuts -- radial angle & recoil electron & $\qty{0.0001}{rad}$ & $\qty{100.0}{rad}$\\
+        & positron & $\qty{0.0}{rad}$ & $\qty{100.0}{rad}$ \\
+        & vertex electron & $\qty{0.0}{rad}$ & $\qty{100.0}{rad}$ \\
+        % \midrule
+        angular cuts -- x angle & recoil electron & $\qty{0.0}{rad}$ & $\qty{100.0}{rad}$\\
+        & positron & $\qty{0.0}{rad}$ & $\qty{100.0}{rad}$ \\
+        & vertex electron & $\qty{0.0}{rad}$ & $\qty{100.0}{rad}$ \\
+        % \midrule
+        angular cuts -- y angle & recoil electron & $\qty{0.0}{rad}$ & $\qty{100.0}{rad}$\\
+        & positron & $\qty{0.005}{rad}$ & $\qty{100.0}{rad}$ \\
+        & vertex electron & $\qty{0.0}{rad}$ & $\qty{100.0}{rad}$ \\
+        \midrule
+        invariant mass cut & vertex \epem pair & $\qty{0.01}{GeV}$ & $\qty{100.0}{GeV}$ \\
+        % \midrule
+        energy sum cut & vertex \epem pair & $\qty{0.5}{GeV}$ & $\qty{100.0}{GeV}$\\
+        radial angle ratio & vertex \epem pair & $\num{0.01}$ & $\num{100.0}$\\
+      \bottomrule
+    \end{tabular}
+    \caption[Generator-level cuts for full trident simulation]{Generator-level cuts for full trident simulation}
+    \label{tab:mc:tritrig:gen_cuts}
+\end{table}
+
+During the overlay step of \gls{mc} production, 8 SLIC'd files are overlaid onto one pulser file. The resulting slcio file has $N_{\rm slcio}^{\rm evt} = 8\times N_{\rm LHE}^{\rm evt} = \num{80000}$ events.
+
+\paragraph{Radiative Tridents}
+In addition to being part of the tritrig sample, radiative tridents are simulated separately to determine \frad.
+Here, the fiducial cuts vary from the generator-level cut for the full trident sample. They are summarized in \Cref{tab:mc:gen:rad}.
+During the overlay step of \gls{mc} production, 5 SLIC'd files are overlaid onto one pulser file. The resulting slcio file has $N_{\rm slcio}^{\rm evt} = 5\times N_{\rm LHE}^{\rm evt} = \num{50000}$ events.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \multicolumn{1}{c}{\textbf{fiducial cut}} & \multicolumn{1}{c}{\textbf{value}} \\
+        \midrule
+        $\theta_y^{\rm min}$ & \num{0.005} \\
+        $E_{\rm min}$ & \qty{0.08}{GeV} \\
+        $(E_{e^+}+E_{e^-})^{\rm min}$ & \qty{0.8}{GeV}\\
+        $m_{e^+e^-}^{\rm min}$ & \qty{0.01}{GeV}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Radiative tridents fiducial cuts]{Radiative tridents fiducial cuts. The minimum angle and energy requirements have to be passed by the positron and one of the electrons (vertex electron or recoil electron). Similarly, the electron in the energy sum and invariant mass cut can be either.}
+    \label{tab:mc:gen:rad}
+\end{table}
+
+\paragraph{Wide-Angle Bremsstrahlung}
+Wide-angle bremsstrahlung events are generated as such: bremsstrahlung of a photon off the beam electron inside the target.
+However, these events only end up passing the trigger if the radiated photon converts into an electron-positron pair inside the detector or in the target.
+To increase the probability of this, only events in which the photon is radiated at an angle within the detector acceptance, $\theta_y > \qty{0.005}{rad}$ are generated.
+
+Still, a large amount of \gls{wab} events have to be generated to achieve a reasonable number of reconstructed converted WABs.
+During the event filtering before the overlay step, the number of suitable WAB events is reduced so much that 20 WAB files can be used per pulser file, $N_{\rm slcio}^{\rm evt} = 20\times N_{\rm LHE}^{\rm evt} = \num{200000}$.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \multicolumn{1}{c}{\textbf{fiducial cut}} & \multicolumn{1}{c}{\textbf{value}} \\
+        \midrule
+        $\theta_y^{\rm min}$ & \num{0.005} \\
+        $E_{\rm min}$ & \qty{0.64}{GeV} \\
+      \bottomrule
+    \end{tabular}
+    \caption[WAB fiducial cuts]{WAB fiducial cuts. The cuts are applied to all final state particles.}
+    \label{tab:mc:gen:wab}
+\end{table}
+
+\paragraph{M\o llers}
+
+M\o ller events are the only class of events generated by EGS5 instead of MG5. 
+The 2021 M\o ller runs were taken at 1.92~GeV to improve the acceptance to M\o ller scattering.
+M\o ller data and \gls{mc} are mostly used for calibration purposes, see \Cref{sec:reco:mass_res:moller}.
+Since no dedicated pulser runs were collected, the data files with all triggers needed to be skimmed to obtain the pulser overlay for the M\o ller MC. A skimming job selecting events fired by the {\tt Pulser} or {\tt FaradayCup} triggers in run 14629 was performed. The trigger filter efficiency was approximately 1.2\%. A total of 500 filtered files were produced. For each MC file filter, a single pulser overlay file was used. The nominal readout and reconstruction steps were subsequently performed.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \multicolumn{1}{c}{\textbf{fiducial cut}} & \multicolumn{1}{c}{\textbf{value}} \\
+        \midrule
+        $\theta_{\rm min}$ & \num{0.013} \\
+        $E_{\rm min}$ & \qty{0.15}{GeV} \\
+      \bottomrule
+    \end{tabular}
+    \caption[M\o ller fiducial cuts]{M\o ller fiducial cuts}
+    \label{tab:mc:gen:moller}
+\end{table}
+
+\subsubsection{\ap Signal} \label{sec:dataset:mc:ap_signal}
+
+In addition to the mentioned \gls{mc} samples, simulated signal samples are relevant to calculate the expected signal yield.
+Depending on the type of analysis, these signal samples can be a simulation of the process $\ele Z \rightarrow \ele Z (\ap \rightarrow l^+ l^-)$ or of the more involved SIMP processes.
+The use of the signal samples is described in detail in \Cref{sec:signal_yield}.
+
+\ap signal samples are generated using MG5, considering only tree-level diagrams. No fiducial cuts are applied at this stage.
+MG5 generates the \ap events as promptly decaying, which is why they are reweighted to a uniform displacement between $z_{\rm target}$ and \qty{150}{mm}, see \Cref{fig:dataset:mc:ap:truth:zvtx}, in a second step before further processing.
+The mass and momentum distributions for some \ap samples are shown in \Cref{fig:dataset:mc:ap:truth:mass} and \Cref{fig:dataset:mc:ap:truth:vtxp}, respectively.
+For each \ap mass, the generated mass distribution is strongly peaked at $m_{\ap}$, so that it appears as a delta peak in \Cref{fig:dataset:mc:ap:truth:mass}.
+From the shown vertex momentum distributions follows that the $p_{\rm vtx}$ is strongly peaked towards the beam energy for all \ap masses.
+
+
+\begin{table}[htb]
+    \centering
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{cccccccccccccc}
+        \toprule
+           $m_{\ap}$ [MeV]  & 60 & 70 & 80 & 90 & 100 & 110 & 120 & 130 & 140 & 150 & 160 & 170 & 180 \\
+           $\sigma/10^{15}$ [pb] & \num{2.50} & \num{2.00} & \num{1.60} & \num{1.29} & \num{1.06} & \num{0.879} & \num{0.738} & \num{0.624} & \num{0.53} & \num{0.453} & \num{0.39} & \num{0.337} & \num{0.292}\\
+        \bottomrule
+        \end{tabular}
+    }
+    \caption{Simulated \ap masses and cross sections from MG5}
+    \label{tab:mc:gen:ap}
+\end{table}
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.33\linewidth}
+        \includegraphics[width=\linewidth]{images/reconstruction/ap_truth_distributions/ap_truth_vtx_M_distribution.pdf}
+        \caption{Generated mass}
+        \label{fig:dataset:mc:ap:truth:mass}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\linewidth}
+        \includegraphics[width=\linewidth]{images/reconstruction/ap_truth_distributions/ap_truth_vtx_P_distribution.pdf}
+        \caption{Vertex momentum}
+        \label{fig:dataset:mc:ap:truth:vtxp}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\linewidth}
+        \includegraphics[width=\linewidth]{images/reconstruction/ap_truth_distributions/ap_truth_zvtx_distribution.pdf}
+        \caption{\ap decay $z$-position $z_{\rm vtx}$}
+        \label{fig:dataset:mc:ap:truth:zvtx}
+    \end{subfigure}%
+    \caption{\ap truth distributions}
+    \label{fig:dataset:mc:ap:truth}
+\end{figure}
+
+\subsubsection{SIMP Signal\label{sec:dataset:mc:simp_signal}}
+
+SIMP signal samples are generated using MG5, considering only tree-level diagrams. No fiducial cuts are applied at this stage. A run card is prepared with the Feynman diagram given in Figure~\ref{fig:interactions} (i.e. a beam/recoil electron, dark photon, dark $\pi$ and $V_{D}$ being the parties to said interaction with $\alpha_{D},\alpha_{em},\textrm{ and }f_{\pi}$ all set in run card) and the particle hierarchy described in the theory section (a $A'$, vector meson, an $\pi_{D}$ mass ratio of $3.0:1.8:1.0$). To prepare an LHE file, this run card is processed using MG5 to produce 1 million events for all $V_{D}$ masses in increments of 15 MeV from 30 to 210 MeV. Additional LHE files are then prepared for high mass in increments of 40 MeV from 240 to 440 MeV. The process of processing these through Geant4, SLIC, pulser overlay, readout and reconstruction similar to all other MC samples. The vertex z displacement employs a separate displacement driver. This displacement driver ({\tt displace\_uni\_vtx}) applies a uniform vertex displacement of the vertex prior to Geant4 from $0$ to $1.5$~m\footnote{This large range was discovered after generation was already finished. Since the statistics are sufficient within the HPS acceptance, these are perfectly usable, but inefficiently generated samples.} into the SVT. After acceptance, the number of events reconstructed vary by mass but are typically a few ten thousands (we retain order 5\% of generated events). Just like the other signal models, a SIMP dataset is produced for the same one early and one late run.
+
+
+Cross section calculations are relevant for the computation of the radiative fraction and acceptances, quantities that are independent from SIMP considerations. For the purposes of SIMP specific MC, we do not need to consider theoretically computed cross sections for SIMP production; we lie in a kinematic region where (after we multiply by some constant BR ratio described in the theory section) every $A'$ decay becomes a vector $\rho$ or $\phi$ meson decay.
+
+For the purposes of validation, some plots for a $V_{D}$ masses of $30,60,90,$ and 150 and uniformly weighted displacement are included in Figure~\ref{fig:zkv921_alpha2}. These distributions are some of the more interesting towards validation, namely truth $v_{z}$ (of accepted vertices), vertex truth momenta, and vertex truth invariant mass. The invariant mass distribution is sharply peaked at the 4 masses that were desired.
+
+\begin{comment}
+    
+
+\begin{figure}[H]
+\centering
+
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__chi2__triple_overlay.png}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__d0__triple_overlay.png}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__n_hits__triple_overlay.png}\\%[-100pt]
+
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__phi0__triple_overlay.png}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__px__triple_overlay.png}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__py__triple_overlay.png}\\%[-100pt]
+
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/vertex_pos__fZ_triple_overlay.png}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__tan_lambda__triple_overlay.png}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/datamcnorm/ele_track__x_at_ecal__triple_overlay.png}
+\\%[-120pt]
+\caption{Overlaid plots for the following histograms: Electron track $\chi^{2}$, electron track $d_{0}$, electron track number of hits, electron track $\phi_{0}$, electron track $p_{x}$, electron track $p_{y}$, vertex $z$, electron track $\tan\lambda$, and electron track $x$ at ECal.}
+\label{fig:zkv921_alpha}
+\end{figure}
+\end{comment}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.32\linewidth]{HPSSIMPSearch/Figs/trutchvertexplots/true_vtx_z.png}
+    \includegraphics[width=0.32\linewidth]{HPSSIMPSearch/Figs/trutchvertexplots/true_momentum.png}
+    \includegraphics[width=0.32\linewidth]{HPSSIMPSearch/Figs/trutchvertexplots/true_invM.png}
+    \caption{\textbf{Left:} Truth vertex position for 60,90,120, and 150 MeV SIMPS (post acceptance), \textbf{Center: }truth vertex momentum for same samples, \textbf{Right: }truth vertex invariant mass for same samples.}
+    \label{fig:zkv921_alpha2}
+\end{figure}
+
+The vertex momentum distribution in truth is capped near $3$ GeV; this is due to the energy missing or imparted to $\pi_{D}$. This vertex momentum sum range was observed (with some scaling) in 2016 and looks indicative of properly modeled momenta. Similarly, truth $v_{z}$ (with acceptance applied) looks as expected with respect to the scale of the detector geometry in $z$. The rightward plot in Figure~\ref{fig:displacedacceptance} demonstrates that SIMPs were generated in a uniform distribution between an initial and final point (with the final point being off axis at $\sim 150 $mm), further validating the MC.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.26\linewidth]{HPSSIMPSearch/Figs/ratio_105.pdf}
+    \includegraphics[width=0.40\textwidth]{HPSSIMPSearch/Figs/datamcnorm/vertex_pos__fZ_triple_overlay.png}
+    %\includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+    %    clip]%%{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_pos__fZ_90MeV_eps0p002_v0.pdf%}
+    \caption{\textbf{Left: }Plot of accepted vertices as a function of $z$ for $m_{A'}=105$ MeV; the generated sample was uniform, \textbf{Right: }Overlaid plots for data, data-like MC, and SIMP 90 MeV signal reconstructed $v_{z}$}
+    \label{fig:displacedacceptance}
+\end{figure}
+
+The right plot of Figure~\ref{fig:displacedacceptance} gives the reconstructed z for  90 MeV SIMP at various $\epsilon$ overlaid on top of data and data-like MC (tridents and WAB MC distributions). The slopes of the signal $v_{z}$ distributions in log y were fitted and compared to $\frac{1}{\gamma c\tau}$ for $\gamma\sim 2$ (roughly the average boost of a SIMP). There is agreement between the slope and these analytically determined values, as shown in Figure~\ref{fig:slopeadope}.
+
+\begin{figure}[htb]
+
+\centering
+\begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \includegraphics[
+        width=\linewidth
+    ]{HPSSIMPSearch/Figs/decayLengthsPlot.pdf}
+\end{minipage}
+\caption{Plot of $c\tau$ as a function of $\epsilon$ from fitting the reweighted signal in red and analytically determined for $\rho$ in blue and $\phi$ in green.}
+\label{fig:slopeadope}
+\end{figure}
+
+\begin{comment}    
+\begin{figure}[H]
+\centering
+
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__chi2__90MeV_eps0p002_V0.pdf}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__d0__90MeV_eps0p002_V0.pdf}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__n_hits__90MeV_eps0p002_V0.pdf}\\[-100pt]
+
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__phi0__90MeV_eps0p002_V0.pdf}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__px__90MeV_eps0p002_V0.pdf}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__py__90MeV_eps0p002_V0.pdf}\\[-100pt]
+
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_pos__fZ_90MeV_eps0p002_v0.pdf}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__tan_lambda__90MeV_eps0p002_V0.pdf}%
+\hfill
+\includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__x_at_ecal__90MeV_eps0p002_V0.pdf}
+\\[-120pt]
+\caption{Overlaid plots for the following histograms: Electron track $\chi^{2}$, electron track $d_{0}$, electron track number of hits, electron track $\phi_{0}$, electron track $p_{x}$, electron track $p_{y}$, electron track $v_{0}$, electron track $\tan\lambda$, and electron track $x$ at ECal.}
+\label{fig:zkv921_alpha}
+\end{figure}
+\end{comment}
+
+
+
+
+
+%Physics processes, number of events, cross section, etc...
+
+
+\clearpage
+\subsection{Calibration \label{sec:reco:calibration}}
+
+Several additional calibrations to data and Monte Carlo are necessary to achieve stable selection criteria across the entire dataset. Prior to reconstruction, hit positions are smeared and hits are dropped to improve the momentum and impact parameter resolutions, as well as the hit-layer efficiencies observed in data as described in~\Cref{sec:reco:calibration:hit_killing}. These techniques improve the agreement with the data, but additional track level smearing is required to properly reproduce the tracking performance; the track smearing is described in~\Cref{sec:reco:calibration:track_smearing}. Vertex positions are known to wander run-by-run due to changing beam conditions. The vertex $x$ and $y$ position calibration is described in~\Cref{sec:reco:BSfits}. An additional calibration technique is applied above these vertex corrections that corrects the track vertical impact parameter $y_{0}$ as a function of $\tan \lambda$ to account for the non-zero target position. This technique is described in~\Cref{sec:reco:IPcalib}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Hit killing and smearing}\label{sec:reco:calibration:hit_killing}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\paragraph{Hit killing}
+
+In data, we observe significant hit inefficiencies in the inner SVT layers, primarily in the channels closest to the beam. Efficiencies are calculated from the unbiased intersections of each track with the layer under consideration. The association of a hit to a track is efficient if its intersection with the layer under consideration is within the active area of the sensor and the layer has an SVT hit. Figure \ref{fig:hit_inefficiency_ex} shows an example of hit inefficiencies in the L1 top axial module, calculated using electron tracks with at least 13 hits. This example compares electron tracks in data (run 14600) to tritrig MC overlaid with pulser data. The bottom panel of Figure \ref{fig:hit_inefficiency_ex} indicates that hit inefficiencies in data exceed inefficiencies in MC by up to 40\% in channels close to the beam. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images//mc_tweaking/hit_inefficiency_ex.png}
+    \caption{Hit efficiencies in the L1 top axial layer in data run 14600 compared to MC generated with pulser data from two runs (14272, 14596). Hit inefficiencies are calculated using only electron tracks with at least 13 hits on track. }
+    \label{fig:hit_inefficiency_ex}
+\end{figure}
+
+To correct for these differences, SVT hits in MC are randomly masked according to a probability-per-channel extracted from the data/MC inefficiency ratios represented in Figure \ref{fig:hit_inefficiency_ex}. The data run used for comparison is chosen to be close to the pulser run used in MC production. We use exclusively electron tracks to avoid missing hits from converted WABs. Due to the missing layer in the bottom volume, we use electron tracks with at least 12 hits for bottom sensors. For sensors in the top volume, we require at least 13 hits.  
+
+Figure \ref{fig:hit_killing_ex} shows hit efficiencies before and after hit killing. Data/MC efficiency ratios are closer to one after hit-killing is applied. Figure \ref{fig:hit_eff_ratios_v_run} shows hit inefficiencies as a function of run number, integrated over various channel bins, relative to MC produced with pulser overlay from run 14272. In data, hit inefficiencies degrade over time, with occasional improvements corresponding to changes in bias voltage. The degradation is primarily seen in L1.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images//mc_tweaking/hit_killing_ex.png}
+    \caption{Hit efficiencies in the L1 top axial layer in data run 14600 compared to MC generated with pulser data from run 14596, before and after hit-killing.}
+    \label{fig:hit_killing_ex}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images//mc_tweaking/hit_eff_ratios_v_run.png}
+    \caption{MC:Data hit efficiency ratios as a function of run number for sensors in the bottom volume.}
+    \label{fig:hit_eff_ratios_v_run}
+\end{figure}
+
+Hit category fractions as a function of run number are shown in Figure \ref{fig:hit_fractions_combined}. The L1L1 fraction decreases by about 10\% over the run period, corresponding to the increase in hit-inefficiencies observed in Figure \ref{fig:hit_eff_ratios_v_run}. The dashed and dotted lines in Figure \ref{fig:hit_fractions_14272} show hit category fractions from MC overlaid with pulser data from run 14272, before and after hit-killing, respectively. We see that data/MC hit category fractions agree within 5\% in the early run period after hit-killing. Because hit-killing is applied prior to track finding, pattern recognition may associate alternative compatible hits to a track in high occupancy sensors, preventing a one-to-one correspondence between cluster-level inefficiencies and track-level observables. As shown in Figure \ref{fig:hit_fractions_14596}, the overestimation of the L1L1 fraction in MC, even after hit-killing is more pronounced for later runs. This can be accounted for either by tuning hit-killing constants to reproduce hit category fractions (described below), or by applying additional event-level corrections to MC. 
+\begin{figure}
+    \centering
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images//mc_tweaking/hit_fractions_14272.png}
+        \caption{Run 14272 MC}
+        \label{fig:hit_fractions_14272}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images//mc_tweaking/hit_fractions_14596.png}
+        \caption{Run 14596 MC}
+        \label{fig:hit_fractions_14596}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images//mc_tweaking/hit_fractions_14596_tuned.png}
+        \caption{Run 14596 MC, tuned}
+        \label{fig:hit_fractions_14596_tuned}
+    \end{subfigure}
+    \caption{Hit category fractions as a function of run number in data (solid lines), compared to MC. Dashed lines show MC hit category fractions before hit-killing and dotted lines after hit-killing. (a) MC generated with pulser data from run 14272  (b) MC for run 14596. (c) MC for run 14596, with hit-killing constants increased to better match data hit category fractions.}
+    \label{fig:hit_fractions_combined}
+\end{figure}
+
+The drop in L1L1 fraction over time, as well as changing run conditions, motivate a distinct reconstruction for the later runs. To improve upon the data/MC hit category disagreement shown in Figure \ref{fig:hit_fractions_14596}, the hit-killing constants are increased to reproduce the data hit-category fractions. We inflate the hit-killing constants by 8\% in L1 and 1\% in L2. The results of this tuning are shown in Figure \ref{fig:hit_fractions_14596_tuned}, where data/MC agreement is significantly improved. Figure \ref{fig:hit_layers_killed} shows that the ratio of hit layer distributions in data and MC is flat after killing, with a slight (4\%) decrease in the total MC rate due to a decrease in reconstructed tracks. 
+
+\begin{figure}
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images//mc_tweaking/electron_hit_layers_killed.png}
+        \caption{Electron hit layers}
+        \label{fig:electron_hit_layers_killed}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images//mc_tweaking/positron_hit_layers_killed.png}
+        \caption{Positron hit layers}
+        \label{fig:positron_hit_layers_killed}
+    \end{subfigure}
+    \caption{Hit layers after hit-killing for (a) electrons and (b) positrons.}
+    \label{fig:hit_layers_killed}
+\end{figure}
+
+\paragraph{Hit smearing}
+Impact parameter and track time distributions in data are broader than those in MC. To correct for these differences, the hit positions of MC SVT clusters are smeared in the sensitive direction, with the smearing parameters calibrated to reproduce the width of the $d_0$ tracking parameter. Smearing parameters are binned as a function of the number of hits on track. Similarly, the fitted raw hit times of SVT pulses are smeared to reproduce the widths of hit time distributions in data. Additional smearing is applied directly to track times. Tables \ref{tab:hit_smearing_params} and \ref{tab:module_time_smearing} list hit and time smearing parameters. The listed smearing parameter is the RMS of a Gaussian used to smear the observed position. For MC including pulser data, smearing is applied only to MC hits. 
+
+\begin{table}[htbp]
+\centering
+\caption{Hit smearing parameters applied to MC as a function of number of hits on track.}
+\label{tab:hit_smearing_params}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{r r | r r}
+\hline\hline
+$N_{hits}$ & Smearing [mm] & $N_{hits}$ & Smearing [mm] \\
+\hline
+1  & 0.0120 & 8  & 0.0120 \\
+2  & 0.0120 & 9  & 0.0120 \\
+3  & 0.0120 & 10 & 0.0120 \\
+4  & 0.0120 & 11 & 0.0100 \\
+5  & 0.0120 & 12 & 0.0080 \\
+6  & 0.0120 & 13 & 0.0070 \\
+7  & 0.0120 & 14 & 0.0077 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Module-dependent smearing parameters applied to raw hit times in MC.}
+\label{tab:module_time_smearing}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l r l r | l r l r}
+\hline\hline
+Module & Smear [ns] & Module & Smear [ns] & Module & Smear [ns] & Module & Smear [ns] \\
+\hline
+L1bA  & 4.0 & L1bS  & 4.0 & L1tA  & 4.0 & L1tS  & 4.0 \\
+L2bA  & 4.0 & L2bS  & 4.0 & L2tA  & 4.0 & L2tS  & 4.0 \\
+L3bA  & 4.0 & L3bS  & 4.0 & L3tA  & 4.0 & L3tS  & 4.0 \\
+L4bAh & 2.0 & L4bAs & 2.0 & L4tAh & 2.0 & L4tAs & 2.0 \\
+L4bSh & 2.0 & L4bSs & 2.0 & L4tSh & 2.0 & L4tSs & 2.0 \\
+L5bAh & 2.0 & L5bAs & 2.0 & L5tAh & 2.0 & L5tAs & 2.0 \\
+L5bSh & 2.0 & L5bSs & 2.0 & L5tSh & 2.0 & L5tSs & 2.0 \\
+L6bAh & 2.0 & L6bAs & 2.0 & L6tAh & 2.0 & L6tAs & 2.0 \\
+L6bSh & 2.0 & L6bSs & 2.0 & L6tSh & 2.0 & L6tSs & 2.0 \\
+L7bAh & 2.0 & L7bAs & 2.0 & L7tAh & 2.0 & L7tAs & 2.0 \\
+L7bSh & 2.0 & L7bSs & 2.0 & L7tSh & 2.0 & L7tSs & 2.0 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+Figure \ref{fig:hit_smear_inclusive} shows $d_0$ and $\chi^2$ distributions in data and MC, before and after hit smearing. We see that MC is well-matched to data after smearing. Figure \ref{fig:track_time_comparisons} shows track-cluster and track-track time differences used in preselection, before and after time smearing, including hit-time smearing and 0.8 ns track-time smearing. The positron track-cluster time difference is slightly over-smeared due to correlations in track and cluster times. This over-smearing is accounted for in the preselection time cuts, which are slightly different between data and MC.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{images//mc_tweaking/hit_smear_inclusive.png}
+    \caption{$d_0$ and $\chi^2$ distributions in data and MC, before and after hit smearing.}
+    \label{fig:hit_smear_inclusive}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{images//mc_tweaking/track_time_comparisons.png}
+    \caption{Distributions of time difference variables used in preselection in data and MC, before and after hit time smearing.}
+    \label{fig:track_time_comparisons}
+\end{figure}
+
+While reasonable levels of hit smearing are able to reproduce the $d_0$ impact parameters distributions seen in data, $y_0$ and track momentum widths are not reproduced. This necessitates additional track-level smearing, described in detail in Section \ref{sec:reco:calibration:track_smearing}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\subsubsection{Track curvature and impact parameter smearing}\label{sec:reco:calibration:track_smearing}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The track momentum and impact parameter resolution in simulation does not perfectly reproduce that
+observed in data, and a correction procedure is applied to Monte Carlo (MC) to
+account for this discrepancy. Track level smearing is derived for the vertical impact parameter
+$y_0$ and track momentum. However, rather than smearing the track momentum directly,
+this analysis smears the track curvature parameter $\omega = q/R$, which is
+proportional to the inverse transverse momentum and is the physical quantity
+measured by the tracker.
+
+The smearing parameters are derived from a data--MC comparison of the curvatuve $\omega$
+distributions in FEE events, studied separately for the top and bottom detector halves and
+binned as a function of the track polar angle slope $\tan\lambda$. For each bin,
+two quantities are extracted: the mean curvature in data ($\mu_\text{data}$) and
+in simulation ($\mu_\text{MC}$), and the additional Gaussian width $\sigma$
+required to broaden the simulated resolution to match that observed in data.
+The mean curvature values are approximately $5.5 \times 10^{-5}$~mm$^{-1}$
+across the detector acceptance. The additional smearing widths are of order
+$1$--$4 \times 10^{-6}$~mm$^{-1}$, corresponding to a $\sim$2--7\% fractional
+broadening depending on the track angle. The smearing is largest at high
+$|\tan\lambda|$, consistent with increased lever-arm uncertainty for more
+steeply angled tracks. The $\omega$ resolution as a function of $\tan\lambda$ 
+is shown in~\Cref{fig:smearing_omega_absolute_vs_tanlambda} in the top panel,
+and the absolute smearing parameters are shown in the bottom offset.
+A variety of parameterizations are shown, including constant smearing 
+(only separating top vs bottom detectors) and $\phi_0$. As can be seen from 
+the plot, the $|\tan\lambda|$ parametrization gives the best description of the data,
+especially for large track angles in the high $|\tan\lambda|$ regions.
+
+The curvature smearing is applied on a track-by-track basis at the preselection level.
+For each MC track, the corresponding $\tan\lambda$ bin and detector half are
+identified, and a Gaussian random perturbation with mean zero and
+bin-specific width $\sigma$ is added directly to $\omega$:
+%
+\begin{equation}
+  \omega' = \omega + \mathcal{G}(0,\, \sigma),
+\label{eq:track_smearing_math}  
+\end{equation}
+%
+where $\mathcal{G}(0, \sigma)$ denotes a Gaussian random variable. The track
+momentum is subsequently recomputed from $\omega'$. For data, no random
+smearing is applied. Corrections are applied track-by-track during the preselection stage,
+prior to any kinematic selection, and the corrected momentum propagates into
+all downstream quantities including the vertex invariant mass and projected
+displacement significance.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{images/track_smearing/smearing_omega_absolute_all_omega_vs_tanlambda.pdf}
+  \caption{Absolute smearing of the track curvature $\omega$ as a function of $\tan\lambda$.}
+  \label{fig:smearing_omega_absolute_vs_tanlambda}
+\end{figure}
+
+In addition to the track curvature smearing, an absolute smearing on the vertical impact parameter 
+$y_0$ is performed. Similar to the curvature smearing, the smearing is parametrized as a function of 
+$\tan\lambda$. As can be seen in~\Cref{fig:smearing_z0_absolute_vs_tanlambda}, all parameterizations give a good description of the resolution observed in data, but the $\tan\lambda$ reproduces the data the best across the entire range. The level of smearing is around 4\% and roughly constant as a function of $\tan\lambda$ as can be seen in the bottom ratio plot. The $y_0$ smearing is applied in the same fashion as the~\Cref{eq:track_smearing_math} on the $y_0$ parameter instead of the track curvature.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{images/track_smearing/smearing_z0_absolute_all_z0_vs_tanlambda.pdf}
+  \caption{Absolute smearing of the vertical impact parameter $y_0$ as a function of $\tan\lambda$.}
+  \label{fig:smearing_z0_absolute_vs_tanlambda}
+\end{figure}
+
+
+\clearpage
+\subsubsection{Vertex resolution \& calibration \label{sec:reco:vtxres}}
+
+Inclusive modeling of the decay-vertex $z$-position across all kinematic and geometric regimes is generally difficult without significant effort and model flexibility. The primary goal in this section is to quantify the \emph{core} vertex $z$-position resolution across hit categories, and not necessarily provide an adequate model for the non-gaussian tails. None-the-less, an attempt to fit the non-gaussian tails with an exponential distribution is included into the model to give a qualitative understanding of the non-gaussian tails. It's understood that this model is inadequate to fully capture all features across the range of mass scales and hit categories. A three-component analytic model consisting of a narrow core Gaussian, a wider shoulder Gaussian, and a two-sided exponential tail that models the tails upstream and downstream of the target is used:
+
+\begin{equation}
+f(z) = A_\text{core}\,\exp\!\left[-\frac{(z-\mu)^2}{2\sigma_\text{core}^2}\right]
+      + A_\text{wide}\,\exp\!\left[-\frac{(z-\mu)^2}{2\sigma_\text{wide}^2}\right]
+      + A_\text{exp}
+        \begin{cases}
+          \exp\!\left[\dfrac{z - \mu}{\tau_\text{lo}}\right] & z < \mu, \\[6pt]
+          \exp\!\left[-\dfrac{z - \mu}{\tau_\text{hi}}\right] & z \geq \mu,
+        \end{cases}
+\label{eq:zvtx_model}
+\end{equation}
+
+\noindent
+where $\mu$ is a shared peak position common to all three components.  The
+model has eight free parameters: the amplitudes $A_\text{core}$,
+$A_\text{wide}$, and $A_\text{exp}$; the common mean $\mu$; the core and wide
+Gaussian widths $\sigma_\text{core} < \sigma_\text{wide}$; and the upstream
+and downstream exponential decay lengths $\tau_\text{lo}$ and $\tau_\text{hi}$
+respectively.  The two exponential branches share the amplitude $A_\text{exp}$,
+ensuring continuity of the model at $z = \mu$.  The decay lengths $\tau_\text{lo}$
+and $\tau_\text{hi}$ are fit independently, allowing the distribution to be
+asymmetric about the peak — a necessary feature since displaced vertices
+predominantly appear downstream of the target at positive $z$ displacements.
+This model, while inadequate for a precise modeling of the non-gaussian tails,
+provides a useful visual metric to gain a qualitative understanding of their 
+contributions.
+
+The vertex resolution is assessed inclusively after the application of the pre-selection criteria described in~\Cref{sec:selection:pre}. A fit to the vertex $z$-position is performed separately in each invariant-mass window and for each hit-layer category, yielding the mass dependence of all eight model parameters. Figures~\ref{fig:zvtxfit_L1} and~\ref{fig:zvtxfit_L2} show fits to the decay-vertex $z$-position distribution in data for four invariant-mass windows in the L1 and L2 hit categories respectively.  The solid red curve is the full model; dashed curves show the individual components: core Gaussian (blue), wide Gaussian (green), and upstream and downstream exponential tails (orange and magenta).  The logarithmic $y$-axis makes the exponential tails visible over four to six decades. 
+
+The L1L1 hit category distributions are narrow and relatively symmetric: $\sigma_\mathrm{core}$ falls from $\sim$0.95~mm at 80--100~MeV to $\sim$0.44~mm at $>$180~MeV, and the combined exponential tail fraction decreases from $\sim$40\% to $\sim$13\% as the mass window rises.  The L2L2 distributions are substantially broader
+($\sigma_\mathrm{core} \sim 1.3$~mm at low mass) and exhibit a pronounced
+high-$z$ tail ($\tau_\mathrm{hi}$ up to 7~mm), reflecting the weaker
+vertex constraint when both tracks miss Layer~1.  The asymmetry between
+$\tau_\mathrm{lo}$ and $\tau_\mathrm{hi}$ in L2 indicates a genuine excess of
+candidates with displaced vertices at positive $z$, consistent with the longer
+lever arm for displaced-vertex reconstruction in that category.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/fit_data_layer_L1_100_120MeV.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/fit_data_layer_L1_120_140MeV.png}\\[6pt]
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/fit_data_layer_L1_160_180MeV.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/fit_data_layer_L1_180_infMeV.png}
+\caption{Vertex-$z$ distributions and fits in data for the L1 hit category
+  in four invariant-mass windows: 100--120~MeV (top left), 120--140~MeV (top
+  right), 160--180~MeV (bottom left), and $>$180~MeV (bottom right).  The
+  total fit (red) decomposes into a core Gaussian (blue dashed), wide
+  Gaussian (green dashed), upstream exponential tail (orange dashed), and
+  downstream exponential tail (magenta dashed).  Fit parameters are printed
+  on each panel.}
+\label{fig:zvtxfit_L1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/fit_data_layer_L2_100_120MeV.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/fit_data_layer_L2_120_140MeV.png}
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/fit_data_layer_L2_160_180MeV.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/fit_data_layer_L2_180_infMeV.png}
+\caption{As Fig.~\ref{fig:zvtxfit_L1} but for the L2 hit, no L1 category.
+  The distributions are broader and the high-$z$ exponential tail
+  ($\tau_\mathrm{hi}$) is significantly longer than in L1, particularly at
+  low mass where $\tau_\mathrm{hi}$ reaches $\sim$7~mm.}
+\label{fig:zvtxfit_L2}
+\end{figure}
+
+The core Gaussian width $\sigma_z$ of the decay-vertex $z$-position
+distribution is shown as a function of the $A'$ mass hypothesis in
+Fig.~\ref{fig:zres_L1} (L1 sensor sub-categories) and
+Fig.~\ref{fig:zres_layer} (innermost-layer categories).  The left panel in
+each figure shows results from data and the right panel from simulation,
+allowing a direct comparison of the vertex $z$-resolution between the two
+samples. Due to insufficient MC statistics from tridents (prompt in nature), 
+the MC based resolutions are only plotted for a subset of the hit categories,
+and in the case of the L1 sensor breakdown comparison, in a reduce mass range.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/zresolution_vs_mass_data_L1_categories.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/zresolution_vs_mass_mc_L1_categories.png}
+\caption{Vertex-$z$ core resolution $\sigma_z$ versus $m_{A'}$ for the four
+  Layer~1 hit configurations, in data (left) and simulation (right).
+  The ratio panel shows each category normalised to the L1 axial+stereo
+  reference. Several categories are excluded from the MC sample due to low statistics; the x-axis range has also been truncated due to statistics.}
+\label{fig:zres_L1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/zresolution_vs_mass_data_layer_categories.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/zresolution_vs_mass_mc_layer_categories.png}
+\caption{Vertex-$z$ core resolution $\sigma_z$ versus $m_{A'}$ for the five
+  innermost-layer categories, in data (left) and simulation (right).
+  The ratio panel shows each category normalised to the L1 reference.}
+\label{fig:zres_layer}
+\end{figure}
+
+
+\clearpage
+\subsubsection{Unconstrained Beam Spot Fits \label{sec:reco:BSfits} }
+
+%{\color{red}
+%RORY TODO:
+%\begin{itemize}
+%\item Add a few more fit examples
+%\end{itemize}
+%}
+
+Many reconstruction quantities need to be defined with respect to the location of the beam spot, which is known to evolve as a function of the data taking period due to slightly varying beam conditions. Most notably, the beam spot is offset by $+120\mu m$ between the start and end of the dataset. In order to not introduce run dependent selection biases, the beam spot conditions need to be calibrated to a similar reference point in Monte Carlo and each data run. The strategy to account for the changing beam-spot conditions in data was to calibrate the beam-spot to $(x,y) = (0,0)$ on a run-by-run basis in the data. The calibration is performed by shifting translating the global $x$ and $y$ positions such that the mean position is at $(\mu_x,\mu_y) = (0,0)$. This is the same beam spot location as the generated Monte Carlo on a run-by-run basis. Since the data and MC vertex z position agree within the expected resolution in data, the vertex $z$-position is not corrected; however, track level quantities sensitive to the beam spot position, such as the vertical impact parameter, do get calibrated run-by-run as described in~\Cref{sec:reco:IPcalib}.
+
+The position of the beam spot profile was measured using two independent fit models: a Gaussian fit of the unconstrained beam spot vertex in z and another 2d Gaussian fit in a rotated frame in the $xy$ target plot. The unconstrained $v_{z}$ is fairly simple; all $e^{+}e^{-}$ vertices passing the trigger and reconstructed had their reconstructed $z$ plotted and fitted to a 1-dimensional Gaussian function. The mean extracted from this fit was taken to be the unconstrained vertex-z, $v_{z}$, position. The trend of this mean as a function of run number is shown in Figure~\ref{fig:beamprofile}. Across all runs, the vertex z-position is around $-1.1$~mm approximately constant within a range $200\mu m$. The exception is the runs contained the Moller run period, where the target position is closer to $-750 \mu m$. Since the target thickness varies between these two run periods, this is regarded as a real effect. Therefore, the the best estimate for target location in the Moller dataset is $-750 \mu m$ while the physics runs places the target at $-1.1$~mm.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.65\linewidth]{HPSSIMPSearch/Figs/beamprofilez.png}
+    \caption{Mean vertex z-position from the unconstrained fit as a function of run number.}
+    \label{fig:beamprofile}
+\end{figure}
+
+For the 2D histogram fit, a rotation of the beam profile is made to align the beam profile's major and semi-major axes with the 2D Gaussian's x and y axes. A simple gaussian fit is then made, and the beam rotated back in place. A sample of this fit for four characteristic runs is included in Figure~\ref{fig:twodfit1}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\linewidth]{HPSSIMPSearch/Figs/earlyrun14270.png}    
+    \includegraphics[width=0.48\linewidth]{HPSSIMPSearch/Figs/midrun14413.png}
+    \includegraphics[width=0.48\linewidth]{HPSSIMPSearch/Figs/mollerrun14685.png}    
+    \includegraphics[width=0.48\linewidth]{HPSSIMPSearch/Figs/endrun14727.png}    
+    \caption{These are some of the more well-behaved beam profile samples for runs 14270,14413,14685, and 14727. These were chosen to be distributed at early, mid, and late, with 14685 corresponding to moller runs. Other samples have some non-Gaussian features, though fitting still overall captured the mean and spread well. Note that the axes for each of these has been shifted so that the profile is roughly circular. The fits are taken from unconstrained vertices and projecting them to the target.} 
+    \label{fig:twodfit1}
+\end{figure}
+
+Alongside the beam profiles for individual runs, it is useful to quantify how the beam changed continuously run-by-run. Figure~\ref{fig:twodfit2} includes the run-by-run beam profile $x$ and $y$ means.
+These profile estimates are used as input to reconstruction to establish the beam spot location during track reconstruction and beam-spot and target constrained vertex fits. They are also used to translate the beam-spot to zero for tight selection variables that depend on the beam-spot location (such as the vertex projection significance). 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{HPSSIMPSearch/profileymean.png}
+    \includegraphics[width=0.75\linewidth]{HPSSIMPSearch/Figs/beamspotx.pdf}
+    \caption{Mean beam position for $x$ and $y$ as a function of run number. These run-by-run values are used to adjust the beam-spot such that it's centered at zero.}
+    \label{fig:twodfit2}
+\end{figure}
+
+
+
+\clearpage
+\subsubsection{Impact parameter calibration \label{sec:reco:IPcalib} }
+
+The transverse impact parameter $z_0$ of a track is defined as the vertical position of the helix at the distance of
+closest approach to the vertical axis. For prompt background tracks originating  at the interaction point, the distribution of $z_0$ is expected to be centred at zero. In practice, residual mis-alignments of the silicon vertex tracker (SVT), target offset from zero,  imperfect knowledge of the beam position, and time-varying conditions
+introduce a run-dependent bias in the reconstructed $z_0$ that shifts its mean away from zero. Left uncorrected, this bias degrades the signal-to-background discrimination of any analysis that relies on impact parameters to select displaced vertices.
+
+The primary effect causing $z_{0}$ to exhibit $\tan\lambda$ dependency is due to the target offset. 
+Geometrically, the target position is related to the transverse impact parameter $z_0$ as:
+%
+\begin{equation}
+\langle z_0 \rangle(\tan\lambda) \approx z_{\text{target}}\,|\tan\lambda| + y_{\text{offset}},
+\label{eq:z0_linear}
+\end{equation}
+%
+where $z_{\text{target}}$ is a slope that specifies the target position and $y_{\text{offset}}$ is a global offset
+sensitive to the vertical offset of the beam on the target.
+This behavior is characterized separately in the top ($\tan\lambda > 0$)
+and bottom ($\tan\lambda < 0$) halves of the detector,
+and independently for electrons and positrons.
+
+A calibration procedure is performed where the constants $z_{\text{target}}$ and $y_{\text{offset}}$ are extracted 
+from the data on a run-by-run basis using the 1\% pre-scale data sample.
+For each run the following steps are carried out for both
+the electron and positron tracks of the selected $e^+e^-$ pairs.
+
+\begin{enumerate}
+
+\item \textbf{Binning in $\tan\lambda$.}
+      Tracks are divided into ten bins of $\tan\lambda$ with width equal to $0.01$.
+      Bins that straddle zero are excluded by requiring
+      $|\tan\lambda| > 0.02$, retaining only tracks with
+      sufficient lever arm for a reliable $z_0$ measurement.
+
+\item \textbf{Gaussian fit of $z_0$ in each bin.}
+      In each $\tan\lambda$ bin the $z_0$ distribution is histogrammed
+      over the range $[-0.5, 0.5]$~mm in 80 bins and fitted with a
+      Gaussian function
+      $f(z_0) = A\,\exp\!\bigl[-\tfrac{1}{2}
+      \bigl(\tfrac{z_0-\mu}{\sigma}\bigr)^2\bigr]$.
+      The fit is initialised from the weighted mean and RMS of the
+      distribution and is performed with a $\chi^2$ minimiser.
+      The fitted mean $\mu$ and its uncertainty $\sigma_\mu$ are
+      retained for the subsequent step.
+
+\item \textbf{Linear fit of $\langle z_0\rangle$ vs $|\tan\lambda|$.}
+      The fitted means from step~2 are plotted against
+      $|\tan\lambda|$ separately for the top ($\tan\lambda>0$) and
+      bottom ($\tan\lambda<0$) detector halves.
+      A weighted linear fit (Eq.~\ref{eq:z0_linear}) is performed,
+      yielding the slope $a$ and intercept $b$ for each of the four
+      combinations: $\{$electron, positron$\} \times \{$top, bottom$\}$.
+
+\item \textbf{Storage.}
+      The four $(a, b)$ pairs are written to a JSON file indexed by run
+      number, building a run-by-run calibration map used downstream
+      by the track-smearing tool.
+
+\end{enumerate}
+
+Figure~\ref{fig:z0_tanl_panels} shows an example of the fitted
+$\langle z_0\rangle$ vs $|\tan\lambda|$ distributions for a single run
+before and after calibration, for the top and bottom detector halves.
+Figure~\ref{fig:z0_mean_vs_tanl} shows the fitted mean values as a 
+function of $|\tan\lambda|$, with a linear function fitted to the values. 
+Before calibration the $\langle z_0\rangle$ vs $|\tan\lambda|$ relation
+exhibits a non-zero slope roughly consistent with the target position.
+The target position extracted from tracks in the top and bottom detectors agree to within $\sim$1~$mm$ 
+and within $\sim500\mu m$ of the corresponding $V_{0}$ vertex position to which they are associated. 
+This is consistent with the level of precision observed during SVT alignment,
+where the $z_{0}$ vs $|\tan\lambda|$ method was in agreement with the multi-track vertex fits to within $\sim$1~$mm$.
+After applying the run-by-run correction the slope and intercepts are reduced toward zero.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/z0_resolution/ele_z0_vs_tanl.pdf}\\[6pt]
+\includegraphics[width=\textwidth]{images/z0_resolution/pos_z0_vs_tanl.pdf}
+\caption{Normalised $z_0$ distributions in bins of $\tan\lambda$ for
+  electrons (\textit{top}) and positrons (\textit{bottom}).
+  Dashed vertical lines mark the fitted Gaussian mean in each bin.}
+\label{fig:z0_tanl_panels}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{images/z0_resolution/ele_z0_vs_tanl_mean_vs_tanl.pdf}\\[6pt]
+\includegraphics[width=0.82\textwidth]{images/z0_resolution/pos_z0_vs_tanl_mean_vs_tanl.pdf}
+\caption{Fitted mean $\langle z_0\rangle$ vs $|\tan\lambda|$ for electrons
+  (\textit{top}) and positrons (\textit{bottom}), separated into the
+  top ($\tan\lambda>0$, left panels) and bottom ($\tan\lambda<0$, right panels)
+  detector halves. A weighted linear fit $a\,|\tan\lambda|+b$ is overlaid
+  on each panel.}
+\label{fig:z0_mean_vs_tanl}
+\end{figure}
+
+The calibration technique is performed on a run-by-run basis to capture known changes in the beam position. 
+Shown in~\Cref{fig:z0_run_by_run_uncalib} are the fitted slope and intercept values as a function of run number
+in the 5\% dataset (contains all runs across the dataset). The agreement of the target position (slope parameter) between the top and bottom detectors remains constant across the entire dataset, except during early runs in the bottom detector. A similar trend is observed in the top detector, but with overall movement in the apparent target position. The extracted beam offset (intercept b) is roughly constant across the entire dataset, owing to the fact that run-by-run beam-spot conditions are used in the reconstruction to dynamically adjust the beam-spot position across the dataset. The run-by-run calibration technique was validated on the 1\% data set as shown in \Cref{fig:z0_run_by_run_calib}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{images/z0_resolution/run_by_run_uncalib/z0_fits_vs_run_top.pdf}\\[6pt]
+\includegraphics[width=0.82\textwidth]{images/z0_resolution/run_by_run_uncalib/z0_fits_vs_run_bot.pdf}
+\caption{Fitted parameters from the $\langle z_0\rangle$ vs $|\tan\lambda|$ analysis for electrons
+  (\textit{top}) and positrons (\textit{bottom}), separated into the
+  top ($\tan\lambda>0$) and bottom ($\tan\lambda<0$), displayed as a function of run number from the 5\% dataset. The slope represented the target $z$-position. }
+\label{fig:z0_run_by_run_uncalib}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{images/z0_resolution/run_by_run_calib/z0_fits_vs_run_top.pdf}\\[6pt]
+\includegraphics[width=0.82\textwidth]{images/z0_resolution/run_by_run_calib/z0_fits_vs_run_bot.pdf}
+\caption{Fitted parameters from the $\langle z_0\rangle$ vs $|\tan\lambda|$ analysis for electrons
+  (\textit{top}) and positrons (\textit{bottom}), separated into the
+  top ($\tan\lambda>0$) and bottom ($\tan\lambda<0$), displayed as a function of run number from the calibrated 1\% dataset. Since this dataset was calibrated in-situ run-by-run, near perfect closure is expected for every run. The slope represented the target $z$-position.}
+\label{fig:z0_run_by_run_calib}
+\end{figure}
+
+\clearpage
+\subsection{Mass resolution}\label{sec:reco:mass_res}
+
+The invariant mass resolution is studied across several final states, including M\o ller scattering and fully-resolved tridents. These final states are studied in data and compared against simulated MC as a form of validation. In addition, the signal invariant mass resolution is studied as a function of the \ap mass for smeared and unsmeared samples, and additional separated for the \ap and SIMP signal models.
+
+\subsubsection{M\o ller mass resolution }\label{sec:reco:mass_res:moller}
+
+The theoretical invariant mass of M\o ller electron pairs for a 1.92~GeV beam is 44.309~MeV. After various alignment efforts, the calibrated unconstrained M\o ller invariant mass distribution is shown in ~\Cref{fig:mollers_UC_DATA_invM_average}. The details of the M\o ller event selection can be found in the 2021 alignment note. As a function of run number, the M\o ller invariant mass mean values and widths are quite stable for each of the vertex constraint types. These can be seen in~\Cref{fig:mollers_runbyrun}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/mollers/moller_10percent_DATA_UC_invM.jpg}
+\caption{Unconstrained M\o ller invariant mass distribution in the 2021 V9 10 percent data production.}
+\label{fig:mollers_UC_DATA_invM_average}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.0\textwidth]{images/mass_resolution/mollers/mollers_runbyrun.png}
+\caption{Left: Run-by-run fitted mean M\o ller mass values for constrained, beamspot constrained, and target constrained V0s. Right: Run-by-run fitted sigma values for the same M\o ller invariant mass distributions. }
+\label{fig:mollers_runbyrun}
+\end{figure}
+
+Since the MC is reconstructed with perfect detector alignment, the M\o ller widths are persistently narrower than in data, for all three kinds of vertex types. The M\o ller plus pulser-overlaid MC was generated both with and without the inclusion of hit-level smearing described in~\Cref{sec:reco:calibration:hit_killing} for study. Track curvature smearing, described in~\Cref{sec:reco:calibration:track_smearing} was applied in post-processing. This brings the MC widths much closer to agreement with data, but still consistently less than the data. This issue is actively being studied by studying smearing parameter in-situ in the M\o ller dataset. Smeared and unsmeared unconstrained M\o ller V0 Invariant mass distributions can be seen in~\Cref{fig:moller_UC_MC_invM}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.3\textwidth]{images/mass_resolution/mollers/moller_mc_UC_unsmeared_invM.jpg}
+\hfill
+\includegraphics[width=0.3\textwidth]{images/mass_resolution/mollers/moller_mc_UC_onlyHitSmeared_invM.jpg}
+\hfill
+\includegraphics[width=0.3\textwidth]{images/mass_resolution/mollers/moller_mc_UC_omegaSmeared_invM.jpg}
+\caption{Unconstrained M\o ller MC invariant mass distributions. Left: unsmeared. Middle: Hit smeared. Right: Hit and track omega smeared.}
+\label{fig:moller_UC_MC_invM}
+\end{figure}
+
+\subsubsection{Fully resolved trident resolutions}\label{sec:reco:mass_res:tridents}
+
+Another cross-check of the mass resolution is performed using fully-resolved trident production, where the momentum sum of all three tracks should equal the beam energy. The details for event selection can be found in the 2021 alignment note. This final state provides a useful cross check of the mass resolution in the physics 3.74~GeV dataset and the fitted mean and sigma of the fully-resolved trident momentum sum distributions serves as another check for agreement between MC and data. The momentum sum distribution for approximately 1.25 percent of the 2021 3.74~GeV V9 data is shown in~\Cref{fig:tridents_psum_data}, where the fitted mean is slightly higher\footnote{The momentum scale is known to be a few percent higher than expected in the 2021 dataset.} but in good agreement with the expected beam energy. The resolution is approximately 110~MeV. The fitted mean and sigma as a function of run number are also stable, as shown in~\Cref{fig:tridents_runbyrun}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/tridents/tridents_data_psum.jpg}
+\caption{3.74GeV Fully-resolved trident momentum sum distribution and fit.}
+\label{fig:tridents_psum_data}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/tridents/esum_tridents_runbyrun.jpg}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/tridents/esum_sigma_runbyrun_tridents.jpg}
+\caption{3.74GeV data fully resolved trident energy sum fitted values. Left: mean, right: sigma.}
+\label{fig:tridents_runbyrun}
+\end{figure}
+
+The same momentum sum distributions for various MC samples can be seen in~\Cref{fig:tridents_psum_mc}. Ultimately, a combination of hit-level smearing and track curvature smearing is applied to bring the MC trident triplet momentum sum width into closer agreement with data. 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.3\textwidth]{images/mass_resolution/tridents/unsmeared_trident_triplet_psum.jpg}
+\hfill
+\includegraphics[width=0.3\textwidth]{images/mass_resolution/tridents/hit_smeared_mc_trident_psum.jpg}
+\hfill
+\includegraphics[width=0.3\textwidth]{images/mass_resolution/tridents/smeared_mc_hitOmega_trident_psum.jpg}
+\caption{3.74~GeV MC fully-resolved trident momentum sum distributions and fits. Left: no hit or omega smearing. Middle:hit-level smearing only. Right: both hit and track curvature smearing. }
+\label{fig:tridents_psum_mc}
+\end{figure}
+
+\subsubsection{Signal mass resolution }\label{sec:reco:mass_res:signal}
+
+The signal $e^+e^-$ mass resolution for the nominal A' and SIMP models are separately assessed in this section. The invariant mass of candidate $e^+e^-$ pairs are categorized according to the hit categories defined in~\Cref{sec:hit_cat}. The orthogonal categories distinguish whether the electron and positron contribute hits in the three innermost SVT layers.  All subsequent resolution measurements are performed independently for each category.
+
+For each hit category, simulated signal samples are processed at discrete
+$A'$ mass points spanning the search range. The reconstructed invariant-mass distribution 
+$m_{e^+e^-}$ at each mass point is fit with a single Gaussian over the peak core,  using an adaptive fit window determined by finding the half-maximum points of the histogram. The fitted core width $\sigma_\text{core}$ at each mass point constitutes the mass resolution for that sample, category, and mass hypothesis. The effect of  track curvature smearing is assessed by comparing the unsmeared to the curvature smeared sample.
+
+Figure~\ref{fig:massfit_120} shows Gaussian fits to the $e^+e^-$
+invariant-mass distribution at $m_{A'} = 120$~MeV for the L1 and L2 hit
+categories, comparing unsmeared (left) and smeared (right) signal MC.
+Smearing broadens the core from $\sigma_m = 2.4$~MeV to $2.9$~MeV in L1,
+and from $2.6$~MeV to $2.9$~MeV in L2. Figure~\ref{fig:massfit_180} shows the same at $m_{A'} = 180$~MeV, where smearing increases $\sigma_m$ from $3.3$~MeV to $4.5$~MeV in L1, reflecting the sensitivity of the mass resolution to constant curvature smearing, which is more pronounced at higher masses where a small change in absolute curvature leads to larger changes in momentum and thus invariant mass.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/mass_fit_120MeV_unsmeared.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/mass_fit_120MeV_smeared.png}\\[6pt]
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/mass_fit_120MeV_unsmeared.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/mass_fit_120MeV_smeared.png}
+\caption{Invariant-mass distributions and Gaussian core fits at
+  $m_{A'} = 120$~MeV for the L1 hit category (top) and L2 hit, no L1
+  category (bottom), with unsmeared MC on the left and smeared MC on the
+  right.  The red curve shows the Gaussian fit to the peak core; fit
+  parameters ($\mu$, $\sigma$, $\chi^2/\mathrm{ndf}$) are printed on each
+  panel.}
+\label{fig:massfit_120}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/mass_fit_180MeV_unsmeared.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L1/mass_fit_180MeV_smeared.png}\\[6pt]
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/mass_fit_180MeV_unsmeared.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/layer_L2/mass_fit_180MeV_smeared.png}
+\caption{As Fig.~\ref{fig:massfit_120} but at $m_{A'} = 180$~MeV.}
+\label{fig:massfit_180}
+\end{figure}
+
+The core Gaussian width $\sigma_m$ extracted from signal MC is shown as a
+function of the $A'$ mass hypothesis in Fig.~\ref{fig:res_layer} for all hit categories.
+In each figure the left panel shows smeared MC and the 
+right panel shows unsmeared MC; the lower sub-panel
+gives the resolution ratio relative to the reference L1L1 category.  
+Dashed curves are second-order polynomial fits, defined as 
+\begin{equation}
+\sigma(m) = p_0 + p_1\,m + p_2\,m^2,
+\end{equation}
+separately for the smeared and unsmeared samples in each category.  This
+parameterization is used to predict the expected mass resolution at arbitrary
+mass values within the search window. Fit parameters from each of 
+the hit categories are summarized in~\Cref{tab:mass_resolution:ap}.
+
+Events with both tracks in L1 or L2 achieve comparable resolution across
+most of the mass range.  Mixed-layer categories (one track in an inner layer, the other in
+the next) follow closely.  The L3-only category, which lacks the two
+innermost layers entirely, degrades monotonically with mass, reaching
+$\sim$40\% (smeared) to $\sim$65\% (unsmeared) worse resolution than L1 at $m_{A'} = 180$~MeV.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/resolution_vs_mass_unsmeared_layer_categories.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/resolution_vs_mass_smeared_layer_categories.png}
+\caption{Vertex-mass resolution $\sigma_m$ for \textbf{nominal A'} versus $m_{A'}$ for the five
+  innermost-layer categories, for smeared (left) and unsmeared (right) signal
+  MC.  Categories are defined by the innermost silicon layer contributing a
+  hit to both tracks: L1 (filled circles, reference), L2 with no L1 hit
+  (filled triangles), mixed L1+L2 (filled stars), mixed L2+L3 (open
+  triangles), and L3 with no L1 or L2 hit (filled squares).  The lower panel
+  shows the ratio to the L1 reference.
+ }
+\label{fig:res_layer}
+\end{figure}
+
+The vertex mass resolution was also studied in the SIMPs model. The smeared and unsmeared mass resolution for the SIMPs model is shown in~\Cref{fig:res_layer:simp}. In general, the mass resolution trends as a function of mass and hit category is similar to that of the nominal A' model. However, there are non-negligible differences between the nominal A' and SIMP models that are more easily seen in~\Cref{fig:res_vs_mass_ap_vs_simp_layers}. The nominal A' mass resolution is about 5--10\% larger than the SIMPs model after the application of absolute curvature smearing. Due to the nature of the SIMP model decay, the momentum distribution of the electron and positron pair is much softer than the nominal A' model. As such, post smearing the mass resolution of the nominal A' model increases more than the SIMP model.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/simp/resolution_vs_mass_unsmeared_layer_categories.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/mass_resolution/simp/resolution_vs_mass_smeared_layer_categories.png}
+\caption{Vertex-mass resolution $\sigma_m$ for \textbf{SIMPs} versus $m_{A'}$ for the five
+  innermost-layer categories, for smeared (left) and unsmeared (right) signal
+  MC.  Categories are defined by the innermost silicon layer contributing a
+  hit to both tracks: L1 (filled circles, reference), L2 with no L1 hit
+  (filled triangles), mixed L1+L2 (filled stars), mixed L2+L3 (open
+  triangles), and L3 with no L1 or L2 hit (filled squares).  The lower panel
+  shows the ratio to the L1 reference.
+ }
+\label{fig:res_layer:simp}
+\end{figure}
+
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{images/mass_resolution/ap_vs_simp/layer_L1/resolution_vs_mass.png}
+    \caption{Layer L1}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{images/mass_resolution/ap_vs_simp/layer_L1L2/resolution_vs_mass.png}
+    \caption{Layer L1L2}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{images/mass_resolution/ap_vs_simp/layer_L2/resolution_vs_mass.png}
+    \caption{Layer L2}
+  \end{subfigure}
+  \caption{Vertex mass resolution vs.\ invariant mass for SIMPs compared to smeared A$'$ MC, for events with first hit in layer L1 (left), L2 (center), and L3 (right).}
+  \label{fig:res_vs_mass_ap_vs_simp_layers}
+\end{figure}
+
+
+
+\begin{table}[htb]
+\centering
+\caption{Nominal A' vertex mass resolution for unsmeared and smeared MC signal and different hit categories.
+Polynomial fits (pol2): $\sigma = p_0 + p_1 m + p_2 m^2$ with $\sigma$ and $m$ in MeV, grouped by layer.}
+\begin{tabular}{lcccc}
+\hline\hline
+Category & $p_0$ & $p_1$ & $p_2$ & $\chi^2/\text{ndf}$ \\
+\hline
+\multicolumn{5}{c}{\textit{Unsmeared}} \\
+\hline
+L1 hit              & $+1.7935\pm0.1187$ & $-0.0020\pm0.0018$ & $+5.53\times10^{-5}\pm6.99\times10^{-6}$ & $16.6/10$ \\
+L2 hit (no L1)      & $+1.6045\pm0.1010$ & $+0.0022\pm0.0016$ & $+4.07\times10^{-5}\pm6.33\times10^{-6}$ & $22.5/10$ \\
+L1+L2 (cross)       & $+2.0140\pm0.0818$ & $-0.0055\pm0.0013$ & $+7.25\times10^{-5}\pm5.16\times10^{-6}$ & $6.0/10$  \\
+L2+L3 (cross)       & $+2.2574\pm0.1588$ & $-0.0058\pm0.0026$ & $+8.65\times10^{-5}\pm9.91\times10^{-6}$ & $20.4/10$ \\
+L3 hit (no L1/L2)   & $+2.2951\pm0.2568$ & $-0.0038\pm0.0041$ & $+1.21\times10^{-4}\pm1.61\times10^{-5}$ & $40.2/10$ \\
+\hline
+\multicolumn{5}{c}{\textit{Smeared}} \\
+\hline
+L1 hit              & $+2.0137\pm0.1329$ & $-0.0070\pm0.0021$ & $+1.13\times10^{-4}\pm8.11\times10^{-6}$ & $21.5/10$ \\
+L2 hit (no L1)      & $+1.9315\pm0.1148$ & $-0.0043\pm0.0019$ & $+1.03\times10^{-4}\pm7.47\times10^{-6}$ & $13.6/10$ \\
+L1+L2 (cross)       & $+1.8702\pm0.0960$ & $-0.0029\pm0.0016$ & $+9.79\times10^{-5}\pm6.31\times10^{-6}$ & $8.2/10$  \\
+L2+L3 (cross)       & $+2.5302\pm0.1724$ & $-0.0111\pm0.0028$ & $+1.42\times10^{-4}\pm1.12\times10^{-5}$ & $24.9/10$ \\
+L3 hit (no L1/L2)   & $+2.6235\pm0.2722$ & $-0.0094\pm0.0044$ & $+1.69\times10^{-4}\pm1.75\times10^{-5}$ & $31.4/10$ \\
+\hline\hline
+\end{tabular}
+\label{tab:mass_resolution:ap}
+\end{table}
+
+\begin{table}[htb]
+\centering
+\caption{SIMP vertex mass resolution for unsmeared and smeared MC signal and different hit categories.
+Polynomial fits (pol2): $\sigma = p_0 + p_1 m + p_2 m^2$ with $\sigma$ and $m$ in MeV, grouped by layer.}
+\begin{tabular}{lcccc}
+\hline\hline
+Category & $p_0$ & $p_1$ & $p_2$ & $\chi^2/\text{ndf}$ \\
+\hline
+\multicolumn{5}{c}{\textit{Unsmeared}} \\
+\hline
+L1 hit              & $+2.5932 \pm 0.0715$ & $-0.0199 \pm 0.0013$ & $+1.61\times10^{-4} \pm 5.28\times10^{-6}$ & $26.3/7$ \\
+L2 hit (no L1)      & $+2.2312 \pm 0.0743$ & $-0.0092 \pm 0.0013$ & $+1.11\times10^{-4} \pm 5.60\times10^{-6}$ & $56.2/7$ \\
+L1+L2 (cross)       & $+3.2151 \pm 0.0598$ & $-0.0279 \pm 0.0011$ & $+1.97\times10^{-4} \pm 4.64\times10^{-6}$ & $81.5/7$ \\
+L2+L3 (cross)       & $+2.9234 \pm 0.0962$ & $-0.0103 \pm 0.0017$ & $+1.23\times10^{-4} \pm 7.23\times10^{-6}$ & $53.3/7$ \\
+L3 hit (no L1/L2)   & $+3.3755 \pm 0.1762$ & $-0.0108 \pm 0.0033$ & $+2.06\times10^{-4} \pm 1.46\times10^{-5}$ & $19.7/7$ \\
+\hline
+\multicolumn{5}{c}{\textit{Smeared}} \\
+\hline
+L1 hit              & $+1.2762 \pm 0.0796$ & $+0.0029 \pm 0.0014$ & $+7.06\times10^{-5} \pm 6.11\times10^{-6}$ & $18.2/7$ \\
+L2 hit (no L1)      & $+1.3158 \pm 0.0940$ & $+0.0028 \pm 0.0017$ & $+7.25\times10^{-5} \pm 7.45\times10^{-6}$ & $53.0/7$ \\
+L1+L2 (cross)       & $+1.2494 \pm 0.0689$ & $+0.0053 \pm 0.0013$ & $+5.10\times10^{-5} \pm 5.62\times10^{-6}$ & $33.3/7$ \\
+L2+L3 (cross)       & $+0.9737 \pm 0.1332$ & $+0.0170 \pm 0.0024$ & $+8.58\times10^{-6} \pm 1.07\times10^{-5}$ & $24.2/7$ \\
+L3 hit (no L1/L2)   & $+0.5310 \pm 0.3019$ & $+0.0322 \pm 0.0056$ & $-1.43\times10^{-7} \pm 2.52\times10^{-5}$ & $95.4/7$ \\
+\hline\hline
+\end{tabular}
+\label{tab:mass_resolution:simp}
+\end{table}
+

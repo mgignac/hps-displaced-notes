@@ -1,0 +1,324 @@
+\clearpage
+\section{Data-Driven Background Estimation: ABCD Method}\label{sec:abcd_background}
+
+The background in the signal region is estimated using a data-driven ABCD
+method that exploits two uncorrelated discriminating variables:
+the $e^+e^-$ invariant mass $m_{e^+e^-}$ and the minimum transverse impact
+parameter of the two tracks, $y_0^{\min} \equiv \min(|y_0^e|, |y_0^p|)$.
+Signal events from a long-lived dark photon $A'$ are expected to produce a
+narrow peak in $m_{e^+e^-}$ at the $A'$ pole mass and to exhibit large
+$y_0^{\min}$ due to the displaced decay vertex, while prompt background
+events populate the mass sidebands and peak at small $y_0^{\min}$.
+A variety of displacement variables are explored in more detail in the 
+section describing the tight selection in~\Cref{sec:square_cuts_tight_sel}.
+
+Background projections using the ABCD 
+method were performed using the 1\% and 10\% dataset. As previously mentioned, the 1\% dataset is fully unblinded and thus the ABCD estimate was performed across the entire mass range. For this estimate, example cuts were used rather than the tight selection described in previous sections to demonstrate the feasibly of the method. The results are discussed in~\Cref{sec:bkg:ABCD:1pc}. For the 10\% ABCD method, it was performed in a manner such that the analysis remaining blinded. The tight selection regions described earlier were used. The procedure and results of this are described in~\Cref{sec:results:bkg_10pc}.
+
+\subsection{Region Definitions}
+
+For each hypothesized $A'$ mass $m_0$, the plane $(m_{e^+e^-},\, y_0^{\min})$
+is divided into four non-overlapping control and signal regions.
+For the purpose of this section, approximately optimal cuts
+on the $\min(|y_0^e|, |y_0^p|)$ are used to demonstrate the validity of the method;
+the signal region $\min(|y_0^e|, |y_0^p|)$ cut is placed at 0.2~mm.
+This cut will likely change as optimization for the A' and SIMP models is performed,
+but is close to the final value that is being found for both models.
+The four regions are defined to be:
+
+%
+\begin{itemize}
+\item \textbf{Region A} (signal region): $|m_{e^+e^-} - m_0| \leq \delta_m$
+      and $y_0^{\min} \in [0.2,\, \infty]$~mm,
+\item \textbf{Region B} (mass signal, $y_0$ control):
+      $|m_{e^+e^-} - m_0| \leq \delta_m$
+      and $y_0^{\min} \in [0.1,\, 0.2]$~mm,
+\item \textbf{Region C} (mass sideband, $y_0$ signal):
+      $m_{e^+e^-}$ in the low or high sideband and $y_0^{\min} \in [0.2,\, \infty]$~mm,
+\item \textbf{Region D} (mass sideband, $y_0$ control):
+      $m_{e^+e^-}$ in the low or high sideband and $y_0^{\min} \in [0.1,\, 0.2]$~mm.
+\end{itemize}
+%
+As shown graphically in~\Cref{fig:abcd_diagram}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{images/background/abcd_diagram.png}
+  \caption{Schematic of the ABCD plane.}
+  \label{fig:abcd_diagram}
+\end{figure}
+
+The mass sidebands are defined symmetrically around the signal window, separated
+from its edges by a gap of $\delta_{\mathrm{gap}}$ to avoid signal leakage:
+
+%
+\begin{align}
+m_{e^+e^-} \in \bigl[m_0 - \delta_m - \delta_{\mathrm{gap}} - \delta_{\mathrm{sb}},\;
+                      m_0 - \delta_m - \delta_{\mathrm{gap}}\bigr]
+\;\cup\;
+\bigl[m_0 + \delta_m + \delta_{\mathrm{gap}},\;
+      m_0 + \delta_m + \delta_{\mathrm{gap}} + \delta_{\mathrm{sb}}\bigr].
+\end{align}
+
+The window half-widths are scaled with the local invariant-mass resolution
+$\sigma(m_0)$ to maintain uniform signal efficiency across the mass scan.
+The mass resolution is parametrized by a second-order polynomial fit to the
+reconstructed mass distribution of simulated signal events and can be found in \Cref{tab:mass_resolution:ap}. The window parameters are then:
+%
+\begin{equation}
+\delta_m            = 1.7\,\sigma(m_0),
+\qquad
+\delta_{\mathrm{gap}} = 0.5\,\sigma(m_0),
+\qquad
+\delta_{\mathrm{sb}} = 3.0\,\sigma(m_0).
+\end{equation}
+
+A visualization of the ABCD plane overlaid onto the scatter plot of $\min(|y_0^e|, |y_0^p|)$ 
+versus the mass of the electron and positron pair is shown in~\Cref{fig:abcd_scatter_regions}.
+Four mass points are shown as examples. The width of the mass window can be seen increasing 
+towards higher mass, representative of the degraded mass resolution at higher masses. 
+Additional, the improve impact parameter resolution can be noted by the trend of event 
+counts in the scatter plot, where the number of events passing the $\min(|y_0^e|, |y_0^p|)>0.2$~mm
+cut are higher for lower masses than higher masses.
+
+Also apparent from~\Cref{fig:abcd_scatter_regions} is that insufficient statistics 
+exist below the turn-on at $\sim$20~MeV across all hit categories. In order to ensure enough 
+statistics reside in the side-bands for the ABCD method, the background estimation is performed 
+within the range $40<m_{e^{+}e^{-}}<200$~MeV. With this range, ample statistics reside in the side-band
+regions to meaningfully perform the ABCD method.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/abcd_scatter/scatter_abcd_L1L1.pdf}
+      \caption{L1L1}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/abcd_scatter/scatter_abcd_L1L2.pdf}
+      \caption{L1L2}
+  \end{subfigure}
+  \begin{subfigure}[t]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/abcd_scatter/scatter_abcd_L2L2.pdf}
+      \caption{L2L2}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/abcd_scatter/scatter_abcd_L2L3.pdf}
+      \caption{L2L3}
+  \end{subfigure}
+  \begin{subfigure}[t]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/abcd_scatter/scatter_abcd_L3L3.pdf}
+      \caption{L3L3}
+  \end{subfigure}
+  \caption{ABCD region boundaries overlaid on the $\min(|y_0|)$ versus $m_{e^+e^-}$
+           distributions for four representative mass hypotheses (80, 120, 160, and
+           220~MeV), shown for each hit-layer category.
+           Solid vertical lines delimit the signal mass window; dashed lines mark
+           the sideband edges. The horizontal red dashed line at
+           $\min(|y_0|) = 0.2$~mm separates the signal~(A,\,C) and
+           control~(B,\,D) $z$ regions.}
+  \label{fig:abcd_scatter_regions}
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Background Estimate and Uncertainty}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Under the assumption that $m_{e^+e^-}$ and $y_0^{\min}$ are uncorrelated for
+background events, the expected background count in region A is estimated as:
+%
+\begin{equation}
+\hat{N}_A^{\mathrm{bkg}} = \frac{N_B \cdot N_C}{N_D},
+\label{eq:abcd}
+\end{equation}
+%
+where $N_X$ denotes the observed event count in region $X \in \{B, C, D\}$.
+The statistical uncertainty is propagated assuming independent Poisson
+fluctuations in each control region:
+%
+\begin{equation}
+\sigma_{\hat{N}_A} = \hat{N}_A^{\mathrm{bkg}}
+  \sqrt{\frac{1}{N_B} + \frac{1}{N_C} + \frac{1}{N_D}}.
+\end{equation}
+
+The background estimate is performed as a sliding-window scan over
+hypothesised $A'$ masses from $m_0 = 30$~MeV to $200$~MeV in steps of
+$3$~MeV.  At each mass point, the window boundaries are recomputed from
+$\sigma(m_0)$, the four region counts are evaluated, and
+Eq.~\eqref{eq:abcd} is applied independently.  The scan is repeated
+inclusively and differentially as a function of vertex momentum and 
+vertex projection significance, two key discriminating variables, and for 
+all the hit categories defined in~\Cref{sec:hit_cat} using the 1\% dataset. 
+The results of this are shown in the following section.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Validation on 1\% dataset \label{sec:bkg:ABCD:1pc}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The validity of the ABCD estimate is tested in-situ in the unblinded 1\% dataset. 
+An inclusive validation that is agnostic to the A' and SIMP specific selections 
+was performed to validate the modeling of the invariant mass, vertex momentum,
+and vertex projection significance variables. This is discussed in~\Cref{sec:bkg:inc}.
+
+\subsubsection{Inclusive selection modeling \label{sec:bkg:inc} }
+
+The signal region selection for the nominal A' and SIMP models will primarily 
+differ in their requirement on the vertex momentum. While the nominal A' model will have 
+a vertex momentum that is sharply peaked at the beam energy, the SIMP model will have a 
+much broader vertex momentum distribution due to the energy carried away by other particles
+in the event. Selections on the vertex projection significance will be similar across 
+the two analyses, though not identical and will largely depend on the results from dedicated
+optimizations. In this section, the inclusive modeling is demonstrated without any
+vertex momentum of projection significance cuts. By virtue of the ABCD method,
+a $y_0^{\min}$ is applied to define region $A$ and perform the ABCD method,
+so the selection is not truly inclusive, but instead aims to demonstrate the modeling 
+of background processes without any vertex momentum or projection significance cuts. 
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/differential/abcd_inclusive_L1L1.pdf}
+      \caption{L1L1}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/differential//abcd_inclusive_L1L2.pdf}
+      \caption{L1L2}
+  \end{subfigure}
+  \\
+  \begin{subfigure}[b]{0.49\textwidth}
+      \includegraphics[width=\textwidth]{images/background/differential//abcd_inclusive_L2L2.pdf}
+      \caption{L2L2}
+  \end{subfigure}
+  \caption{ABCD estimate in the L1L1, L2L2 and L2L2 categories in the inclusive selection.
+  Uncertainties are statistical only. }
+  \label{fig:abcd_mass}
+\end{figure}
+
+
+\subsection{Validation on 10\% dataset}
+
+\subsubsection{Pre-unblinding background predictions for 10\% \label{sec:results:bkg_10pc}}
+
+At the time of writing this section, the analysis remains blind to signal sensitive regions in the 10\% dataset. Since performing the ABCD background estimation un-blinds signal sensitive regions  in the neighboring bins by virtue of the method\footnote{Noting that  this is in a much wider side-band mass window}, a potential signal peak can  bias the background prediction and indirectly allow the reader to infer the  presence and rough mass of a signal in the un-blinded dataset. In order address this  un-blinding issue, a select few and well separated mass bins are used to perform the  ABCD estimate with the 10\% dataset, preserving the blinded nature of the search.  Without showing the background estimation trend in the invariant mass, it's difficult, if not impossible, to deduce the presence of a signal from the select few neighboring mass bins used to perform the ABCD method. Region BCD remain blinded to the analyzer and only used internally to compute the region A background prediction.
+surf
+A background estimation for the signal regions described in ~\Cref{sec:selection:tight} for the nominal \ap and SIMP analyses
+was performed in the 1\% and 10\% datasets. As mentioned above, this was only performed 
+for a few select mass points: 80~MeV, 120~MeV, and 180~MeV. These points were chosen 
+to be well separated, such that any potential excesses in the side bands of these regions 
+do not influence the predictions of neighboring points. The yields for the nominal \ap 
+are shown in~\Cref{tab:results:abcd_ap} and the SIMPs in~\Cref{tab:results:simps}. The estimated number of events using the ABCD method agrees with the data in the 1\% dataset within the 1-2$\sigma$ statistical uncertainties only. The projected backgrounds from the 1\% dataset to 10\% is compared with the (blinded) 10\% ABCD estimate. In general, good agreement is obtained when there is a non-zero number of events in the 1\% dataset. At higher masses where there is no observed events in the 1\% dataset, the 10\% dataset provides meaningful background estimates for these regions. 
+
+\begin{table}[htbp]
+\centering
+\caption{ABCD background estimates for the nominal $A'$ analysis (L1L1 region, $p_{\rm sum}>3.0$~GeV, $\sigma_{\rm vtx,LCIO}<2.0$, $\delta y_{0,{\rm max}}<0.07$~mm). The 1\% dataset
+($\mathcal{L}=1.6694$~pb$^{-1}$) results are scaled by $\mathcal{L}_{10\%}/\mathcal{L}_{1\%}=10.788$ for comparison with the blinded 10\% estimate ($\mathcal{L}=18.01$~pb$^{-1}$).}
+\label{tab:results:abcd_ap}
+\begin{tabular}{cccccc}
+  \toprule
+  $m_{A'}$ [MeV] & $\min|y_0|$ & $N_A^{\rm obs}$ (1\%) & $N_A^{\rm ABCD}$ (1\%) & $N_A^{\rm ABCD}\times\mathcal{L}_{10}/\mathcal{L}_{1}$ & $N_A^{\rm ABCD}$ (10\%, blind) \\
+  \midrule
+  \multirow{2}{*}{80} & $>0.20$~mm & $22 \pm 5$ & $27.3 \pm 3.5$ & $294.3 \pm 38.0$ & $362.4 \pm 12.8$ \\
+   & $>0.24$~mm & $3 \pm 2$ & $4.1 \pm 1.4$ & $44.2 \pm 14.7$ & $66.8 \pm 5.5$ \\
+  \midrule
+  \multirow{2}{*}{120} & $>0.20$~mm & $19 \pm 4$ & $21.1 \pm 3.0$ & $227.3 \pm 32.8$ & $180.9 \pm 8.9$ \\
+   & $>0.24$~mm & $6 \pm 2$ & $1.8 \pm 0.9$ & $18.9 \pm 9.5$ & $36.4 \pm 4.0$ \\
+  \midrule
+  \multirow{2}{*}{180} & $>0.20$~mm & $2 \pm 1$ & $3.5 \pm 1.2$ & $37.6 \pm 12.5$ & $43.3 \pm 4.1$ \\
+   & $>0.24$~mm & $0 \pm 0$ & $0.8 \pm 0.5$ & $8.4 \pm 5.9$ & $12.0 \pm 2.2$ \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table}[htbp]
+\centering
+\caption{ABCD background estimates for three mass hypotheses across all
+  hit-layer regions and $\min|y_0|$ cut categories (v11 preselection,
+  $p_{\mathrm{sum}}\in[1,3]$~GeV, $\sigma_{\mathrm{vtx}}<2.8$,
+  $1.5\sigma_m$ signal window, $0.5\sigma_m$ gap, $3.5\sigma_m$ sidebands).
+  The 10\,\% dataset is blinded in region~A. The \emph{scaled} column
+  multiplies the 1\,\% ABCD estimate by
+  $\mathcal{L}_{10\%}/\mathcal{L}_{1\%} = 10.788$.
+}
+\label{tab:results:simps}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{cccrr|cc|cc}
+  \toprule
+  & & & & &
+  \multicolumn{2}{c|}{1\,\% ($\mathcal{L}=1.67$~pb$^{-1}$)} &
+  \multicolumn{2}{c}{10\,\% ($\mathcal{L}=18.01$~pb$^{-1}$, blind)} \\
+  \cmidrule(lr){6-7}\cmidrule(lr){8-9}
+  $m_{A^\prime}$ & Region & $\min|y_0|$ & SR hw & $\sigma_m$
+    & $N_A^{\mathrm{obs}}$ & $N_A^{\mathrm{ABCD}}$
+    & $N_A^{\mathrm{ABCD}}\times\frac{\mathcal{L}_{10}}{\mathcal{L}_{1}}$
+    & $N_A^{\mathrm{ABCD}}$ \\
+%  [MeV] & & [mm] & [MeV] & [MeV] & & & & \\
+  \midrule
+  \multirow{6}{*}{80} & L1L1 & $>0.24$ & $3.49$ & $2.33$ & $24 \pm 4.9$ & $33.3 \pm 3.8$ & $358.9 \pm 40.9$ & $380.9 \pm 12.8$ \\
+   & L1L1 & $>0.34$ & $3.49$ & $2.33$ & $4 \pm 2.0$ & $3.5 \pm 1.2$ & $37.3 \pm 13.2$ & $52.8 \pm 4.8$ \\
+   & L1L2 & $>0.30$ & $3.48$ & $2.32$ & $15 \pm 3.9$ & $18.7 \pm 2.8$ & $202.2 \pm 30.2$ & $239.8 \pm 10.0$ \\
+   & L1L2 & $>0.40$ & $3.48$ & $2.32$ & $6 \pm 2.4$ & $3.3 \pm 1.2$ & $36.0 \pm 12.7$ & $44.1 \pm 4.3$ \\
+   & L2L2 & $>0.20$ & $3.47$ & $2.31$ & $59 \pm 7.7$ & $72.9 \pm 5.3$ & $786.2 \pm 57.5$ & $831.0 \pm 18.2$ \\
+   & L2L2 & $>0.48$ & $3.47$ & $2.31$ & $2 \pm 1.4$ & $1.5 \pm 0.8$ & $16.7 \pm 8.4$ & $18.2 \pm 2.7$ \\
+  \midrule
+  \multirow{6}{*}{120} & L1L1 & $>0.24$ & $4.34$ & $2.89$ & $4 \pm 2.0$ & $2.0 \pm 0.9$ & $21.8 \pm 9.8$ & $45.7 \pm 4.3$ \\
+   & L1L1 & $>0.34$ & $4.34$ & $2.89$ & $1 \pm 1.0$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $6.1 \pm 1.6$ \\
+   & L1L2 & $>0.30$ & $4.50$ & $3.00$ & $1 \pm 1.0$ & $1.5 \pm 0.8$ & $16.7 \pm 8.3$ & $31.3 \pm 3.5$ \\
+   & L1L2 & $>0.40$ & $4.50$ & $3.00$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $5.8 \pm 1.5$ \\
+   & L2L2 & $>0.20$ & $4.40$ & $2.93$ & $5 \pm 2.2$ & $8.2 \pm 1.8$ & $88.8 \pm 19.0$ & $100.6 \pm 6.2$ \\
+   & L2L2 & $>0.48$ & $4.40$ & $2.93$ & $0 \pm 0.0$ & $0.7 \pm 0.5$ & $8.1 \pm 5.7$ & $5.7 \pm 1.5$ \\
+  \midrule
+  \multirow{6}{*}{180} & L1L1 & $>0.24$ & $6.84$ & $4.56$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $3.5 \pm 1.1$ \\
+   & L1L1 & $>0.34$ & $6.84$ & $4.56$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $0.7 \pm 0.5$ \\
+   & L1L2 & $>0.30$ & $6.81$ & $4.54$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $2.0 \pm 0.8$ \\
+   & L1L2 & $>0.40$ & $6.81$ & $4.54$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $1.0 \pm 0.6$ \\
+   & L2L2 & $>0.20$ & $6.78$ & $4.52$ & $0 \pm 0.0$ & $1.3 \pm 0.6$ & $13.7 \pm 6.9$ & $7.4 \pm 1.6$ \\
+   & L2L2 & $>0.48$ & $6.78$ & $4.52$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $0 \pm 0.0$ & $1.3 \pm 0.7$ \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering
+\caption{ABCD results for SIMPs v11 1\% data, binned in $\min(y_0)$. Each row corresponds
+to one $z$-bin within its tracker region at a fixed mass hypothesis. $N_A^\text{obs}$ is
+the observed signal-region count; Bkg is the ABCD estimate with its statistical uncertainty.}
+\begin{tabular}{llcrrrc}
+\hline\hline
+Mass & Region & $\min(y_0)$ range [mm] & $N_A^\text{obs}$ & Bkg est & Bkg err & Pull \\
+\hline
+80 MeV & L1L1 & $0.24$--$0.32$ & 18 & 27.22 & 3.43 & $-2.7\sigma$ \\
+80 MeV & L1L1 & $0.32$--$\infty$ & 6 & 6.05 & 1.62 & $-0.0\sigma$ \\
+80 MeV & L1L2 & $0.30$--$0.40$ & 9 & 15.41 & 2.53 & $-2.5\sigma$ \\
+80 MeV & L1L2 & $0.40$--$\infty$ & 6 & 3.33 & 1.18 & $+2.3\sigma$ \\
+80 MeV & L2L2 & $0.18$--$0.28$ & 82 & 95.35 & 6.11 & $-2.2\sigma$ \\
+80 MeV & L2L2 & $0.28$--$0.48$ & 18 & 18.99 & 2.71 & $-0.4\sigma$ \\
+80 MeV & L2L2 & $0.48$--$\infty$ & 2 & 1.55 & 0.78 & $+0.6\sigma$ \\
+80 MeV & L2L3 & $0.44$--$0.50$ & 0 & 1.58 & 0.79 & $-2.0\sigma$ \\
+80 MeV & L2L3 & $0.50$--$\infty$ & 0 & 1.97 & 0.88 & $-2.2\sigma$ \\
+\hline
+120 MeV & L1L1 & $0.24$--$0.32$ & 3 & 2.03 & 0.91 & $+1.1\sigma$ \\
+120 MeV & L1L1 & $0.32$--$\infty$ & 1 & 0.00 & 0.00 & -- \\
+120 MeV & L1L2 & $0.30$--$0.40$ & 1 & 1.55 & 0.77 & $-0.7\sigma$ \\
+120 MeV & L1L2 & $0.40$--$\infty$ & 0 & 0.00 & 0.00 & -- \\
+120 MeV & L2L2 & $0.18$--$0.28$ & 7 & 8.98 & 1.84 & $-1.1\sigma$ \\
+120 MeV & L2L2 & $0.28$--$0.48$ & 1 & 2.24 & 0.92 & $-1.4\sigma$ \\
+120 MeV & L2L2 & $0.48$--$\infty$ & 0 & 0.75 & 0.53 & $-1.4\sigma$ \\
+120 MeV & L2L3 & $0.44$--$0.50$ & 0 & 0.00 & 0.00 & -- \\
+120 MeV & L2L3 & $0.50$--$\infty$ & 0 & 1.10 & 0.64 & $-1.7\sigma$ \\
+\hline
+180 MeV & L1L1 & $0.24$--$0.32$ & 0 & 0.00 & 0.00 & -- \\
+180 MeV & L1L1 & $0.32$--$\infty$ & 0 & 0.00 & 0.00 & -- \\
+180 MeV & L1L2 & $0.30$--$0.40$ & 0 & 0.00 & 0.00 & -- \\
+180 MeV & L1L2 & $0.40$--$\infty$ & 0 & 0.00 & 0.00 & -- \\
+180 MeV & L2L2 & $0.18$--$0.28$ & 0 & 1.59 & 0.72 & $-2.2\sigma$ \\
+180 MeV & L2L2 & $0.28$--$0.48$ & 0 & 0.64 & 0.45 & $-1.4\sigma$ \\
+180 MeV & L2L2 & $0.48$--$\infty$ & 0 & 0.00 & 0.00 & -- \\
+180 MeV & L2L3 & $0.44$--$0.50$ & 0 & 0.00 & 0.00 & -- \\
+180 MeV & L2L3 & $0.50$--$\infty$ & 0 & 0.00 & 0.00 & -- \\
+\hline\hline
+\end{tabular}
+\end{table}

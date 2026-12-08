@@ -1,0 +1,1388 @@
+% \section{Optimization Procedure} \label{sec:tight_selection:procedure}
+
+The tight selection optimization is split into two steps.
+First, the ideal cut values for `cleanup' variables are found via a grid search of the specified parameter space, see \Cref{sec:tight_selection:procedure:cleanup}.
+This reduces the contribution of \gls{bh} tridents and other backgrounds, and ultimately aims to remove the misreconstructed vertices that appear displaced.
+\Cref{sec:tight_selection:procedure:observation} summarizes some key observations that have been made during the optimization process to justify the final set of tight selection cuts given in \Cref{sec:tight_selection:final}.
+The second step of the tight selection optimization is the determination of a final separation variable and definition of the signal region, explained in detail in \Cref{sec:tight_selection:signal_region}.
+
+Since the signal region is finalized after the optimization of the other tight selection variables, an ad-hoc signal region is defined as
+\begin{equation*}
+    \frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < -2~,
+\end{equation*}
+which corresponds to a vertex displacement cut of $z_{\rm vtx}\gtrsim \qty{1}{mm}$.
+This signal region is used in \Cref{sec:tight_selection:procedure:cleanup,sec:tight_selection:procedure:observation,sec:tight_selection:final}, unless indicated otherwise.
+The final signal and background yields after applying the full tight selection are summarized in \Cref{sec:tight_selection:signal_region}.
+
+
+\subsubsection{Removing Long-Lived Backgrounds} \label{sec:tight_selection:procedure:cleanup}
+The tight selection is optimized for \ap masses in 
+\begin{equation*}
+    m_{\ap} \in \left[\qty{70}{MeV} + i \times \qty{10}{MeV}, ~\text{for}~ i=0, ..., 11\right]
+\end{equation*}
+and couplings $\varepsilon^2$ in 
+% \begin{equation*}
+%     \varepsilon^2 \in [10^{-10 + j\times 3/14},~\text{for}~ j=0,...,14]~.
+% \end{equation*}
+\begin{equation*}
+    \varepsilon^2 \in [10^{-9 + j\times 1/4},~\text{for}~ j=0,...,4]~.
+\end{equation*}
+The $\varepsilon^2$ range is chosen to cover the region of highest yield for displaced \ap signals, as seen in \Cref{fig:tight_selection:procedure:cleanup:displaced_events}.
+To determine the signal yield for each $(m_{\ap}, \varepsilon^2)$-pair, reweighted signal \gls{mc} samples are used.
+These samples are scaled to the luminosity of the \qty{1}{\%} dataset described in \Cref{sec:dataset:data}.
+The background sample is given directly by the \qty{1}{\%} dataset.
+The assumption that there are no signal events in \qty{1}{\%} data is valid, since the maximum expected displaced signal yield is $\ll 1$, as shown in \Cref{fig:tight_selection:procedure:cleanup:displaced_events}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/tight_selection/yield/displaced_yield_2d__l1l1_mass_window_displaced.pdf}
+    \caption[Signal yield within loose displaced selection]{Signal yield within loose displaced selection. To determine this signal yield, a vertex position $\sim\qty{5}{mm}$ downstream of the target at \qty{-1.1}{mm} is required via $z_{\rm vtx}> \qty{4}{mm}$. Here, the expected yield in the L1L1 hit category at \qty{1}{\%} luminosity of the full dataset is shown. The appropriate mass window cut has been applied.}
+    \label{fig:tight_selection:procedure:cleanup:displaced_events}
+\end{figure}
+
+Before the start of the optimization, a set of  selections is applied to all samples:
+\begin{enumerate}
+    \item Hit category cut (L1L1, L1L2, or L2L2)
+    \item Mass window: $\left|m_{\rm vtx} - m_{\ap}\right| < 1.7\sigma_m(m=m_{\ap})$, where $\sigma_m$ is determined as a function of hit category and $m_{\ap}$.
+    \item Vertex position downstream of the target: $z_{\rm vtx} > z_{\rm target}$
+    \item High vertex momentum: $p_{\rm vtx} > \qty{2.8}{GeV}$
+    \begin{itemize}
+        \item All optimizations require at least $p_{\rm vtx} > \qty{2.8}{GeV}$. To further reduce the background rates, a tightening of the high $p_{\rm vtx}$ cut is explored.
+    \end{itemize}
+    \item Vertex projection significance cut: $N\sigma_{\rm vtx} < 2$ for L1L1, L1L2; $N\sigma_{\rm vtx} < 2.5$ for L2L2
+    \begin{itemize}
+        \item Applied for all optimizations, except for finding ideal $N\sigma_{x, \rm vtx}$ and $N\sigma_{y, \rm vtx}$ cuts.
+    \end{itemize}
+    \item Displacement cut: $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < -2$.
+    $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ is proportional to $z_{\rm vtx}$ and appears to have better signal and background discrimination, see \Cref{sec:tight_selection:signal_region:sep_variables}.
+\end{enumerate}
+The tight selection cuts are optimized in the order that they are given in \Cref{tab:tight_selection:ap:tested_cuts}.
+Once an appropriate cut value has been determined, it is applied for the optimization of the next variable.
+After defining a selection for all listed variables, the initial cuts are re-optimized with all other cuts fixed at their ideal value except for the currently optimized variable.
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{llll}
+        \toprule
+        variable & tested cut values & & note \\
+        \midrule
+        $\theta_{\rm recoil} > \theta_{\rm recoil}^{\rm cut}$ & $i\times \qty{25}{mrad}$ & $i = 0,...,20$ \\
+        $p_{\rm vtx} > p_{\rm vtx}^{\rm cut}$ & $\qty{2.8}{GeV} + i\times \qty{0.05}{GeV}$ & $i = 0,...,12$  \\
+        $p_z^{e^-}/p_z^{e^+} < (p_z^{e^-}/p_z^{e^+})^{\rm cut}$ & $1.0 + i\times 0.5$ & $i = 0,...,8$ \\
+        $N\sigma_{x, \rm vtx} < (N\sigma_{x, \rm vtx})^{\rm cut}$ & $0.5 + i\times 0.25$ & $i=0, ..., 6$ & no $N\sigma_{\rm vtx}$ cut\\
+        $N\sigma_{y, \rm vtx} < (N\sigma_{y, \rm vtx})^{\rm cut}$ & $0.5 + i\times 0.25$ & $i=0, ..., 6$ & no $N\sigma_{\rm vtx}$ cut\\
+        % $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ &   \\
+        \bottomrule
+    \end{tabular}
+    \caption[Tested cut values for tight selection variables.]{Tested cut values for tight selection variables. The tables summarize the range and step size of the scan of cut values for each tight selection variable.}
+    \label{tab:tight_selection:ap:tested_cuts}
+\end{table}
+
+During the optimization, for each combination of cuts, the expected signal and background yields in each mass window are determined. 
+The signal yield calculation follows the procedure outlined in \Cref{sec:signal_yield:ap}.
+After the decay-reweighted histograms are scaled to the correct luminosity, the tight selection cuts are applied to each $(m_{\ap}, \varepsilon^2)$-sample.
+Then, the number of remaining signal events after tight selection,
+$N_{\rm sig} = N_{\rm sig}(m_{\ap}, \varepsilon^2)$, is recorded and compared against the number of remaining background events $N_{\rm bkg}$.
+
+As a measure of performance, the signal significance is estimated using a Poisson-Poisson model for the background and signal distributions, as recommended in~\cite{ATL-PHYS-PUB-2020-025},
+\begin{equation}
+    \label{eq:tight_selection:ap:significance}
+    Z(N_{\rm sig}, N_{\rm bkg}, \sigma_{\rm bkg}^2) = \sqrt{2 N_{\rm tot} 
+    \ln\left( 
+        \frac{N_{\rm tot}(N_{\rm bkg}+\sigma_{\rm bkg}^2)}{N_{\rm bkg}^2 + N_{\rm tot}\sigma_{\rm bkg}^2}
+    \right) 
+    - 
+    \frac{N_{\rm bkg}^2}{\sigma_{\rm bkg}^2} \ln \left(
+        1 + \frac{\sigma_{\rm bkg}^2N_{\rm sig}}{N_{\rm bkg}(N_{\rm bkg} + \sigma_{\rm bkg}^2)}
+    \right)}~.
+\end{equation}
+Here, $N_{\rm tot} = N_{\rm sig} + N_{\rm bkg}$ and $\sigma_{\rm bkg} = \sqrt{N_{\rm bkg}}$ for $N_{\rm bkg} > 3$.
+For $N_{\rm bkg} \leq 3$, $\sigma_{\rm bkg}^2$ is conservatively estimated as $\sigma_{\rm bkg}^2 = 3$ which corresponds to the upper bound of the \qty{95}{\%} confidence interval of a Poisson distribution at $N_{\rm bkg} = 0$.
+
+In the limit $N_{\rm bkg} = 0$, the second term under the square root vanishes 
+\begin{equation*}
+    \lim_{N_{\rm bkg} \rightarrow 0} \frac{N_{\rm bkg}^2}{\sigma_{\rm bkg}^2} \ln \left(1 + \frac{\sigma_{\rm bkg}^2N_{\rm sig}}{N_{\rm bkg}(N_{\rm bkg} + \sigma_{\rm bkg}^2)}\right) = 0~,
+\end{equation*}
+and so does the significance estimate, 
+\begin{equation*}
+    Z(N_{\rm sig}, N_{\rm bkg} = 0, \sigma_{\rm bkg}^2) = \sqrt{2 N_{\rm sig} \ln \left( \frac{N_{\rm sig} \sigma_{\rm bkg}^2}{N_{\rm sig}\sigma_{\rm bkg}^2}\right)} = \sqrt{2 N_{\rm sig} \ln(1)} = 0~.
+\end{equation*}
+It is important to note that, therefore, the significance is expected to peak and vanish as the cuts are tightened and the background is reduced to $N_{\rm bkg} = 0$.
+
+$Z(N_{\rm sig}, N_{\rm bkg}, \sigma_{\rm bkg}^2)$ takes on very small values for most of the search space because the expected signal yields are extremely small compared to the background.
+Nevertheless, it can be used as a measure that indicates signal-to-background yields.
+The final selection of tight cuts is determined by considering the maxima of mean significance scores across $\varepsilon^2$ as a function of cut value, as well as individual significance values.
+To avoid strong fluctuations in cut values across mass bins, the determined cut selection is smoothed over masses.
+
+
+
+\subsubsection{Observations} \label{sec:tight_selection:procedure:observation}
+
+\begin{table}[thb]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{c|cc|cc|cc}
+        \toprule
+        & \multicolumn{2}{c|}{L1L1} & \multicolumn{2}{c|}{L1L2} & \multicolumn{2}{c}{L2L2} \\
+        variable & initial & refined & initial & refined & initial & refined \\
+        \midrule
+        $\theta_{\rm recoil} > \theta_{\rm recoil}^{\rm cut}$ & \qty{300}{mrad} & \qty{325}{mrad} & \qty{300}{mrad} & \qty{375}{mrad} & \qty{300}{mrad} & \qty{350}{mrad}\\
+        $p_{\rm vtx} > p_{\rm vtx}^{\rm cut}$ & \qty{2.95}{GeV} & \qty{3.0}{GeV} & \qty{3.15}{GeV} & \qty{3.15}{GeV} & \qty{3.1}{GeV} & \qty{3.15}{GeV}\\
+        $p_z^{e^-}/p_z^{e^+} < (p_z^{e^-}/p_z^{e^+})^{\rm cut}$ & $2.0$ & $2.0$ & $1.75$ & $1.75$ & $1.75$ & $1.75$\\
+        $N\sigma_{x, \rm vtx} < (N\sigma_{x, \rm vtx})^{\rm cut}$ & $1.25$ & $1.0$ & $1.25$ & $1.0$ & $1.25$ & $1.5$\\
+        $N\sigma_{y, \rm vtx} < (N\sigma_{y, \rm vtx})^{\rm cut}$ & $1.5$ & $0.75$ & $2.0$ & $1.25$ & $2.0$ & $1.5$\\
+        \midrule
+        fixed cuts & \multicolumn{6}{c}{$\left|m_{\rm vtx} - \qty{120}{MeV}\right| < 1.7\sigma_m(\qty{120}{MeV})$, $z_{\rm vtx}>z_{\rm target}$, $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < -2$}\\
+        \bottomrule 
+    \end{tabular}
+    }
+    \caption[Cut values determined and used as fixed cuts in the first and second iteration of cut optimization]{Cut values determined and used as fixed cuts in the first and second iteration of cut optimization. All listed cut values are given for the $m_{\ap} = \qty{120}{MeV}$ mass window.}
+    \label{tab:tight_selection:procedure:observations}
+\end{table}
+
+\begin{figure}[p]
+    \centering
+    \subfloat[Relation between $z_{\rm vtx}$, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$, \psum, and $\theta_{\rm recoil}$.]{\includegraphics[height=0.47\textheight]{images/tight_selection/variables/corner_both_l1l1_120MeV_vtxz_y0_psum_recoil.pdf}\label{fig:tight_selection:all_variables:l1l1:a}}
+    \vspace{0.4cm}
+    \subfloat[Relation between $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$, $p_{e^-}/p_{e^+}$, $\sigma_{x, \rm vtx}$ and $\sigma_{y, \rm vtx}$.]{\includegraphics[height=0.47\textheight]{images/tight_selection/variables/corner_both_l1l1_120MeV_y0_pratio_vpsxy.pdf}\label{fig:tight_selection:all_variables:l1l1:b}}
+    \caption{Tight selection variable shapes in L1L1.}
+    \label{fig:tight_selection:all_variables:l1l1}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \subfloat[Relation between $z_{\rm vtx}$, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$, \psum, and $\theta_{\rm recoil}$.]{\includegraphics[height=0.47\textheight]{images/tight_selection/variables/corner_both_l1l1_120MeV_nm1_vtxz_y0_psum_recoil.png}\label{fig:tight_selection:all_variables:l1l1:nm1:a}}
+    \vspace{0.4cm}
+    \subfloat[Relation between $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$, $p_{e^-}/p_{e^+}$, $\sigma_{x, \rm vtx}$ and $\sigma_{y, \rm vtx}$.]{\includegraphics[height=0.47\textheight]{images/tight_selection/variables/corner_both_l1l1_120MeV_nm1_y0_pratio_vpsxy.png}\label{fig:tight_selection:all_variables:l1l1:nm1:b}}
+    \caption{N-1 tight selection variable shapes in L1L1.}
+    \label{fig:tight_selection:all_variables:l1l1:nm1}
+\end{figure}
+
+An example of the results of the initial optimization pass, as well as their refined values, is given in \Cref{tab:tight_selection:procedure:observations}.
+The determined cut values listed in the table have been optimized in the $m_{\ap}=\qty{120}{MeV}$ mass window.
+For most variables, the change between initial optimization and the second iteration is minor.
+A third iteration also did not yield any significant changes in cut values.
+Therefore, it is fair to assume that the refined selection for each hit category maximizes the signal significance as given by \Cref{eq:tight_selection:ap:significance}.
+
+As described, a layer category selection, mass window, and vertex position cut, as well as a high-\psum cut, $\psum > \qty{2.8}{GeV}$ are applied to all samples.
+\Cref{fig:tight_selection:all_variables:l1l1} shows the input distributions of the variables listed in \Cref{tab:tight_selection:procedure:observations} that are used to optimize the tight selection.
+In particular, \Cref{fig:tight_selection:all_variables:l1l1} highlights the correlations between the different cut variables in the L1L1 hit category and the \qty{120}{MeV} mass window.
+
+The $x$-axis labels for all plots can be found at the very bottom of their respective column.
+Similarly, the y-axis label is at the very left of each row, except for the 1-dimensional distributions, where the correct axis can be found on the right side.
+The 2D plots show a density distribution of events in the plane spanned by the variable indicated at the left of the row and the variable at the bottom of the column.
+The density distributions highlight the central $\mu \pm 1\sigma\equiv \qty{68}{\%}$ in the darkest color.
+The next boundary is drawn around the central $\mu \pm2\sigma\equiv\qty{95}{\%}$. 
+Lastly, to showcase the spread of the distribution, the enclosing boundary is drawn around the central $\mu \pm4\sigma\equiv\qty{99.994}{\%}$.
+
+The distribution of background events is given by the \qty{1}{\%} data set, as described earlier, appearing in blue in \Cref{fig:tight_selection:all_variables:l1l1}.
+This background distribution is overlaid on the \qty{120}{MeV} \ap signal \gls{mc} sample for varying couplings $\varepsilon^2$.
+The chosen range of $\varepsilon^2 \in [\num{e-9}, \num{4e-9}, \num{e-8}]$ covers the region of highest sensitivity to signal in the \gls{hps} experiment.
+To contrast the blue of the background sample, the \ap samples are all shown in warm colors -- pink, orange, and red.
+
+To illustrate the effect of the tight selection cuts, \Cref{fig:tight_selection:all_variables:l1l1:nm1} shows the N-1 distributions of the cut variables.
+For the 1-dimensional histograms, all selection criteria are applied except for the cut on the shown variable.
+For example, the last column of the third row in \Cref{fig:tight_selection:all_variables:l1l1:nm1:a}, shows the vertex momentum \psum distribution after applying the following selections: $\theta_{\rm recoil}>\qty{325}{mrad}$, $p_z^{e^-}/p_z^{e^+}< 2.0$, $N\sigma_{x,\rm vtx} < 0.75$, and  $N\sigma_{y,\rm vtx} < 1.0$.
+Similarly, the 2-dimensional distributions are shown after the application of all cuts except for the selections regarding the two variables that are plotted.
+The dashed black lines illustrate the `missing' tight selection cuts.
+
+\begin{figure}[bht]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/cut_vs_mass_pratio_data_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{$p_z^{e^-}/p_z^{e^+}$ vs $m_{\rm inv}$}
+        \label{fig:tight_selection:optimization:results_masses:pratio}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/cut_vs_mass_recoil_theta_data_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{$\theta_{\rm recoil}$ vs $m_{\rm inv}$}
+        \label{fig:tight_selection:optimization:results_masses:recoil}
+    \end{subfigure}
+    \caption[Mass dependence of optimized tight selection cut values]{Mass dependence of optimized tight selection cut values. The optimized cut values in each mass bin are indicated by the white crosses. The underlying histograms show the distribution of $p_z^{e^-}/p_z^{e^+}$ and $\theta_{\rm recoil}$ in \qty{1}{\%} data after applying all other tight selection cuts for the L1L1 category. While most tight selection variables show minimal dependence on mass, e.g. $p_z^{e^-}/p_z^{e^+}$ in (a), the optimized cut values for $\theta_{\rm recoil}$ rise with increasing mass, see (b).}
+    \label{fig:tight_selection:optimization:results_masses}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/nminus1_recoil_theta_mass160MeV_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{\qty{160}{MeV}}
+        \label{fig:tight_selection:optimization:recoil:160}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/nminus1_recoil_theta_mass170MeV_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{\qty{170}{MeV}}
+        \label{fig:tight_selection:optimization:recoil:170}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/nminus1_recoil_theta_mass180MeV_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{\qty{180}{MeV}}
+        \label{fig:tight_selection:optimization:recoil:180}
+    \end{subfigure}
+    \caption[Significance of $\theta_{\rm recoil}$ cuts in the highest mass bins.]{Significance of $\theta_{\rm recoil}$ cuts in the highest mass bins. The underlying histograms show the distribution of $\theta_{\rm recoil}$ in \qty{1}{\%} data after applying all other tight selection cuts for the L1L1 category. }
+    \label{fig:tight_selection:optimization:recoil}
+\end{figure}
+
+While most tight selection cuts show little or no mass dependence, there is a rising trend in the optimal $\theta_{\rm recoil}^{\rm cut}$ value with increasing mass, shown in \Cref{fig:tight_selection:optimization:results_masses:recoil}.
+To mitigate the bin-to-bin fluctuations, the cut values are smoothed across the mass bins.
+In the case of the variables that show little variation or fluctuations around the same mean value, that mean value is used as the cut value for all masses.
+
+In the case of the recoil angle, a step-wise pattern is chosen, see \Cref{sec:tight_selection:final} and tables therein.
+An exception to the monotonically increasing pattern of $\theta_{\rm recoil}^{\rm cut}$ is the chosen recoil angle selection at high masses in L1L1 and L2L2.
+Looking at the signal significance as a function of $\theta_{\rm recoil}^{\rm cut}$ in \Cref{fig:tight_selection:optimization:recoil}, the first peak occurs around $\theta_{\rm recoil}^{\rm cut} \approx \qty{300}{mrad}$.
+A similar effect is observed in L2L2 data.
+Therefore, the cut is relaxed to lower values at higher masses. 
+L1L2 data do not exhibit the trend towards lower $\theta_{\rm recoil}^{\rm cut}$ at high masses, and an increasingly strict recoil angle selection is used at higher masses.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/nminus1_psum_mass80MeV_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{\qty{80}{MeV}}
+        \label{fig:tight_selection:optimization:psum:80}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/nminus1_psum_mass120MeV_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{\qty{120}{MeV}}
+        \label{fig:tight_selection:optimization:psum:120}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/optimization/nminus1_psum_mass160MeV_vertex.pos_z_gt_ZTARGET.pdf}
+        \caption{\qty{160}{MeV}}
+        \label{fig:tight_selection:optimization:psum:160}
+    \end{subfigure}
+    \caption[Significance of \psum cuts for select masses.]{Significance of \psum cuts for select masses. The underlying histograms show the distribution of \psum in \qty{1}{\%} data after applying all other tight selection cuts for the L1L1 category. Considering the scale of the right-hand $y$-axis, the signal significance is mostly constant as a function of $p_{\rm vtx}^{\rm cut}$.}
+    \label{fig:tight_selection:optimization:psum}
+\end{figure}
+
+Another important point is that there is very little dependence of the signal significance on the \psum cut, as shown in for the L1L1 category in \Cref{fig:tight_selection:optimization:psum} for three mass windows.
+The figures show the N-1 \psum distribution in \qty{1}{\%} data with all L1L1 cuts listed in \Cref{tab:tight_selection:procedure:observations} applied to the sample, except the \psum cut.
+The overlaid black dots indicate the signal significance as a function of $p_{\rm vtx}^{\rm cut}$, the scale is given by the $y$-axis on the right side of each figure.
+The variation of the significance is on the order of $\mathcal{O}(\num{e-3})$ across the entire tested cut range.
+For $p_{\rm vtx}^{\rm cut}\gtrsim\qty{3.15}{GeV}$, the significance drops as the \psum selection cuts into the peak seen in the \psum distribution in \Cref{fig:tight_selection:all_variables:l1l1:nm1:a}.
+
+While the figures shown in this section focus on L1L1 and a small selection of mass bins, the listed observations hold true across hit categories and mass windows. 
+The initial distributions of the tight selection variables in the L1L2 and L2L2 hit categories, as well as their N-1 versions, are included in \Cref{sec:app:tight_selection:ap:vars}.
+
+
+\subsubsection{Final Tight Selection} \label{sec:tight_selection:final}
+
+Alongside the fixed tight selection cuts $\left|m_{\rm vtx} - m_{\ap}\right| < 1.7\sigma_m(m_{\ap})$ and $z_{\rm vtx}>z_{\rm target}$ that are applied to all hit categories, the optimized tight selection sorted by hit category, can be found in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil}.
+The latter table includes the optimized cut values for the recoil angle $\theta_{\rm recoil}$ only, as the precise cut on that variable depends on the mass window.
+\Cref{tab:tight_selection:final_selection:constant_cuts} contains all mass independent cuts and their optimized values.
+
+\begin{figure}[p]
+    \centering
+    \subfloat[Relation between $z_{\rm vtx}$, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$, \psum, and $\theta_{\rm recoil}$.]{\includegraphics[height=0.47\textheight]{images/tight_selection/variables/corner_both_l1l1_120MeV_vtxz_y0_psum_recoil_all_cuts.pdf}\label{fig:tight_selection:all_variables:l1l1:all:a}}
+    \vspace{0.4cm}
+    \subfloat[Relation between $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$, $p_{e^-}/p_{e^+}$, $\sigma_{x, \rm vtx}$ and $\sigma_{y, \rm vtx}$.]{\includegraphics[height=0.47\textheight]{images/tight_selection/variables/corner_both_l1l1_120MeV_y0_pratio_vpsxy_all_cuts.pdf}\label{fig:tight_selection:all_variables:all:nm1:b}}
+    \caption{Tight selection variable shapes in L1L1, all cuts applied.}
+    \label{fig:tight_selection:all_variables:l1l1:all}
+\end{figure}
+
+The combined effect of this tight selection is shown in \Cref{fig:tight_selection:all_variables:l1l1:all} for the L1L1 hit category.
+Here, the combined vertical impact parameter significance cut $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < -2$ is applied as well.
+This selection is included as a placeholder for the definition of the final signal region, which is discussed in \Cref{sec:tight_selection:signal_region}. 
+The combined vertical impact parameter significance cut is a much looser cut than the expected displaced vertex cut, and corresponds to $z_{\rm vtx} \gtrsim \qty{1}{mm}$.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{c|ccc}
+        \toprule
+        variable & L1L1 & L1L2 & L2L2 \\
+        \midrule
+        $p_{\rm vtx} > p_{\rm vtx}^{\rm cut}$ & \qty{3.0}{GeV} &  \qty{3.15}{GeV} & \qty{3.15}{GeV}\\
+        $p_z^{e^-}/p_z^{e^+} < (p_z^{e^-}/p_z^{e^+})^{\rm cut}$ & $2.0$ & $1.75$ & $1.75$\\
+        $N\sigma_{x, \rm vtx} < (N\sigma_{x, \rm vtx})^{\rm cut}$ & $1.0$ & $1.0$ & $1.5$\\
+        $N\sigma_{y, \rm vtx} < (N\sigma_{y, \rm vtx})^{\rm cut}$ &  $0.75$ & $1.25$ & $1.5$\\
+        \bottomrule 
+    \end{tabular}
+    \caption[Optimized tight selection cut values for variables that exhibit no mass dependence]{Optimized tight selection cut values for variables that exhibit no mass dependence.}
+    \label{tab:tight_selection:final_selection:constant_cuts}
+\end{table}
+
+\begin{table}[htb]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{cc|cccccccccccc}
+        \toprule
+        mass [MeV] & & 70 & 80 & 90 & 100 & 110 & 120 & 130 & 140 & 150 & 160 & 170 & 180 \\
+        \midrule
+        & L1L1 & 125 & 250 & 250 & 300 & 325 & 325 & 325 & 325 & 300 & 300 & 275 & 275 \\
+        $\theta_{\rm recoil}^{\rm cut}$ [mrad] & L1L2 & 275 & 275 & 300 & 300 & 300 & 325 & 325 & 375 & 375 & 375 & 375 & 375 \\
+        & L2L2 & 225 & 225 & 325 & 325 & 350 & 350 & 350 & 375 & 375 & 300 & 300 & 300\\
+        \bottomrule
+    \end{tabular}
+    }
+    \caption[Mass dependent recoil angle tight selection cuts]{Mass dependent recoil angle tight selection cuts.}
+    \label{tab:tight_selection:final_selection:recoil}
+\end{table}
+
+\paragraph{Signal and Background Yields in Preliminary Signal Region}
+To get a feeling of the performance of the tight selection prior to establishing the final signal region, the signal and background yields in the preliminary signal region are investigated.
+The expected signal yield at \qty{1}{\%} luminosity of the 2021 dataset is shown in \Cref{fig:tight_selection:final_selection:prelim_signal}, separated by hit category.
+% Interestingly, the signal yield in the L1L1 category, see \Cref{fig:tight_selection:final_selection:prelim_signal:l1l1}, is very similar to the signal yield within the loose displaced selection shown in \Cref{fig:tight_selection:procedure:cleanup:displaced_events}.
+The signal yield in the first two hit categories, L1L1 and L1L2, peaks at just over \num{0.1} events.
+In the L2L2 category, fewer events are expected and the maximum value lies just above \num{0.04} events.
+
+While these signal yields look encouraging for \qty{1}{\%} luminosity, it becomes evident that the definition of the signal region needs to be improved when looking at the remaining background events.
+\Cref{fig:tight_selection:final_selection:prelim_bkg} shows the background events as a function of mass.
+For all three hit categories, $N_{\rm bkg} \gg 100$ are observed, many orders of magnitude more than the expected signal.
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/prelim_signal_region/displaced_yield_2d__l1l1_mass_window_tight_selection.pdf}
+        \caption{L1L1}
+        \label{fig:tight_selection:final_selection:prelim_signal:l1l1}
+        \vspace{0.7mm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/prelim_signal_region/displaced_yield_2d__l1l2_mass_window_tight_selection.pdf}
+        \caption{L1L2}
+        \label{fig:tight_selection:final_selection:prelim_signal:l1l2}
+        \vspace{0.7mm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/prelim_signal_region/displaced_yield_2d__l2l2_mass_window_tight_selection.pdf}
+        \caption{L2L2}
+        \label{fig:tight_selection:final_selection:prelim_signal:l2l2}
+    \end{subfigure}
+    \caption[Expected signal yields in the \qty{1}{\%} dataset using the preliminary signal region.]{Expected signal yields in the \qty{1}{\%} dataset using the preliminary signal region.
+    The signal yield for each hit category is calculated in the ad-hoc signal region defined as $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) < -2$.
+    All tight selection cuts are applied as listed in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil}.}
+    \label{fig:tight_selection:final_selection:prelim_signal}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/prelim_signal_region/remaining_bkg_l1l1.pdf}
+        \caption{L1L1}
+        \label{fig:tight_selection:final_selection:prelim_bkg:l1l1}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/prelim_signal_region/remaining_bkg_l1l2.pdf}
+        \caption{L1L2}
+        \label{fig:tight_selection:final_selection:prelim_bkg:l1l2}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/prelim_signal_region/remaining_bkg_l2l2.pdf}
+        \caption{L2L2}
+        \label{fig:tight_selection:final_selection:prelim_bkg:l2l2}
+    \end{subfigure}%
+    \caption{Remaining background in the preliminary signal region using the \qty{1}{\%} dataset.}
+    \label{fig:tight_selection:final_selection:prelim_bkg}
+\end{figure}
+
+\paragraph{Selection Efficiencies}
+\Cref{fig:tight_selection:final_selection:efficiency:l1l1:1,fig:tight_selection:final_selection:efficiency:l1l1:2} summarize the N-1 selection efficiencies in the L1L1 category of the tight selection variables for varying cut values.
+The N-1 selection efficiency is determined by applying all cut except for the displayed variable, and then measuring the effect of the last cut on this variable relative to the all-but-one sample.
+For the signal samples, the selection efficiency is averaged across all tested couplings $\varepsilon^2 \in [10^{-10 + j\times 3.5/49},~\text{for}~ j=0,...,49]$.
+To highlight the different effectiveness of the tight selection on the full background distribution versus the high $z$-tails, both scenarios are included in the figures.
+The grey lines mark the position of the optimized tight selection cut.
+For the $\theta_{\rm recoil}$ diagrams, multiple lines are included because of the mass dependence of this cut.
+Analogous to the red and blue efficiency distributions, the cut lines get progressively darker for higher masses.\newline
+
+
+Interestingly, $N\sigma_{x,\rm vtx}$ yields almost no discrimination power between signal and backgrounds when considering the full $z$-distribution but shows very different selection efficiencies in the two categories for displaced events.
+All other variables have similar selection efficiencies for prompt and displaced events.
+Except for the \psum cut, all N-1 plots exhibit a visible difference between data and signal selection efficiencies.
+As already seen in \Cref{fig:tight_selection:all_variables:l1l1:nm1}, and other figures, the \psum cut has little effect in the samples after the application of all other tight selection cuts.
+This is also reflected in \Cref{fig:tight_selection:final_selection:efficiency:l1l1:1:c,fig:tight_selection:final_selection:efficiency:l1l1:1:d}.
+For a strongly boosted signal, it is expected to find most events near the beam energy, $E_{\rm beam} = \qty{3.74}{GeV}$, which is true for the tight selected signal sample.
+Naturally, after applying angle and momentum cuts, the remaining background events also mimic the kinematics of the signal events.
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/nm1_efficiency_table_recoil_theta_plot.png}
+        \caption{$\theta_{\rm recoil}$, all displacements.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:1:a}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/nm1_efficiency_table_recoil_theta_plot.png}
+        \caption{$\theta_{\rm recoil}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:1:b}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/nm1_efficiency_table_psum_plot.png}
+        \caption{\psum, all displacements.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:1:c}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/nm1_efficiency_table_psum_plot.png}
+        \caption{\psum, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:1:d}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/nm1_efficiency_table_pratio_plot.png}
+        \caption{$p_z^{e^-}/p_z^{e^+}$, all displacements.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:1:f}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/nm1_efficiency_table_pratio_plot.png}
+        \caption{$p_z^{e^-}/p_z^{e^+}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:1:g}
+    \end{subfigure}%
+    \caption[N-1 selection efficiency of recoil angle, \psum, and $p_z^{e^-}/p_z^{e^+}$ cuts in L1L1]{N-1 selection efficiency of recoil angle, \psum, and $p_z^{e^-}/p_z^{e^+}$ cuts in L1L1. The efficiency of the signal selection is averaged across all tested $\varepsilon^2$. On the left, the selection efficiency without a z-cut or a vertical impact parameter cut is given. On the right, a $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) < -2$ cut has been applied alongside the other selections listed in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil}.}
+    \label{fig:tight_selection:final_selection:efficiency:l1l1:1}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/nm1_efficiency_table_abs_vtx_proj_x_sig_plot.png}
+        \caption{$N\sigma_{x,\rm vtx}$, all displacements.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:2:a}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/nm1_efficiency_table_abs_vtx_proj_x_sig_plot.png}
+        \caption{$N\sigma_{x,\rm vtx}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:2:b}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/nm1_efficiency_table_abs_vtx_proj_y_sig_plot.png}
+        \caption{$N\sigma_{y,\rm vtx}$, all displacements.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:2:c}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/nm1_efficiency_table_abs_vtx_proj_y_sig_plot.png}
+        \caption{$N\sigma_{y,\rm vtx}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:efficiency:l1l1:2:d}
+    \end{subfigure}
+    \caption[N-1 selection efficiency of VPS components in L1L1.]{N-1 selection efficiency of \gls{vps} components. The efficiency of the signal selection is averaged across all tested $\varepsilon^2$. On the left, the selection efficiency without a z-cut or a vertical impact parameter cut is given. On the right, a $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) < -2$ cut has been applied alongside the other selections listed in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil}.}
+    \label{fig:tight_selection:final_selection:efficiency:l1l1:2}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/recoil_theta_efficiency_table_plot.pdf}
+        \caption{$\theta_{\rm recoil}$, all displacements.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:1:a}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/recoil_theta_efficiency_table_plot.pdf}
+        \caption{$\theta_{\rm recoil}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:1:b}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/psum_efficiency_table_plot.pdf}
+        \caption{\psum, all displacements.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:1:c}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/psum_efficiency_table_plot.pdf}
+        \caption{\psum, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:1:d}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/pratio_efficiency_table_plot.pdf}
+        \caption{$p_z^{e^-}/p_z^{e^+}$, all displacements.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:1:e}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/pratio_efficiency_table_plot.pdf}
+        \caption{$p_z^{e^-}/p_z^{e^+}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:1:f}
+    \end{subfigure}
+    \caption[Selection efficiency of recoil angle, \psum, and $p_z^{e^-}/p_z^{e^+}$ cuts in L1L1]{Selection efficiency of recoil angle, \psum, and $p_z^{e^-}/p_z^{e^+}$ cuts in L1L1. The efficiency of the signal selection is averaged across all tested $\varepsilon^2$. On the left, the selection efficiency without a z-cut or a vertical impact parameter cut is given. On the right, the efficiencies are calculated only for displaced events with $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) < -2$.}
+    \label{fig:tight_selection:final_selection:final_efficiency:l1l1:1}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/abs_vtx_proj_x_sig_efficiency_table_plot.pdf}
+        \caption{$N\sigma_{x,\rm vtx}$, all displacements.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:2:a}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/abs_vtx_proj_x_sig_efficiency_table_plot.pdf}
+        \caption{$N\sigma_{x,\rm vtx}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:2:b}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/no_z_cut/abs_vtx_proj_y_sig_efficiency_table_plot.pdf}
+        \caption{$N\sigma_{y,\rm vtx}$, all displacements.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:2:c}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/efficiency/abs_vtx_proj_y_sig_efficiency_table_plot.pdf}
+        \caption{$N\sigma_{y,\rm vtx}$, high $z$-tails.}
+        \label{fig:tight_selection:final_selection:final_efficiency:l1l1:2:d}
+    \end{subfigure}
+    \caption[Selection efficiency of tight VPS cuts across masses in L1L1.]{Selection efficiency of tight VPS cuts across masses in L1L1. The efficiency of the signal selection is averaged across all tested $\varepsilon^2$. On the left, the selection efficiency without a z-cut or a vertical impact parameter cut is given. On the right, the efficiencies are calculated only for displaced events with $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) < -2$.}
+    \label{fig:tight_selection:final_selection:final_efficiency:l1l1:2}
+\end{figure}
+
+To better analyze the efficiency of the chosen tight selection, the N-1 selection efficiency of each cut is shown alongside the efficiency of the cut alone, and the total tight selection efficiency in \Cref{fig:tight_selection:final_selection:final_efficiency:l1l1:1,fig:tight_selection:final_selection:final_efficiency:l1l1:2}.
+Here, each subfigure shows the selection efficiency of one cut as a function of mass, either for all displacements or in the high $z$-tails of the distribution.
+All shown selection efficiencies are determined within the L1L1 hit category.
+Again, the selection efficiency for the signal is averaged across all tested couplings.
+The N-1 efficiency is determined as described above.
+The `single' efficiency of a cut, labeled simply `efficiency' in the diagrams, is determined by applying only the given selection and comparing the number of events post-cut to the $N_{\rm events}$ pre-cut.
+The total efficiency is the selection efficiency of applying all cuts and is the same within all diagrams of the inclusive selection efficiency and the high $z$-region, respectively.
+
+Considering the total selection efficiency of vertices across all $z$-positions, the chosen tight selection is around \qty{40}{\%} effective for low masses, which rises to just below \qty{60}{\%} at high masses.
+The selection efficiency in the \qty{1}{\%} data sample, which is the background sample in this study, is about \qty{20}{\%} lower.
+Events in the high $z$-tails have a similar selection efficiency as in the full distribution.
+The selection efficiency in data drops slightly for displaced events.
+Apart from the small trend to higher efficiencies at high masses, the selection efficiency does not show a strong mass dependence.
+The selection efficiencies in the L1L2 and L2L2 categories are shown in \Cref{sec:app:tight_selection:ap:eff}.
+A summary of the selection efficiencies in the high $z$-tail for the different hit categories is given in \Cref{tab:tight_selection:final_selection:efficiencies}.
+The average selection efficiency for signal in L1L1 is $\sim \qty{36}{\%}$ ignoring the efficiency spikes at \qty{120}{MeV} and \qty{170}{MeV}. 
+For L1L2 and L2L2, the average signal selection efficiencies are \qty{42}{\%} and \qty{52}{\%}, respectively.
+The average selection efficiencies of background events in the $z$-tails are \qty{13}{\%} (L1L1), \qty{12}{\%} (L1L2), and \qty{17}{\%} (L2L2).
+
+\begin{table}[htb]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{cc|cccccccccccc}
+        \toprule
+        & mass [MeV] & 70 & 80 & 90 & 100 & 110 & 120 & 130 & 140 & 150 & 160 & 170 & 180 \\
+        \midrule
+        \multirow{2}{2em}{L1L1} & data & \qty{15.83}{\%} & \qty{9.78}{\%} & \qty{13.01}{\%} & \qty{12.72}{\%} & \qty{10.00}{\%} & \qty{13.70}{\%} & \qty{10.94}{\%} & \qty{10.57}{\%} & \qty{13.43}{\%} & \qty{12.71}{\%} & \qty{15.22}{\%} & \qty{17.87}{\%} \\
+        & \ap & \qty{30.45}{\%} & \qty{39.08}{\%} & \qty{34.01}{\%} & \qty{33.01}{\%} & \qty{36.65}{\%} & \qty{47.62}{\%} & \qty{34.88}{\%} & \qty{37.16}{\%} & \qty{37.71}{\%} & \qty{38.61}{\%} & \qty{64.96}{\%} & \qty{44.30}{\%} \\
+        \midrule
+        \multirow{2}{2em}{L1L2} & data & \qty{7.36}{\%} & \qty{12.49}{\%} & \qty{12.62}{\%} & \qty{12.44}{\%} &  \qty{13.03}{\%} & \qty{11.32}{\%} & \qty{11.41}{\%} & \qty{11.33}{\%} & \qty{8.38}{\%} & \qty{10.62}{\%} & \qty{11.38}{\%} & \qty{11.16}{\%} \\
+        & \ap & \qty{28.37}{\%} & \qty{46.15}{\%} & \qty{34.35}{\%} & \qty{45.64}{\%} & \qty{51.00}{\%} & \qty{33.90}{\%} & \qty{34.17}{\%} & \qty{47.30}{\%} & \qty{32.85}{\%} & \qty{49.70}{\%} & \qty{60.99}{\%} & \qty{43.73}{\%} \\
+        \midrule
+        \multirow{2}{2em}{L2L2} & data & \qty{17.82}{\%} & \qty{22.39}{\%} & \qty{16.31}{\%} & \qty{16.48}{\%} & \qty{16.43}{\%} & \qty{13.14}{\%} & \qty{18.48}{\%} & \qty{16.22}{\%} & \qty{9.86}{\%} & \qty{20.76}{\%} & \qty{16.67}{\%} & \qty{16.67}{\%} \\
+        & \ap & \qty{39.80}{\%} & \qty{44.33}{\%} & \qty{61.27}{\%} & \qty{36.05}{\%} & \qty{56.25}{\%} & \qty{36.25}{\%} & \qty{60.67}{\%} & \qty{40.92}{\%} & \qty{31.95}{\%} & \qty{72.63}{\%} & \qty{69.88}{\%} & \qty{73.91}{\%} \\
+        \bottomrule
+    \end{tabular}
+    }
+    \caption[Tight selection efficiency in high $z$-tails.]{Tight selection efficiency in high $z$-tails.
+    The selection efficiency of the signal is averaged across all tested coupling $\num{e-10}< \varepsilon^2 < 10^{-6.5}$.
+    The high $z$-tail is defined via the combined vertical impact parameter significance cut $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) < -2$ that corresponds to $z_{\rm vtx} \gtrsim \qty{1}{mm}$.}
+    \label{tab:tight_selection:final_selection:efficiencies}
+\end{table}
+
+
+\subsection{Defining the \ap Signal Region} \label{sec:tight_selection:signal_region}
+
+In the original \gls{hps} displaced vertex analysis~\cite{Adrian_2023}, the $z$-position of the reconstructed vertices $z_{\rm vtx}$ is used to define the signal region.
+This is done via a fit to the tail of the background distribution and finding a cutoff beyond which $\lesssim 1$ event is expected.
+In the search for \acrlong{simp} at \gls{hps}~\cite{adrian_2026}, the minimum vertical impact parameter was found to have great discriminating power between background and the \gls{simp} signal and was therefore employed as the final discriminate to define the signal region.
+
+This motivates a study to determine the best variable to distinguish truly displaced signal events from background events for the nominal \ap model.
+Of the tested variables, the combined significance of the vertical impact parameters proves to be most suitable for the \ap displaced vertex analysis, as shown in \Cref{sec:tight_selection:signal_region:sep_variables}.
+Using this separation variable, a `background-free' signal region is defined on the basis of the \qty{1}{\%} dataset, using two methods.
+The phrase `background-free' signal region is stylized as such since the signal region is only truly free of any background events under certain circumstances outlined in \Cref{sec:tight_selection:signal_region:signal_region}, and some background events fall into the signal region, see \Cref{sec:tight_selection:signal_region:remaining_bkg}.
+In \Cref{sec:tight_selection:signal_region:proj_to_10} outlines how the signal region in the \qty{10}{\%} dataset is defined based on the lessons from the analysis of the \qty{1}{\%} dataset.
+
+\subsubsection{Determining the Best Separation Variable} \label{sec:tight_selection:signal_region:sep_variables}
+
+\begin{figure}[ht]
+    \centering
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l1/cut_scan_vertex.pos_z_120.0MeV_efficiency.pdf}
+        \caption{L1L1, $z_{\rm vtx}$}
+        \label{fig:tight_selection:signal_region:variables:l1l1:z}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l2/cut_scan_vertex.pos_z_120.0MeV_efficiency.pdf}
+        \caption{L1L2, $z_{\rm vtx}$}
+        \label{fig:tight_selection:signal_region:variables:l1l2:z}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l2l2/cut_scan_vertex.pos_z_120.0MeV_efficiency.pdf}
+        \caption{L2L2, $z_{\rm vtx}$}
+        \label{fig:tight_selection:signal_region:variables:l2l2:z}
+        \vspace{0.3cm}
+    \end{subfigure}
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l1/cut_scan_min_y0_vtx_proj_120.0MeV_efficiency.pdf}
+        \caption{L1L1, $y0_{\rm min}$}
+        \label{fig:tight_selection:signal_region:variables:l1l1:miny0}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l2/cut_scan_min_y0_vtx_proj_120.0MeV_efficiency.pdf}
+        \caption{L1L2, $y0_{\rm min}$}
+        \label{fig:tight_selection:signal_region:variables:l1l2:miny0}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l2l2/cut_scan_min_y0_vtx_proj_120.0MeV_efficiency.pdf}
+        \caption{L2L2, $y0_{\rm min}$}
+        \label{fig:tight_selection:signal_region:variables:l2l2:miny0}
+        \vspace{0.3cm}
+    \end{subfigure}
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l1/cut_scan_y0_y0err_product_120.0MeV_efficiency.pdf}
+        \caption{L1L1, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$}
+        \label{fig:tight_selection:signal_region:variables:l1l1:y0prod}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l2/cut_scan_y0_y0err_product_120.0MeV_efficiency.pdf}
+        \caption{L1L2, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$}
+        \label{fig:tight_selection:signal_region:variables:l1l2:y0prod}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l2l2/cut_scan_y0_y0err_product_120.0MeV_efficiency.pdf}
+        \caption{L2L2, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$}
+        \label{fig:tight_selection:signal_region:variables:l2l2:y0prod}
+    \end{subfigure}%
+    \caption{Selection efficiencies for displacement variables in \qty{120}{MeV} mass window.}
+    \label{fig:tight_selection:signal_region:variables}
+\end{figure}
+
+To determine the most suitable signal and background separation variable, $z_{\rm vtx}$, $y0_{\rm min}$, and $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ are compared against each other.
+For each variable, the selection efficiency of signal and background is plotted as a function of cut value, see \Cref{fig:tight_selection:signal_region:variables} for an example of the distributions in the \qty{120}{MeV} mass bin.
+As always, the sample is separated into the three exclusive hit categories L1L1, L1L2, and L2L2.
+
+In \Cref{fig:tight_selection:signal_region:variables:l1l1:z,fig:tight_selection:signal_region:variables:l1l2:z,fig:tight_selection:signal_region:variables:l2l2:z}, the selection efficiency as a function of $z_{\rm vtx}^{\rm cut}$ is shown.
+As expected, selecting events with $z_{\rm vtx} > z_{\rm target}$ retains all signal and background events.
+The selection efficiency of background and more strongly coupled signal samples, especially $\varepsilon^2=\num{7.2e-8}$, drops sharply as $z_{\rm vtx}^{\rm cut}$ goes from $z_{\rm target}$ to $\qty{5}{mm}$.
+However, single background events extend well into the $\qty{5}{mm}\leq z_{\rm vtx}\leq\qty{15}{mm}$ range.
+\Cref{fig:tight_selection:signal_region:variables:l1l1:miny0,fig:tight_selection:signal_region:variables:l1l2:miny0,fig:tight_selection:signal_region:variables:l2l2:miny0} display the analogous selection efficiencies for the $y0_{\rm min} > (y0_{\rm min})^{\rm cut}$ requirement. 
+Since the vertical impact parameters for prompt events are generally small, $y_0 < \qty{0.2}{mm}$, and only extend to higher values for strongly displaced signal, the background selection efficiency drops quickly with increasing $(y0_{\rm min})^{\rm cut}$.
+The high $y_0$-tails in the background are in the $\sim\qty{0.1}{mm}$ to $\sim\qty{0.25}{mm}$.
+Lastly, the product of the vertical impact parameter significances, $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$, is tested as a separation variable, see \Cref{fig:tight_selection:signal_region:variables:l1l1:y0prod,fig:tight_selection:signal_region:variables:l1l2:y0prod,fig:tight_selection:signal_region:variables:l2l2:y0prod}.
+Note that the selection requirement here is 
+\begin{equation*}
+    \frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < \left( \frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} \right)^{\rm cut}~,    
+\end{equation*}
+so the cut strength increases right to left.
+Here, the selection efficiency at $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < 0$ is less than \qty{100}{\%} as events with ${\rm sign}(y_0^{e^-}) = {\rm sign}(y_0^{e^+})$ fall into the $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} > 0$ category.
+The background distribution falls steeply from 0 to $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} = -2.5$, with tails extending out to $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} \leq -6.5$.
+
+
+
+The plots in \Cref{fig:tight_selection:signal_region:variables} also show that for all three variables, there exists a region in which the background has dropped to zero, while the signal selection efficiency remains reasonably high for strongly displaced signal events.
+The cut values beyond which no background event has been seen in the \qty{1}{\%} data sample are summarized in \Cref{tab:tight_selection:signal_region:compare_cuts} as a function of mass and hit category.
+Ultimately, the goal is to maximize the signal yield in a zero-background environment.
+Therefore, a quick analysis of the expected signal yield scaled to \qty{1}{\%} data luminosity is carried out.
+For this, the displacement cuts as given in \Cref{tab:tight_selection:signal_region:compare_cuts} are applied to the signal samples in addition to the tight selection as outlined in the previous section. 
+\Cref{fig:tight_selection:signal_region:1pct_yield_compare:l1l1:z,fig:tight_selection:signal_region:1pct_yield_compare:l1l2:z,fig:tight_selection:signal_region:1pct_yield_compare:l2l2:z} show the expected yield as a function of mass and $\varepsilon^2$ in the L1L1, L1L2, and L2L2 hit categories after applying the $z_{\rm vtx}$ selection given in the first three columns of \Cref{tab:tight_selection:signal_region:compare_cuts}.
+The white line encloses the region where more than $0.01$ events are expected. 
+The dashed white lines are placed at \num{0.01} intervals.
+Analogously, \Cref{fig:tight_selection:signal_region:1pct_yield_compare:l1l1:miny0,fig:tight_selection:signal_region:1pct_yield_compare:l1l2:miny0,fig:tight_selection:signal_region:1pct_yield_compare:l2l2:miny0} and \Cref{fig:tight_selection:signal_region:1pct_yield_compare:l1l1:y0prod,fig:tight_selection:signal_region:1pct_yield_compare:l1l2:y0prod,fig:tight_selection:signal_region:1pct_yield_compare:l2l2:y0prod} show the signal yields after applying the $y0_{\rm min}$ or $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ cuts listed in the table, respectively.
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l1/displaced_yield_2d__l1l1_mass_window_vertex.pos_z.pdf}
+        \caption{L1L1, $z_{\rm vtx}$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l1l1:z}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l2/displaced_yield_2d__l1l2_mass_window_vertex.pos_z.pdf}
+        \caption{L1L2, $z_{\rm vtx}$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l1l2:z}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l2l2/displaced_yield_2d__l2l2_mass_window_vertex.pos_z.pdf}
+        \caption{L2L2, $z_{\rm vtx}$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l2l2:z}
+        \vspace{0.3cm}
+    \end{subfigure}
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l1/displaced_yield_2d__l1l1_mass_window_min_y0_vtx_proj.pdf}
+        \caption{L1L1, $y0_{\rm min}$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l1l1:miny0}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l2/displaced_yield_2d__l1l2_mass_window_min_y0_vtx_proj.pdf}
+        \caption{L1L2, $y0_{\rm min}$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l1l2:miny0}
+        \vspace{0.3cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l2l2/displaced_yield_2d__l2l2_mass_window_min_y0_vtx_proj.pdf}
+        \caption{L2L2, $y0_{\rm min}$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l2l2:miny0}
+        \vspace{0.3cm}
+    \end{subfigure}
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l1/displaced_yield_2d__l1l1_mass_window_y0_y0err_product.pdf}
+        \caption{L1L1, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l1l1:y0prod}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l1l2/displaced_yield_2d__l1l2_mass_window_y0_y0err_product.pdf}
+        \caption{L1L2, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l1l2:y0prod}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/displacement_var/l2l2/displaced_yield_2d__l2l2_mass_window_y0_y0err_product.pdf}
+        \caption{L2L2, $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$}
+        \label{fig:tight_selection:signal_region:1pct_yield_compare:l2l2:y0prod}
+    \end{subfigure}%
+    \caption[Expected signal yields in \qty{1}{\%} data using a mass-bin-wise background free signal region.]{Expected signal yields in \qty{1}{\%} data using a mass-bin-wise background free signal region.
+    The signal region is defined in terms of either $z_{\rm vtx}$, $y0_{\rm min}$, or $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$, by finding the cutoff in each mass bin beyond which no more background events are expected.
+    These cutoffs are listed in \Cref{tab:tight_selection:signal_region:compare_cuts}.}
+    \label{fig:tight_selection:signal_region:1pct_yield_compare}
+\end{figure}
+
+\begin{table}[htb]
+    \centering
+    % \resizebox{\textwidth}{!}{
+    \begin{tabular}{c|ccc|ccc|ccc}
+        \toprule
+        & \multicolumn{3}{c|}{$z_{\rm vtx}$ [mm]} & \multicolumn{3}{c|}{$y0_{\rm min}$ [mm]} & \multicolumn{3}{c}{$\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$} \\
+        mass [MeV] & L1L1 & L1L2 & L2L2 & L1L1 & L1L2 & L2L2 & L1L1 & L1L2 & L2L2 \\
+        \midrule
+        70 & 8.49 & 9.98 & 20.00 & 0.16 & 0.24 & 0.36 & -4.72 & -3.92 & -7.04 \\
+        80 & 7.64 & 11.69 & 14.03 & 0.18 & 0.22 & 0.28 & -4.22 & -5.93 & -4.62 \\
+        90 & 7.43 & 11.69 & 13.18 & 0.16 & 0.28 & 0.28 & -5.63 & -5.33 & -4.82 \\
+        100 & 7.64 & 9.77 & 18.51 & 0.16 & 0.28 & 0.44 & -5.33 & -5.93 & -7.24 \\
+        110 & 7.64 & 10.84 & 10.20 & 0.16 & 0.20 & 0.20 & -4.93 & -7.14 & -5.63 \\
+        120 & 7.64 & 14.25 & 9.56 & 0.20 & 0.28 & 0.24 & -5.13 & -6.73 & -4.52 \\
+        130 & 7.64 & 7.43 & 11.26 & 0.24 & 0.22 & 0.28 & -6.43 & -4.42 & -4.82 \\
+        140 & 6.57 & 8.92 & 8.92 & 0.16 & 0.16 & 0.16 & -6.13 & -5.23 & -4.52 \\
+        150 & 5.08 & 7.00 & 19.79 & 0.16 & 0.16 & 0.63 & -3.92 & -4.72 & -12.46 \\
+        160 & 4.87 & 4.87 & 8.07 & 0.18 & 0.18 & 0.28 & -5.23 & -5.33 & -5.53 \\
+        170 & 4.87 & 5.29 & 5.51 & 0.14 & 0.16 & 0.18 & -3.52 & -4.02 & -3.42 \\
+        180 & 9.98 & 4.44 & 5.08 & 0.16 & 0.18 & 0.18 & -6.73 & -5.13 & -3.42 \\
+        \bottomrule
+    \end{tabular}
+    % }
+    \caption[Zero-background cuts for several displacement variables.]{Zero-background cuts for several displacement variables.
+    These cuts have been established on the basis of the \qty{1}{\%} dataset and vary with hit category.}
+    \label{tab:tight_selection:signal_region:compare_cuts}
+\end{table}
+
+By definition, the background for all determined signal yields is vanishing.
+So, determining the best separation variable is reduced to finding the variable in \Cref{fig:tight_selection:signal_region:1pct_yield_compare} that performs best across masses and hit categories in terms of signal yield.
+Focusing on L1L1, using $y0_{\rm min}$ and $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ cuts maximizes the signal yield across a broad range of masses.
+Using the combined vertical impact parameter significance as the final separation variable, the yield reaches peak values above \num{0.03}.
+In L1L2, using $z_{\rm vtx}$ and $y0_{\rm min}$ both give slightly higher peak values than using the combined vertical impact parameter significance. 
+However, the overall range of masses and couplings for which $N_{\ap} > 0.01$ is comparable in all three cases.
+Lastly, in L2L2, the signal yield is smallest when using $y0_{\rm min}$ as the separation variable.
+Using $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ and $z_{\rm vtx}$, the $\geq0.01$ region takes a similar shape and place in the parameter space.
+Using the combined vertical impact parameter significance results in slightly higher yields than using $z_{\rm vtx}$.
+
+Considering the observations above, $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ seems to have the highest discrimination power between signal and background, retaining the most signal when rejecting all background.
+While $y0_{\rm min}$ has a similar performance in the L1L1 and L1L2 hit categories, the combined significance opens up more reach in the L2L2 category.
+Based on this assessment, $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ is used in the following to determine the signal region for the analysis of the $\qty{10}{\%}$ dataset.
+However, it has to be noted that any of the three investigated variables would be suitable for this analysis.
+For more details on the 2D variable distributions, see \Cref{sec:app:tight_selection:ap:displaced_var}.
+
+\subsubsection{Determining the Signal Region} \label{sec:tight_selection:signal_region:signal_region}
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/cut_scan_y0_y0err_product_80.0MeV_remaining.pdf}
+        \caption{\qty{80}{MeV} window}
+        \label{fig:tight_selection:signal_region:remaining_events:80}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/cut_scan_y0_y0err_product_120.0MeV_remaining.pdf}
+        \caption{\qty{120}{MeV} window}
+        \label{fig:tight_selection:signal_region:remaining_events:120}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/cut_scan_y0_y0err_product_160.0MeV_remaining.pdf}
+        \caption{\qty{160}{MeV} window}
+        \label{fig:tight_selection:signal_region:remaining_events:160}
+    \end{subfigure}%
+    \caption{Remaining events signal and background events after tight selection as a function of $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$.
+    Data from the \qty{1}{\%} dataset is used for the background distribution. The signal is scaled to the same luminosity as the data.}
+    \label{fig:tight_selection:signal_region:remaining_events}
+\end{figure}
+
+Having established $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ as the most suitable separation variable, it can be used to determine the signal region.
+The ad-hoc signal region used in the analysis in the previous section is defined by cutting out all background.
+This is not a suitable way of defining the signal region for the actual analysis, as it would also remove any potential signal.
+Therefore, a relatively robust way of determining the signal region has to be established that scales as the available data increases.
+
+As shown in \Cref{fig:tight_selection:signal_region:remaining_events}, the extent of the signal distribution depends on the investigated mass window.
+However, barring outliers, the background contribution is contained within $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} > -5$, for the three shown example mass windows.
+Therefore, it should be possible to establish a signal region with minimal dependence on mass.
+
+To do this, two different methods are investigated.
+The simplistic first approach is to assume that the outliers in the \qty{1}{\%} data sample are representative of the whole dataset.
+Under this assumption, additional data will increase the number of outliers; however, the outliers would be contained within the same range that is observed in \qty{1}{\%} of the data.
+Using the \qty{1}{\%} dataset, the background region is defined as containing all of the background events.
+To remove bin-to-bin fluctuations, the background region is defined by piecewise linear functions as listed in \Cref{tab:tight_selection:signal_region:linear} and shown in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1} by the dashed-dotted lines.
+The signal region is then given by the inversion of the background region, i.e., for L1L1 the signal region is given by 
+\begin{equation*}
+    \frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < -6.734~.
+\end{equation*}
+It has to be noted that in L2L2, there is an extreme outlier event in the \qty{150}{MeV} mass bin with $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} \simeq -12.4$.
+The signal region in that hit category includes this single background event, as otherwise, the signal region would not be defined meaningfully.
+
+\begin{table}[tb]
+    \centering
+    \begin{tabular}{c|c}
+        \toprule
+        hit category & $\left(\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}\right)^{\rm cut}$\\
+        \midrule
+        L1L1 & $-6.734$\\
+        L1L2 & $-7.41$ if $m_{\rm vtx} \leq \qty{110}{MeV}$, else $-7.41 + 2.28 \times \frac{m_{\rm vtx} - \qty{110}{MeV}}{\qty{70}{MeV}}$\\
+        L2L2 & $-7.24$ if $m_{\rm vtx} \leq \qty{100}{MeV}$, else $-7.24 + 1.71 \times \frac{m_{\rm vtx} - \qty{100}{MeV}}{\qty{60}{MeV}}$\\
+        \bottomrule
+    \end{tabular}
+    \caption[Piecewise linear signal region]{Piecewise linear signal region. The signal region is determined by removing the outlier background events in the \qty{1}{\%} dataset.}
+    \label{tab:tight_selection:signal_region:linear}
+\end{table}
+
+\begin{table}[hb]
+    \centering
+    \begin{tabular}{c|c}
+        \toprule
+        hit category & $\left(\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}\right)^{\rm cut}$\\
+        \midrule
+        L1L1 & $- 1.8231 - 0.0481 \frac{m_{\rm vtx}}{\si{MeV}} +\num{2.22e-4} \left(\frac{m_{\rm vtx}}{\si{MeV}}\right)^2  $\\
+        L1L2 & $- 4.3370 - 0.0127\frac{m_{\rm vtx}}{\si{MeV}} + \num{9.59e-05} \left(\frac{m_{\rm vtx}}{\si{MeV}}\right)^2 $\\
+        L2L2 & $- 4.7482 -0.0136 \frac{m_{\rm vtx}}{\si{MeV}} + \num{1.32e-4} \left(\frac{m_{\rm vtx}}{\si{MeV}}\right)^2  $\\
+        \bottomrule
+    \end{tabular}
+    \caption[Signal region from background fit]{Signal region from background fit. The signal region is determined by fitting the tails of the background distribution in each mass bin and determining the cutoff, beyond which less than one event is expected.
+    The cutoff distribution across the different mass bins is then smoothed by fitting a second order polynomial.}
+    \label{tab:tight_selection:signal_region:bkg_fit}
+\end{table}
+
+A somewhat more complex approach is to fit the $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ background tails and use this fit to establish a signal region.
+\Cref{fig:tight_selection:signal_region:fit:rmng_bkg_1} shows an example of this procedure.
+The blue points show the remaining events in data after a given $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ has been applied.
+For example, a cut of $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} \lesssim -3.5$ would remove all but $10$ background events.
+A simple exponential function is fit in the range $(-\infty, -2]$, capturing the tail of the background distribution, shown by the orange dashed line.
+Using the functional form, the point in $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ at which $N_{\rm bkg} = 1$ is found.
+This process is repeated for all mass windows.
+The resulting cutoffs are highlighted by the red crosses in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1}.
+To smooth out the distribution and remove bin-to-bin fluctuation, a second-order polynomial is fit to the cutoff distribution, as shown by the dashed red line in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1} and summarized in \Cref{tab:tight_selection:signal_region:bkg_fit}.
+
+Looking at \Cref{fig:tight_selection:signal_region:fit:rmng_bkg_1,fig:tight_selection:signal_region:all_masses:rmng_bkg_1}, it becomes evident that the tail fit does not actually exclude all background events.
+For most bins, some highly displaced background events remain in the signal region.
+Using the signal region as defined by the tail fits is therefore not a background-free search.
+However, this signal region can be used to define a very optimistic reach under the assumption that \gls{hps} will be able to remove the remaining background events with more advanced analysis techniques, such as adversarial neural networks or boosted decision trees.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/tight_selection/signal_region/rmng_bkg_1/cut_scan_y0_y0err_product_120MeV.pdf}
+    \caption[Distribution of remaining background events in the \qty{120}{MeV} mass window]{Distribution of remaining background events in the \qty{120}{MeV} mass window. 
+    Using the \qty{1}{\%} dataset, the number of remaining events beyond a given $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ cut is recorded (blue dots).
+    The tail of this distribution is then fit with an exponential function (dashed orange line).
+    Using the exponential fit, the point, beyond which less than one background event is expected (dashed black line), is determined (vertical orange line).}
+    \label{fig:tight_selection:signal_region:fit:rmng_bkg_1}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/rmng_bkg_1/background_cutoff_surface_l1l1.pdf}
+        \caption{L1L1}
+        \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_1:l1l1}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/rmng_bkg_1/background_cutoff_surface_l1l2.pdf}
+        \caption{L1L2}
+        \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_1:l1l2}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/rmng_bkg_1/background_cutoff_surface_l2l2.pdf}
+        \caption{L2L2}
+        \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_1:l2l2}
+    \end{subfigure}
+    \caption[Piecewise linear and tail-fitted signal regions in the \qty{1}{\%} dataset]{Piecewise linear and tail-fitted signal regions in the \qty{1}{\%} dataset.
+    The piecewise linear signal region (dashed-dotted line) is defined such that the outlier events are excluded from the signal region.
+    The signal region determined from the tail fits of the \qty{1}{\%} background distribution is illustrated by the dashed line.
+    The red crosses indicate the cutoff beyond which less than one background event is expected according to the fit in that mass bin.
+    The data sample is separated into the three hit categories L1L1, L1L2, and L2L2.
+    The underlying histogram is the background distribution after applying the tight selection defined in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil}.}
+    \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_1}
+\end{figure}
+
+\paragraph{Expected Signal Yields in \qty{1}{\%} Luminosity}
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/rmng_bkg_0/displaced_yield_2d__l1l1_mass_window_min_y0_vtx_proj.pdf}
+        \caption{Piecewise linear SR -- L1L1}
+        \label{fig:tight_selection:signal_region:yield:rmng_bkg_0:l1l1}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/rmng_bkg_1/displaced_yield_2d__l1l1_mass_window_min_y0_vtx_proj.pdf}
+        \caption{Background tail fit SR -- L1L1}
+        \label{fig:tight_selection:signal_region:yield:rmng_bkg_1:l1l1}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/rmng_bkg_0/displaced_yield_2d__l1l2_mass_window_min_y0_vtx_proj.pdf}
+        \caption{Piecewise linear SR -- L1L2}
+        \label{fig:tight_selection:signal_region:yield:rmng_bkg_0:l1l2}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/rmng_bkg_1/displaced_yield_2d__l1l2_mass_window_min_y0_vtx_proj.pdf}
+        \caption{Background tail fit SR -- L1L2}
+        \label{fig:tight_selection:signal_region:yield:rmng_bkg_1:l1l2}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/rmng_bkg_0/displaced_yield_2d__l2l2_mass_window_min_y0_vtx_proj.pdf}
+        \caption{Piecewise linear SR -- L2L2}
+        \label{fig:tight_selection:signal_region:yield:rmng_bkg_0:l2l2}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/rmng_bkg_1/displaced_yield_2d__l2l2_mass_window_min_y0_vtx_proj.pdf}
+        \caption{Background tail fit SR -- L2L2}
+        \label{fig:tight_selection:signal_region:yield:rmng_bkg_1:l2l2}
+    \end{subfigure}
+    \caption[Expected signal yield at \qty{1}{\%} luminosity of the 2021 data sample]{Expected signal yield at \qty{1}{\%} luminosity of the 2021 data sample.
+    The left column summarizes the calculated yields inside the piecewise linear signal region (dashed-dotted line in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1}). 
+    The right column contains the expected signal yield in the signal region defined by the fits to the tails of the background distribution (dashed line in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1}).}
+    \label{fig:tight_selection:signal_region:yield}
+\end{figure}
+Using the signal regions defined by the piecewise linear contours and the background tails, the expected signal yield in the \qty{1}{\%} dataset can be calculated, as described \Cref{sec:signal_yield:ap}.
+\Cref{fig:tight_selection:signal_region:yield:rmng_bkg_0:l1l1,fig:tight_selection:signal_region:yield:rmng_bkg_0:l1l2,fig:tight_selection:signal_region:yield:rmng_bkg_0:l2l2} show the expected yields within the true zero-background, piecewise linearly defined signal region for all investigated hit categories.
+Analogously, \Cref{fig:tight_selection:signal_region:yield:rmng_bkg_1:l1l1,fig:tight_selection:signal_region:yield:rmng_bkg_1:l1l2,fig:tight_selection:signal_region:yield:rmng_bkg_1:l2l2} shows the signal yield in L1L1, L1L2, and L2L2 using the signal region as defined by the background tail fits.
+
+As expected, the larger, less stringent signal region, as defined by the background fits, achieves higher signal rates than the strict zero-background signal region.
+In the former case, the expected signal counts peak around $\gtrsim 0.04$ in L1L2.
+The latter definition of the signal region, however, achieves just about $0.01$ events.
+In both cases, the signal yield is maximized in the L1L2 category.
+However, a slightly larger area in the $(m_{\ap},\varepsilon^2)$-plane is covered in the L1L1.
+
+Generally, the signal yield is very low, especially when using the piecewise-linear signal region.
+Furthermore, some backgrounds remain in the signal region defined by the tail-fits.
+The invariant mass distribution of these events is summarized in \Cref{fig:tight_selection:final_selection:SR_bkg}.
+With $N_{\rm bkg}$ on the order of $\mathcal{O}(1)$ to $\mathcal{O}(5)$ events in most mass windows, the signal yield is once again dwarfed by the backgrounds.
+
+From this first look at the \qty{1}{\%} data and expected signal yields, searching for the minimal \ap in the 2021 \gls{hps} dataset is only possible with the current tight selection if no new, further displaced backgrounds appear as the luminosity is increased.
+This motivates a thorough analysis of the effect of the tight selection on the \qty{1}{\%} dataset to find ways to improve upon the current version. 
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/background/remaining_bkg_l1l1.pdf}
+        \caption{L1L1}
+        \label{fig:tight_selection:final_selection:SR_bkg:l1l1}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/background/remaining_bkg_l1l2.pdf}
+        \caption{L1L2}
+        \label{fig:tight_selection:final_selection:SR_bkg:l1l2}
+    \end{subfigure}%
+    \begin{subfigure}{0.33\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/1pct/background/remaining_bkg_l2l2.pdf}
+        \caption{L2L2}
+        \label{fig:tight_selection:final_selection:SR_bkg:l2l2}
+    \end{subfigure}%
+    \caption{Remaining background in the signal region defined by background tail fits using the \qty{1}{\%} dataset.}
+    \label{fig:tight_selection:final_selection:SR_bkg}
+\end{figure}
+
+\subsubsection{Analysis of Remaining Background Events} \label{sec:tight_selection:signal_region:remaining_bkg}
+
+To better understand the nature of the background events remaining in the \qty{1}{\%} signal region as defined in the previous section, it is helpful to look at the effect of the tight selection on the data sample.
+It is possible to achieve a simple characterization of the background $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ distribution by fitting its core and tail with an exponential function.
+For the sake of this simple analysis, only the L1L1 hit category is considered.
+The core of the distribution is defined as 
+\begin{equation*}
+    -3 < \frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < 0~,
+\end{equation*}
+and the tails as
+\begin{equation*}
+    -\infty < \frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})} < -3~.
+\end{equation*}
+Similar to the process of defining the signal region, the point at which the core and tail fits reach one is found and recorded for each mass bin.
+\Cref{fig:tight_selection:signal_region:tight_selection_effect:1d} illustrates this procedure in the \qty{120}{MeV} mass bin.
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/tail_core/no_tight_selection/cut_scan_y0_y0err_product_120MeV.pdf}
+        \caption{No tight selection.}
+        \label{fig:tight_selection:signal_region:tight_selection_effect:1d:no_selection}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/tail_core/cut_scan_y0_y0err_product_120MeV.pdf}
+        \caption{After applying tight selection.}
+        \label{fig:tight_selection:signal_region:tight_selection_effect:1d:with_selection}
+    \end{subfigure}
+    \caption[Effect of the tight selection on size of signal region]{Effect of the tight selection on size of signal region.
+    Both diagrams show the distribution of remaining background events beyond a given $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ cut.
+    Only data in the \qty{120}{MeV} mass window of the \qty{1}{\%} dataset is shown.
+    The blue line shows an exponential fit to the core of the distribution, the orange line is a fit of the tail.
+    The vertical lines indicate the points beyond which less than one remaining background event is expected according to the fits.
+    On the left, no tight selection cuts other than the $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ cut have been applied. 
+    On the right, the full tight selection as defined in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil} is applied alongside the combined vertical impact parameter significance cut.}
+    \label{fig:tight_selection:signal_region:tight_selection_effect:1d}
+\end{figure}
+
+Without applying the tight selection, the tail of the background distribution extends to about $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) \simeq -7$, see \Cref{fig:tight_selection:signal_region:tight_selection_effect:1d:no_selection}.
+After tight selection, the background is contained within $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+}) \gtrsim -5$, as shown in \Cref{fig:tight_selection:signal_region:tight_selection_effect:1d:with_selection}.
+Not only is a large part of the tail of the background distribution removed by the tight selection, but also the core of the distribution is slimmer than before.
+Additionally, the tight selection removes some of the prompt events that make up the peak of the $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ distribution.
+This can be seen by an overall reduction in event counts, shown on the $y$-axis of the plots in \Cref{fig:tight_selection:signal_region:tight_selection_effect:1d}.
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/tail_core/no_tight_selection/background_cutoff_surface_tail_core.pdf}
+        \caption{No tight selection.}
+        \label{fig:tight_selection:signal_region:tight_selection_effect:2d:no_selection}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/tail_core/background_cutoff_surface_tail_core.pdf}
+        \caption{After applying tight selection.}
+        \label{fig:tight_selection:signal_region:tight_selection_effect:2d:with_selection}
+    \end{subfigure}
+    \caption{Effect of tight selection on size of signal region in the \qty{1}{\%} data sample.
+    The blue line indicates the one event cutoff according to the core fit in each mass window.
+    The orange line shows the same cutoff but instead using the tail fits.
+    On the left, no tight selection has been applied.
+    On the right, the full tight selection as defined in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil} is applied.}
+    \label{fig:tight_selection:signal_region:tight_selection_effect:2d}
+\end{figure}
+
+The process is repeated across the entire mass range, using overlapping mass bins of the same size as the signal search window, $|m_{\ap}-m_{\rm vtx}|<1.7\sigma(m_{\ap})$.
+The resulting cutoff positions of the tail and core distributions are shown in orange and blue, respectively, in \Cref{fig:tight_selection:signal_region:tight_selection_effect:2d:no_selection,fig:tight_selection:signal_region:tight_selection_effect:2d:with_selection}.
+On the left, the $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ distribution is shown as a function of mass without applying any tight selection beyond the mass and hit category cuts.
+The effect of very high cutoffs in the $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ tail around \qty{150}{MeV} comes from failed fits in these mass windows.
+The figure on the right, \Cref{fig:tight_selection:signal_region:tight_selection_effect:2d:with_selection}, shows the same distribution after the application of the full tight selection.
+The cutoff from the core fits stays reasonably smooth under the tight selection and is also pushed towards higher combined vertical impact parameter significances.
+This indicates that the core of the distribution falls off more steeply in the tight selected sample.
+
+The tails of the background distribution have notably reduced across all masses.
+The signal region, as determined by the tail fits, is opened up from $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}\lesssim -7$ to $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}\lesssim -5$.
+Even with that increased signal region, the number of background events in the signal region is reduced after applying the tight selection.
+All this indicates that the tight selection is working as intended.
+However, some events seem not to be filtered out by the chosen set of tight selection requirements.
+
+\paragraph{Distribution of Background Events in the Signal Region}
+Since the statistics of background events in the signal region are thankfully very low, all mass bins are combined to analyze the distribution of the background.
+\Cref{fig:tight_selection:remaining_events:tight_vars:l1l1} shows the distribution of the tight selection variables in background and signal summed over all mass windows in the L1L1 category.
+Unfortunately, since some mass windows are overlapping, a few events in the background distribution are double-counted.
+However, distributions like the ones in \Cref{fig:tight_selection:remaining_events:tight_vars:l1l1} can still be used to get a feeling for the characteristics of the background.
+
+\begin{figure}[tb]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/remaining_events/corner_both_l1l1_70MeV_y0_recoil_psum_all_cuts.pdf}
+        \caption{\qty{70}{MeV}}
+        \label{fig:tight_selection:remaining_events:low_masses:70}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/remaining_events/corner_both_l1l1_80MeV_y0_recoil_psum_all_cuts.pdf}
+        \caption{\qty{80}{MeV}}
+        \label{fig:tight_selection:remaining_events:low_masses:80}
+    \end{subfigure}%
+    \caption{Distribution of $\theta_{\rm recoil}$ and \psum in the low-mass bins in L1L1.
+    The full tight selection has been applied and only events inside the signal region as defined by the tail fits are shown.}
+    \label{fig:tight_selection:remaining_events:low_masses}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth]{images/tight_selection/remaining_events/corner_both_l1l1_psum_recoil_pratio_vps_all_cuts.pdf}
+    \caption[Distribution of all tight selection variables in the signal region in L1L1]{Distribution of all tight selection variables in the signal region in L1L1.
+    Here, the signal region defined by the tail fits of the \qty{1}{\%} background distribution is used (dashed lines in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1}).}
+    \label{fig:tight_selection:remaining_events:tight_vars:l1l1}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth]{images/tight_selection/remaining_events/corner_both_l1l2_cumulative_psum_recoil_pratio_vps_all_cuts.pdf}
+    \caption[Distribution of all tight selection variables in the signal region in L1L2]{Distribution of all tight selection variables in the signal region in L1L2.
+    Here, the signal region defined by the tail fits of the \qty{1}{\%} background distribution is used (dashed lines in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1}).}
+    \label{fig:tight_selection:remaining_events:tight_vars:l1l2}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth]{images/tight_selection/remaining_events/corner_both_l2l2_cumulative_psum_recoil_pratio_vps_all_cuts.pdf}
+    \caption[Distribution of all tight selection variables in the signal region in L2L2]{Distribution of all tight selection variables in the signal region in L2L2.
+    Here, the signal region defined by the tail fits of the \qty{1}{\%} background distribution is used (dashed lines in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_1}).}
+    \label{fig:tight_selection:remaining_events:tight_vars:l2l2}
+\end{figure}
+
+The first thing that sticks out is that many events are still included at small recoil angles $\theta_{\rm recoil}$.
+This aligns with the loose cut on $\theta_{\rm recoil}$ that is chosen for low vertex masses.
+Since the signal distributions start at much higher $\theta_{\rm recoil}$, tightening this cut could be a simple improvement on the current tight selection.
+However, a tighter $\theta_{\rm recoil}$ selection at low masses will also drastically reduce the signal yield in that region.
+This can be seen in \Cref{fig:tight_selection:remaining_events:low_masses:70,fig:tight_selection:remaining_events:low_masses:80} that show the distributions of $\theta_{\rm recoil}$ and \psum in the signal region for the two lowest signal mass bins.
+For these masses, the signal yield is extremely low. 
+Additionally, the recoil angle distributions in signal and background fully overlap in the \qty{70}{MeV} mass bin.
+So it remains a question how well a tighter $\theta_{\rm recoil}$ cut would perform.
+
+Another notable difference between the data and signal distributions is the vertex momentum distribution. 
+The background events tend to have slightly lower vertex momenta and could possibly be reduced by increasing the $p_{\rm vtx}$ cut \qty{3.4}{GeV}.
+While a tighter cut, beyond $p_{\rm vtx} > \qty{3.4}{GeV}$, might be even more beneficial, the radiative fraction is only roughly constant in \qtyrange{2.8}{3.4}{GeV}.
+Furthermore, low mass signals seem to peak towards slightly lower \psum compared to the high mass signal samples, see e.g. \Cref{fig:tight_selection:remaining_events:low_masses}.
+So a tighter \psum cut will reduce the signal yield at low masses in the L1L1 hit category.
+
+This analysis can be repeated for the other two hit categories.
+In the L1L2 category, the only tight selection variable that still shows a clear separation between background and signal is the momentum ratio $p_z^{e^-}/p_z^{e^+}$.
+Tightening this cut to 1.5 from the original 1.75 might help with removing some of the backgrounds in this category.
+In the L2L2 category, a tighter vertex projection requirement or a tighter cut on the momentum ratio could be helpful.
+The problem here is that the signal and background distributions mostly overlap.
+Removing the background might drastically reduce the signal yield.
+However, tightening the momentum ratio cut to 1.5, similarly to the proposed change to the L1L2 tight selection, and $N\sigma_{y, \rm vtx}$ to 1.25 should be a valid update to the tight selection.
+
+\paragraph{Performance of Updated Tight Selection} 
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/rmng_bkg_1/background_cutoff_surface_l1l1.pdf}
+        \caption{Original tight selection.}
+        \label{fig:tight_selection:remaining_events:comparing_selections:l1l1:old}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/remaining_events/background_cutoff_surface_l1l1_update.pdf}
+        \caption{Updated tight selection.}
+        \label{fig:tight_selection:remaining_events:comparing_selections:l1l1:new}
+    \end{subfigure}%
+    \caption{Comparison of the effect of the original and updated tight selection in L1L1.}
+    \label{fig:tight_selection:remaining_events:comparing_selections:l1l1}
+\end{figure}
+
+As a quick test if updating the tight selection removes (some of) the background events in the signal region, the tight selection in the L1L1 category is modified.
+The tightened cuts are summarized in \Cref{tab:tight_selection:remaining_events:update}.
+Repeating the steps for defining the signal region outlined in \Cref{sec:tight_selection:signal_region:signal_region}, the two versions of the signal region are re-defined for the L1L1 sample using the updated tight selection.
+The resulting distributions and signal regions are shown in \Cref{fig:tight_selection:remaining_events:comparing_selections:l1l1}.
+On the left, the original tight selected L1L1 sample and the derived signal regions are shown.
+The diagram on the right shows the remaining data events after applying the updated tight selection and the updated signal regions.
+
+\begin{table}[bh]
+    \centering
+    % \resizebox{\textwidth}{!}{
+    \begin{tabular}{c|cccccccccccc}
+        \toprule
+        mass [MeV] & 70 & 80 & 90 & 100 & 110 & 120 & 130 & 140 & 150 & 160 & 170 & 180 \\
+        \midrule
+        $\theta_{\rm recoil}^{\rm cut}$ [mrad] & 250 & 250 & 250 & 300 & 325 & 325 & 325 & 325 & 300 & 300 & 275 & 275 \\
+        \midrule
+        \midrule
+        fixed cuts & \multicolumn{12}{c}{$p_{\rm vtx} > \qty{3.3}{GeV}$, $p_z^{e^-}/p_z^{e^+} < 1.75$, $N\sigma_{x, \rm vtx} < 1.0$, $N\sigma_{y, \rm vtx} < 0.75$}\\
+        \bottomrule
+    \end{tabular}
+    % }
+    \caption[Updated tight selection L1L1]{Updated tight selection L1L1.}
+    \label{tab:tight_selection:remaining_events:update}
+\end{table}
+
+Evidently, the changes to the background distribution due to the updated tight selection are minor.
+The higher $\theta_{\rm recoil}$ cut in the lowest mass bin removes most of the displaced events in that bin.
+However, the outlier events in all other mass bins remain unchanged.
+Therefore, it can be concluded that a simple tightening of the used tight selection cuts does not remove the remaining background events in the signal region.
+This indicates that other tight selection variables should be considered in addition to the presented ones.
+Additionally, considering expected correlations between different signal event characteristics, e.g., vertex position and impact parameter, could help to define a better signal region.
+
+% The use of additional tight selection variables and the characteristics of signal events in comparison to the remaining background events are discussed in more detail in \Cref{sec:outlook:bkgs:variables}.
+
+
+\subsubsection{Projecting to \qty{10}{\%} Luminosity} \label{sec:tight_selection:signal_region:proj_to_10}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/tight_selection/signal_region/rmng_bkg_0pt1/cut_scan_y0_y0err_product_120MeV.pdf}
+    \caption[Projected signal region in the \qty{10}{\%} dataset using \qty{1}{\%} data background tail fits.]{Projected signal region in the \qty{10}{\%} dataset using \qty{1}{\%} data background tail fits.
+    The distribution of remaining background events in the \qty{120}{MeV} mass window of the \qty{1}{\%} dataset is shown.
+    The tail of this distribution is then fit with an exponential function (dashed orange line).
+    Using the exponential fit, the point, beyond which less than 0.1 background events are expected, is determined (vertical orange line).}
+    \label{fig:tight_selection:signal_region:fit:rmng_bkg_0pt1}
+\end{figure}
+
+For the analysis of the \qty{10}{\%} dataset, as well as the full dataset in the future, the signal region needs to be defined prior to unblinding the data.
+Alternatively to fixing the signal region, an algorithm for deriving the signal region based on new data needs to be established.
+In the case of the two presented signal regions, piecewise linear and based on background tails, both methods can be used for projecting the signal region into the \qty{10}{\%} dataset.
+
+In the first case, the underlying assumption is that the distribution of backgrounds in \qty{1}{\%} is representative of the distribution in \qty{10}{\%}, as explained in \Cref{sec:tight_selection:signal_region:signal_region}.
+Therefore, the same piecewise linear signal region that is used in \qty{1}{\%} is used in the analysis of the \qty{10}{\%} data.
+When using the exponential fit to the background tails, a prognosis of where the one-event cutoff will be in the larger dataset can be made by finding the 0.1 event cutoff.
+This scales down the expected yield beyond that cutoff point by the same amount that the luminosity of the data is scaled up.
+An illustration of the predicted cutoff position using L1L1 data in the \qty{120}{MeV} mass window is shown in \Cref{fig:tight_selection:signal_region:fit:rmng_bkg_0pt1}.
+The determined cutoff positions in all mass bins are then fit by a second-order polynomial, as described previously.
+
+Like this, the signal regions shown in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_0pt1} are determined.
+The dashed-dotted red lines indicate the piece-wise linear signal region that cuts out all backgrounds.
+The dashed line is obtained from the tail fits.
+Both are overlaid on top of the \qty{1}{\%} dataset.
+Using these signal regions, the expected yield in \qty{10}{\%} data can be calculated by scaling up the luminosity accordingly.
+The resulting yields are summarized by hit category and signal region type in \Cref{fig:tight_selection:signal_region:yield_10pct}. 
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/rmng_bkg_0pt1/background_cutoff_surface_l1l1.pdf}
+        \caption{L1L1}
+        \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_0pt1:l1l1}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/rmng_bkg_0pt1/background_cutoff_surface_l1l2.pdf}
+        \caption{L1L2}
+        \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_0pt1:l1l2}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/signal_region/rmng_bkg_0pt1/background_cutoff_surface_l2l2.pdf}
+        \caption{L2L2}
+        \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_0pt1:l2l2}
+    \end{subfigure}
+    \caption[Piecewise linear and tail-fitted signal regions projected to the \qty{10}{\%} dataset.]{Piecewise linear and tail-fitted signal regions projected to the \qty{10}{\%} dataset.
+    The piecewise linear signal region (dashed-dotted line) is defined such that the outlier events are excluded from the signal region.
+    The signal region determined from the tail fits of the \qty{1}{\%} background distribution is illustrated by the dashed line.
+    The red crosses indicate the cutoff beyond which less than 0.1 background events are expected according to the fit in that mass bin.
+    The data sample is separated into the three hit categories L1L1, L1L2, and L2L2.
+    The underlying histogram is the background distribution after applying the tight selection defined in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil}.}
+    \label{fig:tight_selection:signal_region:all_masses:rmng_bkg_0pt1}
+\end{figure}
+
+Using the background-free, piecewise linear signal region, the number of expected signal events peaks around $N_{\ap}=0.1$ for all hit categories, see \Cref{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l1l1,fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l1l2,fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l2l2}.
+The region of $N_{\ap}\geq 0.1$ extends from around \qty{110}{MeV} to \qty{180}{MeV} in L1L1, from \qty{90}{MeV} to \qty{150}{MeV} in L1L2, and from \qty{80}{MeV} to \qty{110}{MeV} in L2L2.
+In all hit categories the signal rate is maximized in an $\varepsilon^2$-range from about \num{e-9} to $\sim\num{5e-9}$.
+This agrees very well with the $N_{\ap}=0.01$ contour at \qty{1}{\%} luminosity.
+
+Using the signal region as defined by the background tail fits, the $N_{\ap}=0.1$ contour significantly expands in the L1L1 and L1L2 categories, see \Cref{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0pt1:l1l1,fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0pt1:l1l2}, compared to using the piecewise linear signal region, shown in \Cref{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l1l1,fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l1l2}. 
+Furthermore, the peak expected yield increases to $\gtrsim 0.2$ events in L1L1 and $N_{\ap} \geq 0.3$ in L1L2.
+The expected signal yield in the L2L2 category is similar between the two signal regions.
+The overall range and scale of the expected signal yield in \qty{10}{\%} agrees with the previous calculations for the \qty{1}{\%} dataset.
+The signal yields are summarized in \Cref{tab:tight_selection:signal_region:yield:max_yields_comparison_l1l1,tab:tight_selection:signal_region:yield:max_yields_comparison_l1l2,tab:tight_selection:signal_region:yield:max_yields_comparison_l2l2}.
+These tables also include the remaining backgrounds inside the signal region using the \qty{1}{\%} dataset.
+
+\begin{table}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{c|cccc|c|cccc|c}
+    \toprule
+    & \multicolumn{5}{c|}{piecewise Linear SR} & \multicolumn{5}{c}{background tail fit SR} \\
+    & \multicolumn{2}{c}{1\%} & \multicolumn{2}{c|}{10\%} & & \multicolumn{2}{c}{1\%} & \multicolumn{2}{c|}{10\%} & \\
+    $m_{\rm vtx}$ [MeV] & max yield & $\varepsilon^2/\num{e-9}$ & max yield & $\varepsilon^2/\num{e-9}$ & $N_{\rm bkg}$ & max yield & $\varepsilon^2/\num{e-9}$ & max yield & $\varepsilon^2/\num{e-9}$ & $N_{\rm bkg}$ \\
+    \midrule
+    70  & 0.0      & --   & 0.0    & -- & 0 & 0.001 & 10.0 & 0.00  & 10.0 & 1 \\
+    80  & 0.000 & 2.68 & 0.02  & 2.68 & 0 & 0.004  & 10.0 & 0.01  & 10.0 & 1 \\
+    90  & 0.002  & 6.11 & 0.02  & 6.11 & 0 & 0.018   & 8.48 & 0.07   & 7.20 & 1 \\
+    100 & 0.007  & 5.18 & 0.07  & 5.18 & 0 & 0.030   & 6.11 & 0.15    & 5.18 & 2 \\
+    110 & 0.011   & 7.20 & 0.11   & 7.20 & 0 & 0.035   & 5.18 & 0.19    & 7.20 & 1 \\
+    120 & 0.014   & 7.20 & 0.14   & 7.20 & 0 & 0.037   & 5.18 & 0.22    & 7.20 & 1 \\
+    130 & 0.017   & 7.20 & 0.16   & 7.20 & 0 & 0.039   & 5.18 & 0.25    & 7.20 & 3 \\
+    140 & 0.016   & 6.11 & 0.16   & 6.11 & 0 & 0.038   & 5.18 & 0.25    & 6.11 & 1 \\
+    150 & 0.016   & 5.18 & 0.15   & 5.18 & 0 & 0.036   & 7.20 & 0.24    & 6.11 & 0 \\
+    160 & 0.014   & 4.39 & 0.14   & 4.39 & 0 & 0.033   & 6.11 & 0.23    & 5.18 & 2 \\
+    170 & 0.012   & 3.73 & 0.12   & 3.73 & 0 & 0.030   & 6.11 & 0.21    & 5.18 & 0 \\
+    180 & 0.010  & 3.16 & 0.09  & 3.16 & 0 & 0.026   & 6.11 & 0.19    & 4.39 & 1 \\
+    \bottomrule
+    \end{tabular}
+    }
+    \caption[Maximum signal yield and corresponding $\varepsilon^2$ for each dark photon mass hypothesis in L1L1]{Maximum signal yield and corresponding $\varepsilon^2$ for each dark photon mass hypothesis in L1L1, comparing piecewise linear and tail-fit signal regions at 1\% and 10\% signal contamination levels. 
+    $N_{\rm bkg}$ counts the number of background events in the signal region in the \qty{1}{\%} dataset.}
+    \label{tab:tight_selection:signal_region:yield:max_yields_comparison_l1l1}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{c|cccc|c|cccc|c}
+    \toprule
+    & \multicolumn{5}{c|}{piecewise Linear SR} & \multicolumn{5}{c}{background tail fit SR} \\
+    & \multicolumn{2}{c}{1\%} & \multicolumn{2}{c|}{10\%} & & \multicolumn{2}{c}{1\%} & \multicolumn{2}{c|}{10\%} & \\
+    $m_{\rm vtx}$ [MeV] & max yield & $\varepsilon^2/\num{e-9}$ & max yield & $\varepsilon^2/\num{e-9}$ & $N_{\rm bkg}$ & max yield & $\varepsilon^2/\num{e-9}$ & max yield & $\varepsilon^2/\num{e-9}$ & $N_{\rm bkg}$ \\
+    \midrule
+    70  & 0.001 & 5.18 & 0.01 & 5.18 & 0 & 0.001 & 8.48 & 0.00  & 10.0 & 0 \\
+    80  & 0.005  & 5.18 & 0.05  & 4.39 & 0 & 0.029   & 10.0 & 0.14    & 10.0 & 1 \\
+    90  & 0.013   & 7.20 & 0.13   & 3.73 & 0 & 0.043   & 6.11 & 0.26    & 5.18 & 1 \\
+    100 & 0.019   & 5.18 & 0.18   & 3.16 & 0 & 0.045   & 5.18 & 0.29    & 4.39 & 1 \\
+    110 & 0.020   & 5.18 & 0.19   & 2.68 & 0 & 0.040   & 4.39 & 0.28    & 6.11 & 1 \\
+    120 & 0.019   & 4.39 & 0.18   & 2.28 & 0 & 0.033   & 3.73 & 0.25    & 6.11 & 3 \\
+    130 & 0.017   & 3.73 & 0.17   & 1.93 & 0 & 0.027   & 3.16 & 0.21    & 6.11 & 1 \\
+    140 & 0.013   & 3.16 & 0.13   & 1.64 & 0 & 0.019   & 2.68 & 0.15    & 5.18 & 1 \\
+    150 & 0.011   & 2.68 & 0.10   & 1.64 & 0 & 0.014   & 7.20 & 0.12    & 4.39 & 2 \\
+    160 & 0.008  & 2.28 & 0.08  & 1.39 & 0 & 0.011   & 6.11 & 0.09   & 3.73 & 2 \\
+    170 & 0.006  & 1.93 & 0.06  & 1.18 & 0 & 0.007  & 5.18 & 0.06   & 6.11 & 0 \\
+    180 & 0.004  & 1.64 & 0.04  & 1.18 & 0 & 0.005  & 6.11 & 0.04   & 6.11 & 1 \\
+    \bottomrule
+    \end{tabular}
+    }
+    \caption[Maximum signal yield and corresponding $\varepsilon^2$ for each dark photon mass hypothesis in L1L2]{Maximum signal yield and corresponding $\varepsilon^2$ for each dark photon mass hypothesis in L1L2, comparing piecewise linear and tail-fit signal regions at 1\% and 10\% signal contamination levels. 
+    $N_{\rm bkg}$ counts the number of background events in the signal region in the \qty{1}{\%} dataset.}
+    \label{tab:tight_selection:signal_region:yield:max_yields_comparison_l1l2}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{c|cccc|c|cccc|c}
+    \toprule
+    & \multicolumn{5}{c|}{piecewise Linear SR} & \multicolumn{5}{c}{background tail fit SR} \\
+    & \multicolumn{2}{c}{1\%} & \multicolumn{2}{c|}{10\%} & & \multicolumn{2}{c}{1\%} & \multicolumn{2}{c|}{10\%} & \\
+    $m_{\rm vtx}$ [MeV] & max yield & $\varepsilon^2/\num{e-9}$ & max yield & $\varepsilon^2/\num{e-9}$ & $N_{\rm bkg}$ & max yield & $\varepsilon^2/\num{e-9}$ & max yield & $\varepsilon^2/\num{e-9}$ & $N_{\rm bkg}$ \\
+    \midrule
+    70  & 0.001 & 5.18 & 0.00 & 5.18 & 0 & 0.016 & 5.18 & 0.09 & 4.39 & 2 \\
+    80  & 0.014   & 4.39 & 0.14   & 3.73 & 0 & 0.025 & 3.73 & 0.18  & 2.68 & 0 \\
+    90  & 0.015   & 3.73 & 0.15   & 3.16 & 0 & 0.022 & 3.16 & 0.17  & 2.28 & 3 \\
+    100 & 0.014   & 3.16 & 0.13   & 2.68 & 0 & 0.017 & 2.68 & 0.15  & 1.93 & 1 \\
+    110 & 0.011   & 2.68 & 0.11   & 2.28 & 0 & 0.013 & 2.28 & 0.11  & 1.64 & 3 \\
+    120 & 0.009  & 2.28 & 0.08  & 1.93 & 0 & 0.009 & 1.93 & 0.09 & 1.39 & 0 \\
+    130 & 0.006  & 1.93 & 0.06  & 1.64 & 0 & 0.007 & 1.64 & 0.06 & 1.18 & 2 \\
+    140 & 0.004  & 1.64 & 0.04  & 1.39 & 0 & 0.004 & 1.39 & 0.04 & 1.00 & 2 \\
+    150 & 0.003  & 1.39 & 0.03  & 1.18 & 1 & 0.003 & 1.18 & 0.03 & 0.85 & 4 \\
+    160 & 0.002  & 1.18 & 0.02  & 1.00 & 0 & 0.002 & 1.00 & 0.02 & 0.72 & 1 \\
+    170 & 0.002  & 1.00 & 0.02  & 0.85 & 0 & 0.002 & 0.85 & 0.02 & 0.72 & 1 \\
+    180 & 0.001  & 0.85 & 0.01  & 0.72 & 0 & 0.001 & 0.72 & 0.01 & 0.61 & 1 \\
+    \bottomrule
+    \end{tabular}
+    }
+    \caption[Maximum signal yield and corresponding $\varepsilon^2$ for each dark photon mass hypothesis in L2L2]{Maximum signal yield and corresponding $\varepsilon^2$ for each dark photon mass hypothesis in L2L2, comparing piecewise linear and tail-fit signal regions at 1\% and 10\% signal contamination levels. 
+    $N_{\rm bkg}$ counts the number of background events in the signal region in the \qty{1}{\%} dataset.}
+    \label{tab:tight_selection:signal_region:yield:max_yields_comparison_l2l2}
+\end{table}
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/10pct/rmng_bkg_0/displaced_yield_2d__l1l1_mass_window_min_y0_vtx_proj_scaled_10pct.pdf}
+        \caption{Piecewise linear SR -- L1L1}
+        \label{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l1l1}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/10pct/rmng_bkg_0pt1/displaced_yield_2d__l1l1_mass_window_min_y0_vtx_proj_scaled_10pct.pdf}
+        \caption{Background tail fit SR -- L1L1}
+        \label{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0pt1:l1l1}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/10pct/rmng_bkg_0/displaced_yield_2d__l1l2_mass_window_min_y0_vtx_proj_scaled_10pct.pdf}
+        \caption{Piecewise linear SR -- L1L2}
+        \label{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l1l2}
+        \vspace{0.5cm}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/10pct/rmng_bkg_0pt1/displaced_yield_2d__l1l2_mass_window_min_y0_vtx_proj_scaled_10pct.pdf}
+        \caption{Background tail fit SR -- L1L2}
+        \label{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0pt1:l1l2}
+        \vspace{0.5cm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/10pct/rmng_bkg_0/displaced_yield_2d__l2l2_mass_window_min_y0_vtx_proj_scaled_10pct.pdf}
+        \caption{Piecewise linear SR -- L2L2}
+        \label{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0:l2l2}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\textwidth}
+        \includegraphics[width=\linewidth]{images/tight_selection/yield/10pct/rmng_bkg_0pt1/displaced_yield_2d__l2l2_mass_window_min_y0_vtx_proj_scaled_10pct.pdf}
+        \caption{Background tail fit SR -- L2L2}
+        \label{fig:tight_selection:signal_region:yield_10pct:rmng_bkg_0pt1:l2l2}
+    \end{subfigure}
+    \caption[Expected signal yield at \qty{10}{\%} luminosity of the 2021 data sample]{Expected signal yield at \qty{10}{\%} luminosity of the 2021 data sample.
+    The left column summarizes the calculated yields inside the piecewise linear signal region (dashed-dotted line in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_0pt1}). 
+    The right column contains the expected signal yield in the signal region defined by the fits to the tails of the background distribution (dashed line in \Cref{fig:tight_selection:signal_region:all_masses:rmng_bkg_0pt1}).}
+    \label{fig:tight_selection:signal_region:yield_10pct}
+\end{figure}

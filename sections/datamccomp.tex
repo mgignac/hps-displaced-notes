@@ -1,0 +1,341 @@
+\section{Data/MC Comparisons}
+
+\subsection{Pre-selection data/MC \label{sec:dataMC_singleRun}}
+
+% Inclusive preselection plots (no L1L1/L1L2/L2L2 category requirement)
+% Images referenced from images/background/data_mc_preselection/
+
+Basic comparisons of the Monte Carlo to the data from one run are shown in this section. 
+Since the generated luminosity of the Monte Carlo background samples is much less than that of the collected data, comparisons of a single run are performed. An early run that is representative of the beam conditions for which the Monte Carlo has been tuned to replicate, is chosen to perform the comparisons. 
+
+The pre-selection criteria summarized in~\Cref{tab:selection:pre} is applied for all distributions shown in this section. The Monte Carlo samples are first normalized to their corresponding cross-sections obtained from the event generator. Next, the out-of-time backgrounds arising from the pulser overlay are separated from the simulated Monte Carlo process. Since it's well know that the pulser overlay included into the Monte Carlo does not reproduce the data well, 
+an additional scale-factor of $2.0$ is applied to the out-of-time background. This scale-factor is obtained from studies of the track timing distribution prior to pre-selection. The scale factor is applied to events where an electron is not truth matched to any particle in the MC record, since the pulser overlay is obtained from data and will lack any truth matching. Afterwards, the tritrig and WAB processes are tuned to match the data for visualization purposes. The WAB is scaled by $0.6$ and the tritrig by $1.02$ to obtain better data/MC agreement. The p-sum distribution without any corrections can be found in the Appendix in~\Cref{fig:app:data_mc_no_corrections_psum}. All track and vertex corrections described in~\Cref{sec:reco:calibration} are applied\footnote{Note that the vertex positions are not actually corrected. Therefore, there are expected differences between the $x$ and $y$ vertex positions in the plots shown in this section. Vertex corrections are only applied as part of the computation of the vertex projection significance variable.}.
+
+The \psum and invariant mass distributions are shown in~\Cref{fig:pair_level}. With the scaling previously mentioned, the \psum distribution is modeled well besides the two bins beyond the FEE peak. The modeling of this region is significantly improved with the application of the track level curvature smearing, as can be seen in~\Cref{fig:app:smearing_studies:FEEpeak_smearingeffect}. Residual disagreement could be related to scale differences between the data and MC -- where the data is known to be a few percent higher than the MC. This is a study that remains to be performed. Additional kinematic, geometric, and timing distributions for the electron and positron, and vertex position quantities can be found in \Cref{fig:pair_level} to~\ref{fig:vtx_proj_y}. Overall, the MC provides a reasonable description of the data. Known and expected differences between the generated MC and data are present in some distributions, such as the vertex position and the transverse impact parameter $d_0$.
+
+% -------------------------------------------------------
+% Figure 1: Pair-level & mass
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_psum}
+        \caption{$p_{\text{sum}}$ \label{fig:pair_level:psum}}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_mass}
+        \caption{Vertex mass}
+    \end{subfigure}
+    \caption{Pair-level selection quantities and invariant mass.}
+    \label{fig:pair_level}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 2: Electron momentum
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_p}
+        \caption{$p_{e}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_px}
+        \caption{$p_{x,e}$}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_py}
+        \caption{$p_{y,e}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_pz}
+        \caption{$p_{z,e}$}
+    \end{subfigure}
+    \caption{Electron momentum components.}
+    \label{fig:ele_momentum}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 3: Electron track quality
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_d0}
+        \caption{$d_{0,e}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_z0}
+        \caption{$z_{0,e}$\label{fig:ele_track:zo}}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_chi2}
+        \caption{$\chi^{2}_{e}$}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_nhits}
+        \caption{$N_{\text{hits},e}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_y0err}
+        \caption{$\sigma_{y_{0},e}$}
+    \end{subfigure}
+    \caption{Electron track quality variables.}
+    \label{fig:ele_track}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 4: Electron timing & calorimeter
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_track_time}
+        \caption{Electron track time}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_ele_clus_energy}
+        \caption{Electron cluster energy}
+    \end{subfigure}
+    \caption{Electron timing and calorimeter energy.}
+    \label{fig:ele_ecal}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 5: Positron momentum
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_p}
+        \caption{$p_{p}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_px}
+        \caption{$p_{x,p}$}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_py}
+        \caption{$p_{y,p}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_pz}
+        \caption{$p_{z,p}$}
+    \end{subfigure}
+    \caption{Positron momentum components.}
+    \label{fig:pos_momentum}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 6: Positron track quality
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_d0}
+        \caption{$d_{0,p}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_z0}
+        \caption{$z_{0,p}$\label{fig:pos_track:zo}}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_chi2}
+        \caption{$\chi^{2}_{p}$}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_nhits}
+        \caption{$N_{\text{hits},p}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_y0err}
+        \caption{$\sigma_{y_{0},p}$}
+    \end{subfigure}
+    \caption{Positron track quality variables.}
+    \label{fig:pos_track}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 7: Positron timing & calorimeter
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_track_time}
+        \caption{Positron track time}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_pos_clus_energy}
+        \caption{Positron cluster energy}
+    \end{subfigure}
+    \caption{Positron timing and calorimeter energy.}
+    \label{fig:pos_ecal}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 8: Vertex position
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_x}
+        \caption{$V_x$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_y}
+        \caption{$V_y$}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_z}
+        \caption{$V_z$ \label{fig:vtx_position:z}}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_prob}
+        \caption{Vertex fit probability}
+    \end{subfigure}
+    \caption{Vertex position and fit probability.}
+    \label{fig:vtx_position}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 9: Vertex quality
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_chi2}
+        \caption{$\chi^{2}_{\text{vtx}}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_pt_over_pz}
+        \caption{$p_T / p_z$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_min_y0}
+        \caption{$\min(y_0)$}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_max_y0err}
+        \caption{$\max(\sigma_{y_0})$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_sig_lcio}
+        \caption{Vertex projection significance \label{fig:vtx_quality:VPS}}
+    \end{subfigure}
+    \caption{Vertex quality variables and projection significance.}
+    \label{fig:vtx_quality}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 10: Vertex projection X (lcio)
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_x_lcio}
+        \caption{$V_{\text{proj},x}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_x_centered_lcio}
+        \caption{$V_{\text{proj},x}$ (centered)}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_x_err_lcio}
+        \caption{$\sigma_{V_{\text{proj},x}}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_x_sig_lcio}
+        \caption{$V_{\text{proj},x}$ significance}
+    \end{subfigure}
+    \caption{Vertex $x$-projection variables.}
+    \label{fig:vtx_proj_x}
+\end{figure}
+
+% -------------------------------------------------------
+% Figure 11: Vertex projection Y (lcio)
+% -------------------------------------------------------
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_y_lcio}
+        \caption{$V_{\text{proj},y}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_y_centered_lcio}
+        \caption{$V_{\text{proj},y}$ (centered)}
+    \end{subfigure}
+    \\
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_y_err_lcio}
+        \caption{$\sigma_{V_{\text{proj},y}}$}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_loose_loose_vtx_proj_y_sig_lcio}
+        \caption{$V_{\text{proj},y}$ significance}
+    \end{subfigure}
+    \caption{Vertex $y$-projection variables.}
+    \label{fig:vtx_proj_y}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{images/background/data_mc_preselection/stack_recoil_theta_loose_recoil_theta.pdf}
+    \end{subfigure}
+    \caption{Expected recoil theta direction.}
+    \label{fig:data_mc:recoil_theta}
+\end{figure}
+
+
+\clearpage
+\subsection{Run-by-run comparisons}
+
+The data vs Monte Carlo comparisons in~\Cref{sec:dataMC_singleRun} were performed for a single run. In this section, the integrated yield for each run is compared against the luminosity normalized yield across all runs. The normalization correction factors described in the previous section are applied to the MC. The same MC events are recycled and used to compare against each run of the dataset, approximately normalized to the luminosity of the run it is being compared against. A comparison of the run-by-run yields in the inclusive phase-space can be seen in~\Cref{fig:datamc:runbyrun:inclusive}. As can be seen from the ratio plot, the MC provides an overall good description of the data across each run. Towards the end of run, the MC estimate slightly over-estimates the observed data yields. Since the MC events used to compare against the data are tuned against an early run, this is not completely unexpected; the hit layer fractions defined in~\Cref{sec:hit_cat} are known to decrease in data, which could influence the number of tracks reconstructed. This issue will be revised once the second MC set is finished and compared against the data.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.92\linewidth]{images/background/data_mc_preselection/run_trend/yield_vs_run_loose.pdf}
+    \caption{Comparison of cross-section normalized MC yields against each data run.}
+    \label{fig:datamc:runbyrun:inclusive}
+\end{figure}
+
+
+The hit category efficiency is known to change throughout the dataset. While the second MC set is being tuned for the second part of the dataset, the yields in the L1L1 category were corrected for these changes on a run-by-run basis. The hit category fractions were computed for a subset of the runs and are plotted in~\Cref{fig:datamc:hitcatfractions} with a polynomial fit overlaid. This fit was used to correct the MC yield to compare against the data. Shown in~\Cref{fig:datamc:runbyrun:L1L1,fig:datamc:runbyrun:L1L2,fig:datamc:runbyrun:L2L2} are the yields before and after the hit layer fraction corrections. Prior to corrections being applied, a significant data/MC disagreement is observed at the end of the dataset. This disagreement is largely mitigated with the application of the hit layer fraction corrections. 
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/background/data_mc_preselection/corrections/hit_cat_sf.pdf}
+    \caption{Hit category fractions divided by the reference point at run 14268. Data points are fit with a second order polynomial function.}
+    \label{fig:datamc:hitcatfractions}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.85\linewidth]{images/background/data_mc_preselection/run_trend_nocorrections/yield_vs_run_loose_L1L1.pdf}        
+    \includegraphics[width=0.85\linewidth]{images/background/data_mc_preselection/run_trend/yield_vs_run_loose_L1L1.pdf} \\
+    \caption{Comparison of MC yields against each data run with the \textbf{L1L1} hit category selection. The top plot shows the MC yields against the data with no hit layer corrections, while the bottom plot shows a  run-by-run hit layer correction described in the text. For both plots, the MC yields contain overall normalization factors for the various background contributions discussed in the text.}
+    \label{fig:datamc:runbyrun:L1L1}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.85\linewidth]{images/background/data_mc_preselection/run_trend_nocorrections/yield_vs_run_loose_L1L2.pdf}        
+    \includegraphics[width=0.85\linewidth]{images/background/data_mc_preselection/run_trend/yield_vs_run_loose_L1L2.pdf} \\
+    \caption{Comparison of MC yields against each data run with the \textbf{L1L2} hit category selection. The top plot shows the MC yields against the data with no hit layer corrections, while the bottom plot shows a  run-by-run hit layer correction described in the text. For both plots, the MC yields contain overall normalization factors for the various background contributions discussed in the text.}
+    \label{fig:datamc:runbyrun:L1L2}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.85\linewidth]{images/background/data_mc_preselection/run_trend_nocorrections/yield_vs_run_loose_L2L2.pdf}        
+    \includegraphics[width=0.85\linewidth]{images/background/data_mc_preselection/run_trend/yield_vs_run_loose_L2L2.pdf} \\
+    \caption{Comparison of MC yields against each data run with the \textbf{L2L2} hit category selection. The top plot shows the MC yields against the data with no hit layer corrections, while the bottom plot shows a  run-by-run hit layer correction described in the text. For both plots, the MC yields contain overall normalization factors for the various background contributions discussed in the text.}
+    \label{fig:datamc:runbyrun:L1L2}
+\end{figure}

@@ -1,0 +1,281 @@
+%
+% theory.tex
+%
+\section{Theory}\label{sec:theory}
+
+\subsection{Background models}
+
+The main categories of \gls{sm} background events are \gls{wab} and \gls{tritrig} events, where the latter consist of the sum of radiative tridents, \gls{bh} tridents, and their cross terms.
+
+\begin{figure}[htb]
+    \begin{subfigure}[b]{0.33\linewidth}
+        \centering
+        \resizebox{0.9\columnwidth}{!}{\input{images/theory/tikz_WAB_diagram.tex}}
+        \caption{WAB}
+        \label{fig:theory:bkg_processes:wab}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.33\linewidth}
+        \centering
+        \resizebox{0.9\columnwidth}{!}{\input{images/theory/tikz_BH_diagram.tex}}
+        \caption{BH}
+        \label{fig:theory:bkg_processes:bh}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.33\linewidth}
+        \centering
+        \resizebox{0.9\columnwidth}{!}{\input{images/theory/tikz_rad_diagram.tex}}
+        \caption{RAD}
+        \label{fig:theory:bkg_processes:rad}
+    \end{subfigure}
+    \caption{Feynman diagrams of the Standard Model background processses.}
+    \label{fig:theory:bkg_processes}
+\end{figure}
+
+\subsubsection{Wide Angle Bremsstrahlung}\label{sec:theory:bkg:wab}
+
+Wide-angle bremsstrahlung events, or, more accurately, converted wide-angle bremsstrahlung events, refer to events in which a bremsstrahlung photon is emitted at relatively large angles such that it interacts with the detector or target material and creates an \epem pair. 
+
+%\textbf{ \color{red} For these events, a vertex is typically reconstructed from the pair produced \pos and the recoil \ele. IS THAT TRUE??}
+
+\subsubsection{Bethe-Heitler Tridents}\label{sec:theory:bkg:bh}
+
+The Bethe-Heitler trident diagram is shown in \Cref{fig:theory:bkg_processes:bh}. In Appendix C of \cite{Bjorken_2009}, it is noted that the differential cross section of \gls{bh} trident production is given by
+\begin{equation}
+    \label{eq:theory:diff_bh_xsec}
+    \frac{\rm d\sigma}{{\rm d}x ~{\rm d}(\cos \theta_{\rm inv}) ~{\rm d}\hat{c}} = \frac{2\alpha^4\chi}{\pi}\frac{\delta m}{\minv} \frac{1}{\minv^2} \frac{1+(1-x)^2}{\theta_{\rm vtx}^2 x} \left( \frac{1+\hat{c}}{1-\hat{c}} + \frac{1-\hat{c}}{1+\hat{c}} \right)~.
+\end{equation}
+Here, \minv is fixed invariant mass of the outgoing \epem pair, $\delta m$ a small mass window around that mass, and $x=\frac{E_{\rm vtx}}{E_\text{beam}}= \frac{E_{+}+E_{-}}{E_{\rm beam}}$. Additionally, $\theta_{\rm vtx}$ is defined as the angle of $\vec{p}_{\rm vtx} = \vec{p}_{+} + \vec{p}_{-}$ with the beam axis and $\hat{c} = \cos \theta_{cm}$ where $\theta_{cm}$ is the small angle of the outgoing lepton with the photon in the $\gamma \gamma \rightarrow l^+ l^-$ process.
+
+From \Cref{eq:theory:diff_bh_xsec}, it becomes evident that the cross section diverges for small $x$, $|\hat{c}|\rightarrow 1$, and small $\theta_{\rm vtx}$, as well as small invariant masses \minv.
+Expressing this in terms of the variables available at the \gls{hps} analysis level, the \gls{bh} cross section is maximized at low \psum, small angles $\tan\lambda_{\rm vtx}$, and small \minv.
+
+\begin{figure}[ht]
+    \centering
+    \subfloat[Recoil $\theta_R$ and vertex $\theta_{\rm vtx}$.]{%
+        \resizebox{!}{0.13\textheight}{%
+        \input{images/theory/tikz_recoil_angle}
+        }\label{fig:theory:aprime_angle}
+    }
+    \hspace{0.1\textwidth}
+    \subfloat[Center of mass angle $\theta_{cm}$, adapted from \cite{Bjorken_2009}.]{%
+        \resizebox{!}{0.13\textheight}{%
+            \input{images/theory/tikz_cm_angle}
+        }\label{fig:theory:bh_angle}
+    }
+    \caption{Angle explanations}
+    \label{fig:theory:angles}
+\end{figure}
+
+To suppress the \gls{bh} background and avoid the singularities, Bjorken et al.~\cite{Bjorken_2009} propose to implement the following cuts:
+
+\begin{itemize}
+    \item $x > 1 - \delta$ with $\delta \lesssim \max\left(\frac{m_{\ap}}{E_0}, \frac{m_e}{m_{\ap}}\right)$, reducing \gls{bh} by factor of $\delta$
+    \item enforcing `modest' $\hat{c}$ by requiring $\frac{E_+}{E_-}\approx 1$ or $\frac{\theta_+}{\theta_-}\approx 1$
+    \item removing small $\theta_{\ap}$ through enforcing $\theta_R \sim \sqrt{m_{\ap}/E_0}$ where the recoil angle $\theta_R$ is directly proportional to $\theta_{\ap}$
+\end{itemize}
+
+These cuts have motivated the generator level cuts implemented into the Monte Carlo event production described in~\Cref{sec:dataset:mc:backgrounds}.
+
+\subsubsection{Radiative Tridents}\label{sec:theory:bkg:rad}
+Radiative tridents are illustrated in \Cref{fig:theory:bkg_processes:rad}. A virtual photon is radiated off the incoming electron within the target and promptly produces an \epem pair. 
+The kinematics of radiative tridents and signal events are very similar: both are strongly forward boosted, resulting in a small opening angle between the electron and positron, as well as large reconstructed \psum values.
+
+\subsection{Signal models}
+
+\subsubsection{Minimal \ap Model} \label{sec:theory:signal:ap}
+
+The dark photon \ap arises from a minimal extension of the \gls{sm} by a new $U(1)'$ symmetry.
+Kinetic mixing between \ap and the \gls{sm} photon gives rise to an effective coupling $\varepsilon$ between a dark sector and the \gls{sm}.
+This effective coupling allows for the radiative production of dark photons in a bremsstrahlung-like process, which is probed by \gls{hps}.
+
+Introducing a new $U(1)'$ gauge symmetry extends the \gls{sm} Lagrangian $\mathcal{L}_{SM}$ to
+\begin{equation}
+    \mathcal{L} = \mathcal{L}_{\rm SM} + \varepsilon_Y F^{Y,\mu\nu} F'_{\mu \nu} + \frac{1}{4} F'^{\mu\nu}F'_{\mu\nu} + m_{\ap}^2A'^\mu A'_\mu~,
+\end{equation}
+where $\ap$ is the gauge field of the massive dark $U(1)'$ gauge group, $F'_{\mu \nu} = \partial_\mu \ap_\nu - \partial_\nu \ap_\mu$ the dark photon field strength tensor, and $F_{\mu\nu}$ the Standard Model electromagnetic field strength tensor~\cite{Bjorken_2009}.
+The model is agnostic towards the mechanism by which the \ap-field acquires its mass $m_{\ap}$~\cite{Bjorken_2009}, which can be a Higgs or Stueckelberg mechanism, for example.
+The coupling between the \gls{sm} and \gls{hs} arises from the kinetic mixing term, $\varepsilon_Y F^{Y,\mu\nu} F'_{\mu \nu}$, through loops of heavy fields $\Phi$ charged under both the \gls{sm} hypercharge $U(1)_Y$ and the dark $U(1)'$, see \Cref{fig:theory:ap:dark_loop}.
+
+\begin{figure}[ht]
+    \centering
+    \resizebox{0.4\textwidth}{!}{
+        \input{images/theory/tikz_dark_loop}
+    }
+    \caption[Heavy fields $\Phi$ give rise to an effective coupling between the SM photon $\gamma$ and the dark photon \ap.]{Heavy fields $\Phi$, $\Phi'$ charged under $U(1)_Y$ and $U(1)'$ give rise to an effective coupling between the SM photon $\gamma$ and the dark photon \ap.}
+    \label{fig:theory:ap:dark_loop}
+\end{figure}
+
+This concept of an additional broken $U(1)'$ symmetry mixing with the \gls{sm} hypercharge, $U(1)_Y \times U(1)'$, was first introduced by~\cite{Holdom1986}.
+After electroweak symmetry breaking, the gauge Lagrangian can be diagonalized by redefining the photon field as $A_\mu \mapsto A_\mu + \varepsilon \ap_\mu$, where $\varepsilon \equiv \varepsilon_Y \cos\theta_W$~\cite{Bjorken_2009}, and eliminating all terms $\propto \varepsilon^2$.
+This removes the kinetic mixing term, such that
+\begin{equation}
+    \mathcal{L}_{\rm gauge} \propto \frac{1}{4} F'^{\mu\nu}F'_{\mu\nu} + \frac{1}{4} F^{\mu\nu} F_{\mu\nu},
+\end{equation}
+while changing the \gls{sm} electromagnetic interaction term to 
+\begin{equation}
+    eA^{\mu}J_\mu^{\rm EM} \mapsto e(A^\mu + \varepsilon A'^\mu) J_\mu^{\rm EM}~.
+\end{equation}
+This creates a coupling $\varepsilon$ of the new gauge boson \ap to electrically charged particles in the \gls{sm}.
+A natural range for $\varepsilon$ is $\num{e-8}-\num{e-2}$, according to~\cite{Bjorken_2009}, since couplings in this range can arise at any mass scale from heavy fields $\Phi$ charged under both symmetries.
+
+\begin{figure}[htb]
+    \centering
+    \resizebox{0.75\columnwidth}{!}{
+            \approd{1}
+        }
+    \caption[Radiative production of \ap at HPS]{Radiative production of \ap at \gls{hps}. The electron beam hits a thin tungsten target and radiates off a dark photon, analogous to the \gls{sm} bremsstrahlung process.}
+    \label{fig:theory:ap:production}
+\end{figure}
+
+In the early Universe, this small effective coupling enables the thermal equilibrium between the hidden sector and the \gls{sm} particles.
+In the current Universe, the coupling allows the production of dark photons at high-energy experiments like \gls{hps}.
+\Cref{fig:theory:ap:production} illustrates how dark photons can be produced through radiating off a highly energetic electron impinging on a target material, a process referred to as `dark bremsstrahlung'.
+
+Because of the similarity between \ap production and \gls{sm} bremsstrahlung, the Standard Model process can be used to determine the dark photon rate.
+The differential cross section of the electroproduction and decay of a dark photon is proportional to the equivalent \gls{sm} process of $\ele Z \rightarrow \ele Z (\gamma^* \rightarrow l^+ l^-)$~\cite{Bjorken_2009},
+\begin{equation}
+    \label{eq:diff_xsec_ap}
+    \frac{{\rm d} \sigma \left(\ele Z \rightarrow \ele Z (\ap \rightarrow l^+ l^-)\right)}{{\rm d}\sigma \left(\ele Z \rightarrow \ele Z (\gamma^* \rightarrow l^+ l^-)\right)} = \left( \frac{3\pi \varepsilon^2}{2N_{\rm eff}\alpha} \right) \frac{m_{\ap}}{\delta m}~.
+\end{equation}
+Here, $\delta m$ is a small window in the di-lepton invariant mass, $\Gamma \ll \delta m \ll m_{\ap}$\footnote{
+As a reminder: $1/\Gamma = c\tau \simeq 3/(N_{\rm eff}m_{\ap}\alpha \varepsilon^2)$, which for $N_{\rm eff}=1$ and $\alpha = 1/137$ predicts $\Gamma$ on the order of $\Gamma \sim \frac{\varepsilon^2}{4\times 10^{2}}m_{\ap}$
+}, within which the differential cross sections can be considered constant.
+This relation makes it possible to infer the expected number of \ap events as a function of $m_{\ap}$ and $\varepsilon$. 
+\Cref{sec:signal_yield} goes into more detail on the calculation of the expected signal rate.
+
+\paragraph{\ap Fixed-Target Kinematics}
+The cross section of dark photon production in a fixed-target experiment is discussed in detail in~\cite{Bjorken_2009}.
+Several important predictions can be derived from the cross section:
+\begin{enumerate}
+    \item For most $x$, the \ap production rate is suppressed relative to the photon bremsstrahlung rate by a factor of $\sim \varepsilon^2 \frac{m_e^2}{m_{\ap}^2}$.
+    \item Most \ap are produced at $x\approx 1$, with the median value of $(1-x)$ going as \\$\sim {\rm max}\left( \frac{m_e}{m_{\ap}}, \frac{m_{\ap}}{E_{\rm beam}} \right)$.
+    \item If $x$ is near its median value, the cutoff in emission angle is given by\\ $\theta_{\ap, \rm max} \sim {\rm max}\left( \frac{\sqrt{m_{\ap}m_e}}{E_{\rm beam}}, \left(\frac{m_{\ap}}{E_{\rm beam}}\right)^{3/2} \right)$, as is indicated in \Cref{fig:theory:ap:production}.
+\end{enumerate}
+While the dark photons are emitted nearly collinearly with the beam, the opening angle of the decay products is somewhat larger, going as $\sim \frac{m_{\ap}}{E_{\rm beam}}$, which allows for the detection of the decay products away from the beam.
+Nevertheless, the small production and opening angles are one of the main experimental challenges that drive the design of the \gls{hps} experiment as discussed in \Cref{sec:intro:detector}.
+
+\subsubsection{Strongly Interacting Massive Particles}
+
+The Strongly Interacting Massive Particles (SIMPs) model considered in this  search assumes 3 colors in the dark sector; from this assumption a large spectrum of well-known hadrons emerges \cite{Workman:2022ynf}. This section will introduce the necessary theory concepts required to understand the SIMP search. We will introduce SIMP spectra, their Feynman diagrams, mass hierarchies, decay lengths, branching ratios, etc. With this information, the reader will understand the parameter space of the thermal relic SIMP as well as how to obtain equations related to their production. It will begin with introductory material related to the symmetries of the theory, before proceeding to the branching ratios and parameter choices we made for this study. Consider the spectrum of hadrons in the Standard Model (SM) with masses below $2300$~MeV, shown as a function of quantum $l$ number and mass shown in Figure~\ref{fig:firstfig}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.50\linewidth]{HPSSIMPSearch/Figs/mesonresonances.pdf}
+    \caption{Spectrum of hadrons in the SM from the PDG}
+    \label{fig:firstfig}
+\end{figure}
+
+These resonances are further differentiated by some number $a^{\pm\pm}$ (the $\phi$ particle is denoted by $1^{--}$, for instance). This denotes $J^{PC}$, where $J$ is the total spin, $P$ is the particles' response under a parity transform, and $C$ under a charge transform. The $i$ next to the bottom leftmost entry in the table denotes the isospin number; the table adopts the same isospin ordering convention throughout. This number establishes what transformations exist with respect to the flavor of a particle: the set $(\pi,\pi^{+},\pi^{-})$ can all be mapped to each other by color changes while $\eta$ only maps to itself.
+
+If the dark-sector coupling to the dark photon $A'$ is comparable to its coupling to the SM, then $A'$ would displace itself before decaying to the dark sector or the SM. This complicates the search's kinematics; it could also imply that HPS' more general displaced $A'$ search would establish comparable constraints. Therefore, the MC work in \cite{berlin2018cosmology} sets $\epsilon_{D}$ (dark photon dark sector coupling) much larger than $\epsilon$, the coupling of the dark photon to the SM. The list of parameters in the SIMP model considered in this search are:
+
+\begin{itemize}
+    \item $m_{A'}$: The mass of the dark photon
+    \item $m_{\pi}$:  The mass of the dark pion
+    \item $m_{V}$: The mass of a vector meson (either $V_{D}=\rho_{D}$ or $\phi_{D}$)
+    \item $\alpha_{D}$: The fine structure like constant relating the dark photon to the dark sector
+    \item $f_{\pi}$: The Hidden Sector pion decay constant \cite{Carlson1992}; sets the scale of dark pion interactions and the self interaction strength.
+    \item $l,m_{l}$; refers to a general SM lepton ($e,\mu,\textrm{ etc.}$) and its mass.
+\end{itemize}
+
+With $\epsilon_{D}>>\epsilon$, our desired decay geometry will be the prompt conversion of an $A'$ to some hadron, which displaces and then converts into a $e^{+}e^{-}$ pair. Spin 0 decays in to $e^{+}e^{-}$ pairs is strongly disfavored by helicity suppression \cite{PeskinSchroeder1995}. Therefore some interaction featuring a Spin 1 particle is expected; symmetry reasons (charge, parity, etc.) of the incoming and final states forbid the consideration of low lying pseudo-vector states. Only low mass vector mesons are left to consider, since the higher mass hadrons would be experimentally inaccessible to the HPS experiment . These vector bosons are the dark $\phi_{D},\rho_{D}$ and $\omega_{D}$ mesons. The first order Feynman diagrams \cite{berlin2018cosmology} for the relevant interactions are given in Figure~\ref{fig:interactions}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.7\linewidth]{HPSSIMPSearch/MassHeirarchy.pdf}
+    \caption{Feynman Diagrams \cite{berlin2018cosmology} for dark SIMP to lepton pair decays at the mass hierarchy and energies available to the HPS experiment.}
+    \label{fig:interactions}
+\end{figure}
+
+The mass hierarchy given in Figure~\ref{fig:interactions} may be determined based on what is required to make the diagrams kinematically possible. The $A'$ ought to be able to decay into $V_{D}$ and $\pi_{D}$. Furthermore, $\pi_{D}$ is the lowest mass meson and is stable. Therefore, we must have $m_{A'}>m_{V_{D}}+m_{\pi_{D}}>2m_{\pi_{D}}$. Because the coupling to the SM is so weak, it must be kinematically impossible for $V\rightarrow \pi\pi$ in order that it not dominate the branching ratios, so $m_{V_D}\le 2 m_{\pi_D}$. If $m_{A'}\ge 2m_{V_{D}}$, the parameter space is more relevant to semi-visible jets \cite{ATLAS:2024SVJ}; the HPS detector is not designed to have good acceptance for these events. Furthermore, it will not have good acceptance for events with other leptonic decay partners, so $m_{A}\le 2m_{\mu}$. The above feynman diagrams assume perturbatively of the underlying QFT correlators, so $\alpha_{D}<1$. This perturbative requirement also enforces a constraint on the self interaction of the dark sector, that is encoded as a constrain on $f_{\pi}$ of the form $f_{\pi}>\frac{m_{\pi}}{4\pi}$ \cite{berlin2018cosmology}. The remaining parameter to fix is $\epsilon$. Values for $\epsilon$ above $10^{-3}$ are already constrained by pre-existing experiment \cite{Spellman2024}, and values significantly below $10^{-6}$ are not well motivated by thermal relic considerations. With these factors outlined, the branching ratios and expected abundances of signal in our detector may be described.
+
+The next relevant computation for signal are the branching ratios of the allowed interactions. It should be noticed that the $\omega_{D}$ meson does not feature prominently in computations at this point; $\omega_{D}$ and $A'$ mixing vanishes at first order \cite{berlin2018cosmology} and require three body processes that are outside of HPS' sensitivity. For the other branching ratios, consider Equation~\ref{eq:phiphi}.
+
+\begin{equation}
+    \label{eq:phiphi}
+    \Gamma(A'\rightarrow \pi\pi)=\frac{2\alpha_{D}}{3}m_{A'} \left (1-\frac{4m_{\pi_{D}}^{2}}{m_{A'}^{2}} \right )^{\frac{3}{2}}\left(\frac{m_{V_{D}}^{2}}{m_{A'}^{2}-m_{V_{D}}^{2}} \right )^{2}
+\end{equation}
+
+Equation~\ref{eq:phiphi} is the integral obtained from applying Feynman's rules to the two charged pion decays \cite{Srednicki2007QFT}; it is important as it is the dominant feynman diagram when $f_{\pi}$ is large relative to $m_{\pi}$. The feynman diagram for the 2 boday decay (shown bottom left in Figure~\ref{fig:interactions}) yields Equation~\ref{eq:decayours} for its decay coefficient.
+
+\begin{equation}
+    \label{eq:decayours}
+    \Gamma(A'\rightarrow V_{D}\pi_{D})=\frac{\alpha_{D}T_{V}}{192\pi^{4}} \left(\frac{m_{A'}}{m_{\pi_{D}}} \right)^{2} \left (\frac{m_{V_{D}}}{m_{\pi_{D}}}\right )^{2}\left (\frac{m_{\pi_{D}}}{f_{\pi_{D}}} \right )^{4}m_{A'}\beta \left (\frac{m_{\pi_{D}}}{m_{A'}},\frac{m_{V_{D}}}{m_{A'}} \right )^{\frac{3}{2}}
+\end{equation}
+where,
+
+\begin{equation} 
+    T_{V}=\begin{pmatrix} \frac{3}{4} && \rho_{D}\\ \frac{3}{2} && \phi_{D}\\18 && \textrm{ total}\end{pmatrix}
+\end{equation}
+
+and,
+    
+\begin{equation}    
+    \textrm{ and }\beta(x,y)=(1+y^{2}-x^{2}-2y)(1+y^{2}-x^{2}+2y),
+\end{equation}
+
+\noindent 
+where $x$ and $y$ refer to the arguments of the $\beta$ function in~\Cref{eq:decayours}.
+
+The branching ratio contribution from the 3 body decay, where $V_{D\pm}$ decays into $\pi_{D}^{\pm}$ in addition to the leptonic pair when it decays, has the property that when $V_{D\pm}$ is produced, the only interaction that is kinematically and symmetry-wise permissible is the decay in $\pi_{D}^{\pm}$ and the leptonic pair. Therefore, the only portion of its decay coefficient that changes its branching ratio is the initial production of the $V_{D\pm}$, which is equivalent to Equation~\ref{eq:decayours}. To determine the branching ratio, denoted $BR$, of one of these interactions, Berlin et. al. \cite{berlin2018cosmology} use the fact that these interactions are Poisson distributed with a probability distribution function $\sim e^{-\Gamma t}$. Their rates are proportional to $\Gamma$, and the branching ratio of each may be determined by taking the ratio of a process' $\Gamma$ over the full sum of all $\Gamma$. Performing this calculation for a typical choice of $m_{A'},m_{V_{D}},\textrm{ and }m_{\pi_{D}}$, one obtains Figure~\ref{fig:branchingrat} for the branching ratios as a function of the ratio $\frac{m_{\pi}}{f_{\pi}}$ for the choice $\frac{m_{A}}{m_{\pi_{D}}}=3$ and $\frac{m_{A}}{m_{V_{D}}}=1.8$. In this search, we fix $\frac{m_{\pi}}{f_{\pi}} = 3\pi$. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{HPSSIMPSearch/branchingratios.pdf}
+    \caption{Branching ratios as a function of $\frac{m_{\pi}}{f_{\pi}}$ for the choice $\frac{m_{A}}{m_{\pi_{D}}}=3,\frac{m_{A}}{m_{V_{D}}}=1.8$ \cite{berlin2018cosmology}.}
+    \label{fig:branchingrat}
+\end{figure}
+
+As a last note, we must include the separate equation used to derive the decay lifetime $\tau_{\phi,\rho}$, which one obtains from the last part of the Feynman decay. This is used without further elaboration in reweighting; we include it in Equation~\ref{eq:lastgamma}.
+
+\begin{multline}
+    \label{eq:lastgamma}
+    \Gamma(V_{D}\rightarrow l^{+}l^{-})
+=
+A_{\rho,\phi}
+\frac{32\pi\alpha_{em}\alpha_{D}\epsilon^{2}}{3}
+\left(\frac{m_{\pi_{D}}\setminus m_{A'}}{m_{\pi_{D}}\setminus f_{\pi}}\right)^{2}
+\left[
+\left(\frac{m_{V_{D}}}{m_{A'}}\right)^{2}
+-
+4\left(\frac{m_{l}}{m_{A'}}\right)^{2}
+\right]^{1/2}
+\\\left[
+\left(\frac{m_{V_{D}}}{m_{A'}}\right)^{2}
++
+2\left(\frac{m_{l}}{m_{A'}}\right)^{2}
+\right]
+\left[
+1-\left(\frac{m_{V_{D}}}{m_{A'}}\right)^{2}
+\right]^{-2}
+m_{A'}
+    %\Gamma(V_{D}\rightarrow l^{+}l^{-})=A_{\rho,\phi}\frac{32\pi\alpha_{em}\alpha_{D}\epsilon^{2}}{3}(\frac{m_{\pi_{D}}\setminus m_{A'}}{m_{\pi_{D}}\setminus f_{\pi}})^{2}((\frac{m_{V_{D}}{m_{A'}})^{2}-4(\frac{m_{l}}{m_{A'}})^{2})^{\frac{1}{2}}((\frac{m_{V_{D}}}{m_{A'}})^{2}+2(\frac{m_{l}}{m_{A'}})^{2})(1-(\frac{m_{V_{D}}}{m_{A'}})^{2})^{-2}m_{A'}
+    \\
+    A_{\rho,\gamma}\textrm{ is 1 for }\rho,.5\textrm{ for }\phi
+\end{multline}
+
+For the purpose of ease of reference, we gather all the floating and fixed dark matter specific parameters of SIMPs in Table~\ref{fig:tableofparams}. Things like $\hbar,c,\alpha,$ derived branching coefficients, etc. are excluded. We note that, in our model, $m_{\rho}$ is always equal to $m_{\phi}$. These parameters determine the generated Monte Carlo characteristics completely.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Parameter} & \textbf{Meaning} & \textbf{Value / Range} & \textbf{Status} \\
+\hline
+
+$\alpha_D$ & Dark sector coupling & $0.01$ & Fixed \\
+
+$m_{A'}$ & Dark photon mass & $30\text{ MeV} \le m_{A'} \le 210\text{ MeV}$ & Floating \\
+
+$\epsilon$ & Kinetic mixing &  $10^{-5}$-$10^{-2}$ & Floating \\
+
+$m_{\pi_D}$ & Dark pion mass & $m_{\pi_D} = \frac{1}{3} m_{A'}$ & Fixed (ratio) \\
+
+$m_{V_D}$ & Dark vector meson mass & $m_{V_D} = \frac{1.8}{3} m_{A'}$ & Fixed (ratio) \\
+
+$\frac{m_{\pi_D}}{f_{\pi_D}}$ & Chiral ratio & 4$\pi$ & Fixed \\
+
+\hline
+\end{tabular}
+\caption{Dark SIMP model parameters used in this analysis with whether they float or are fixed.}
+\label{fig:tableofparams}
+\end{table}

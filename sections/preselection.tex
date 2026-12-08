@@ -1,0 +1,1068 @@
+%
+%selection.tex
+%
+\section{Preselection \label{sec:selection:pre}}
+
+Preselection is an important step in the data processing.
+During preselection, events in the dataset are either categorized as well-reconstructed and relevant for the analysis, in which case they are kept, or not, in which case they are discarded.
+This reduces the overall data volume drastically to about \qty{10}{\%} to \qty{15}{\%} of the original events.
+
+As described in \Cref{sec:theory:signal:ap}, dark photon events have a three-lepton final state in which the electron and positron from the \ap decay form a reconstructable (displaced) vertex.
+Events passing preselection should therefore all contain a vertex formed by a pair of electron and positron tracks that have been reconstructed in the same time window with reasonable momenta.
+This motivates selecting events on the basis of track and vertex momenta, relative track and cluster times, and fit quality of tracks and vertices.
+
+The preselection is tuned using data from a range of runs as well as Monte Carlo data, the production of which is described in \Cref{sec:dataset:mc}.
+Since the tuning of the preselection is taking place concurrently with the finalization of the detector alignment, there are multiple iterations of tuning and testing the preselection on the updated data and MC samples. A complete description of the preselection procedure is given in the \href{https://www.overleaf.com/read/hmrhwrbgskcb#8919ea}{2021 Preselection Note}.
+Overall, the selection efficiency of the preselection cuts does not change between alignment and reconstruction iterations. 
+The following sections summarize the effects of the preselection cuts on the most recent data pass, which is used for the analysis outlined in the following sections.
+
+\subsection{Implicit Selection during Reconstruction}
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{llc}
+        \toprule
+        parameter & description & value \\
+        \midrule
+        $(\chi^{2}/\text{hit})_{\rm max}$ & Max $\chi^{2}$ per hit for accepted tracks  & $11.55$ \\
+        $N_{\rm hits,top}^{\rm min}$ & Min SVT hits per tracker half  & $8$        \\
+        $N_{\rm filt}^{\rm min}$ & Min hits accepted in initial outward filter & $5$ \\
+        $\Delta t_{\rm max}$ & Max hit time spread per track & \qty{40.0}{ns}\\
+        \bottomrule
+    \end{tabular}
+    \caption[List of Kalman filter track-reconstruction parameters that are directly related to preselection cut variables]{List of Kalman filter track-reconstruction parameters that are directly related to preselection cut variables. The reconstruction algorithm uses a two-iteration process, loosening some configuration values to allow for the reconstruction of additional tracks in the second pass. The table shows the less strict requirements where relevant.}
+    \label{tab:selection:reco:track:kalman}
+\end{table}
+
+There are some cuts that are applied to tracks and vertices during reconstruction and data skimming that directly relate to the variables on which the preselection is determined.
+The most relevant of these requirements are the time spread and number of hits-on-track requirements during track reconstruction, see \Cref{tab:selection:reco:track:kalman}.
+In addition to the reconstruction requirements, which apply to all data and \gls{mc} samples, the data undergoes a skimming process as described in \Cref{sec:reco:skimming}.
+A summary of the selection criteria during skimming is given in \Cref{tab:selection:v0skim}.
+Since only data goes through the skimming process, it is important that the preselection cuts are a superset of the skimming requirements to put data and \gls{mc} on equal footing.
+For all cuts listed in \Cref{tab:selection:v0skim}, the preselection should have an equivalent and stricter requirement.
+
+Overall, tracks and vertices entering the preselection stage should have $N_{\rm 2D hits}\gtrsim 8$, reasonable track time information, and for data samples, track and vertex momenta below \qty{4.5}{GeV} with $\chi^2/\rm ndf < 30$.
+
+
+
+\begin{table}[htb]
+  \centering
+  \begin{tabular}{lcc}
+      \toprule
+      variable & requirement \\
+      \midrule
+      number of tracker hits & $\geq 8$  \\
+      track $\chi^2_{\rm trk}/\mathrm{ndf}$ & $< 30$  \\
+      track momentum $|\vec{p}_{\rm trk}|$ & $< \qty{4.5}{GeV}$ \\
+      scalar sum of track momenta $|\vec{p}_{e^-}| + |\vec{p}_{e^+}|$ & $< \qty{4.5}{GeV}$ \\
+      V0 vertex $\chi^2_{\rm vtx}$ & $< 30$ \\
+      track time difference $|\Delta t|$ & $< \qty{20}{ns}$ \\
+      \bottomrule
+  \end{tabular}
+  \caption[Skimming selection criteria relevant for preselection.]{Skimming selection criteria relevant for preselection. Skimming is only applied to data samples, \gls{mc} samples go into preselection without  applying the cuts listed above.}
+  \label{tab:selection:v0skim}
+\end{table}
+
+\subsection{Optimization Procedure} \label{sec:selection:pre:optim}
+Before the preselection cuts are determined, a set of `sanity cuts', described below, is applied to remove non-physical and irrelevant events.
+As pointed out earlier, the preselection cuts can be broken down into momentum, time, and reconstruction quality cuts, summarized in \Cref{tab:selection:pre:types}.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{description} & \textbf{cut}  \\
+        \midrule
+        low momentum cut & $p_{\rm trk} > p_{\rm cut}$  \\
+        hits on track & $N_{\rm 2D~hits} > N_{\rm cut}$   \\
+        track fit quality & $\chi^2_{\rm trk}/{\rm ndf} < (\chi^2/{\rm ndf})_{\rm cut}$  \\
+        \midrule
+        vertex fit quality & $\chi^2_{\rm vtx} < \chi^2_{\rm cut}$  \\
+        \midrule
+        track to cluster time & $\Delta(t_{\rm trk}, t_{\rm clu}) < \Delta t_{\rm trk-clu}^{\rm cut}$  \\
+        relative track time & $\Delta(t_{{\rm trk}, e^-}, t_{{\rm trk}, e^+}) < \Delta t_{\rm trk-trk}^{\rm cut}$  \\
+        \bottomrule
+    \end{tabular}
+    \caption[Types of preselection cuts]{Types of preselection cuts.}
+    \label{tab:selection:pre:types}
+\end{table}
+
+To find suitable cut values for each preselection cut, the cuts are first applied individually and iteratively tightened while keeping track of the selection efficiency.
+The goal of this process is to find a good balance between removing unsuitable events and retaining high statistics for the actual analysis.
+After all preselection cuts have been fixed to a reasonable cut value, the selection efficiency is analyzed again for each cut in an $N-1$ fashion. 
+Throughout the whole process, the distributions of relevant physics variables, like the vertex z-position or the invariant mass, are monitored to understand how the preselection shapes those distributions.
+
+\subsubsection{Sanity Cuts}\label{sec:selection:pre:optim:sanity}
+\begin{table}[htb]
+    \centering
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{lll}
+            \toprule
+            \textbf{description} & \textbf{cut} & \textbf{reasoning} \\
+            \midrule
+            trigger requirement & single2 $||$ single3 & event has relevant trigger bit\\
+            \gls{fee} cut & $p_{e^-} < \qty{2.9}{GeV}$ & removing elastically scattered beam electrons \\
+            vertex momentum & $p_\text{vtx} < \qty{4.0}{GeV}$ & no vertices with $p_\text{vtx} \gg E_\text{beam}$ \\
+            positron energy & $E_{e^+} > \qty{0.2}{GeV}$ & ensures that a positron cluster exists \\
+            \bottomrule
+        \end{tabular}
+    }
+    \caption[Sanity cuts and reasoning behind them]{Sanity cuts and reasoning behind them.}
+    \label{tab:selection:pre:sanity}
+\end{table}
+A set of cursory sanity cuts is applied to constrain the particle momenta prior to tuning the preselection. 
+Most importantly, \glspl{fee} that elastically scattered in the target are removed from the dataset by requiring $p_{e^-} < 0.8\times E_\text{beam} = \qty{2.9}{GeV}$. 
+Furthermore, obviously misreconstructed events with $p_\text{vtx} > E_\text{beam} = \qty{3.74}{GeV}$ are removed through a cut at $p_\text{vtx} < \qty{4.0}{GeV}$.
+Lastly, the presence of a positron \gls{ecal} cluster is ensured through requiring $E_{e^+} > \qty{0.2}{GeV}$.
+This cut works because the energy of the positron cluster is only valid (i.e. non-zero) if there is a cluster associated with the positron track.
+Ordinarily, a positron cluster is expected in every reconstructed event since the \gls{hps} uses an \gls{ecal}- and hodoscope-based positron trigger, see also \Cref{sec:intro:detector:trigger}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{images/selection/sanity/vtx_psum_sanity_cuts_14567.pdf}
+    \caption[Individual and combined effect of sanity cuts on data from run 14567]{Individual and combined effect of sanity cuts on data from run 14567. The sanity cuts shape the vertex momentum distribution by removing vertices reconstructed with unphysically large and small momenta. Requiring that a cluster is associated with the reconstructed positron reduces the overall number of selected events.}
+    \label{fig:selection:pre:sanity:psum}
+\end{figure}
+
+The trigger requirement is applied implicitly for all samples.
+Out of the remaining sanity cuts, requiring the presence of a positron cluster removes the largest fraction of events from the dataset.
+The electron and vertex momentum cuts only have a small impact in comparison.
+This can be seen in \Cref{fig:selection:pre:sanity:psum}, where the effect of the sanity cuts on the vertex momentum $p_{\rm vtx}$ is shown for data from an exemplary run.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{ll|lll}
+        \toprule
+        \multicolumn{2}{l|}{\textbf{data}} & \multicolumn{3}{l}{\textbf{MC}} \\
+        run number & efficiency & sample & mass points & efficiency \\
+        \midrule
+         14231 & \SI{67.01}{\%} & tritrig + pulser & N/A & \SI{66.47}{\%} \\
+         14567 & \SI{68.67}{\%} & WAB + pulser & N/A & \SI{48.34}{\%} \\
+         14707 & \SI{68.29}{\%} & \ap + pulser & \SI{60}{MeV} & \SI{60.58}{\%}\\
+         &  & & \SI{120}{MeV} & \SI{64.98}{\%} \\
+         & & & \SI{180}{MeV} & \SI{66.67}{\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of sanity cuts]{Selection efficiency of sanity cuts.}
+    \label{tab:selection:pre:sanity:efficiency}
+\end{table}
+
+The total selection efficiency of the sanity cuts is given in \Cref{tab:selection:pre:sanity:efficiency}.
+These selection efficiencies are the starting point for tuning all other cuts.
+In the following, the initial distributions without additional preselection cuts will always refer to the sanity-selected samples, unless stated otherwise.
+More information on how the sanity cuts are shaping the relevant physics distributions, e.g., the vertex momentum distribution or vertex z-position, can be found in \Cref{sec:appendix_preselection}.
+
+\subsection{Low Momentum Cuts}\label{sec:selection:pre:track_p}
+For track reconstruction, at least five sensor hits in different layers are required. Using the curvature of the tracks in the magnetic field and the distance to the third layer, a lower momentum bound is derived from this.
+The traveled distance $D$ is related to the radius of curvature $R$ by $D=R\sin2\phi$.
+Assuming the magnetic field $\vec{B}$ points along the $y$-axis, $R=\frac{p_T}{qB_y}$ where $p_T=\sqrt{p_x^2+p_z^2}$.
+Setting $D$ to be the distance to the third layer from the target, $D=\qty{20}{cm}$, $l=\qty{10}{cm}$ the length of the sensor, $B=\qty{0.8}{T}$, and using $\phi = \tan^{-1}\frac{l/2}{D} = \tan^{-1}\frac{\qty{5}{cm}}{\qty{20}{cm}} = \qty{0.25}{rad}$ as an estimate of the horizontal acceptance, it follows that
+\begin{equation}
+    p \geq p_T \geq \frac{qLB}{\sin2\phi} = \frac{e\times \qty{0.2}{m} \times \qty{0.8}{T}}{\sin(0.5)} = \frac{0.2 \times 0.8 \times 299792458}{\sin(0.5)}\si{\frac{eV}{c}} \simeq \qty{0.1}{GeV/c}~.
+\end{equation}
+This describes the minimum momentum at which a track can be reconstructed.
+Realistically, at least eight hits are required for a proper track, raising this lower bound to $p \geq \qty{0.4}{GeV}$.
+Tracks that are reconstructed with momenta much lower than these bounds run the risk of being non-physical by the arguments outlined above.
+
+To find a suitable low momentum cut, $p_{\rm cut}$ is iteratively increased in \qty{0.1}{GeV} steps from \qty{0.1}{GeV} to \qty{0.5}{GeV} (\qty{0.3}{GeV} to \qty{0.7}{GeV}) for electron tracks (positron tracks).
+Electron and positron tracks are first handled independently to better judge the effect of the cuts.
+Ultimately, a cut at $p_{\rm cut}=\qty{0.4}{GeV}$ is found to be most suitable for both track types.
+
+\subsubsection{Electron track momentum cuts}
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_track_momentum/ele_track_p_ele_low_p_cut_14567.pdf}
+        \caption{Cuts applied on sanity-selected sample.}
+        \label{fig:selection:electron_track_momentum:raw}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_track_momentum/ele.getP()_nm1_ele_low_p_cut_data.pdf}
+        \caption{N-1 effect of electron low-momentum cut.}
+        \label{fig:selection:electron_track_momentum:nm1}
+    \end{subfigure}
+    \caption[Effect of electron low-momentum cut on data]{Effect of electron low-momentum cut on data. The left plot shows the effect of progressive tightening of the electron low-momentum cut on data from run 14567. In the right plot, all preselection cuts have been applied except for the electron low momentum cut (light colors). The effect of a $p_{e^-} > \qty{0.4}{GeV}$ cut is shown in the solid colors for data from three runs.}
+    \label{fig:selection:electron_track_momentum}
+\end{figure}
+
+The electron momentum cut is first applied individually on top of the sanity cuts, and the selection efficiency for each cut value is determined, see \Cref{tab:selection:pre:elemom:efficiency}.
+For an illustration of the typical shape of the electron momentum distribution in data and the cut positions, refer to \Cref{fig:selection:electron_track_momentum:raw}.
+The $p_{e^-}$ distribution peaks towards low values, such that for cut values $p_{\rm cut}\geq\qty{0.4}{GeV}$ the peak of the distribution is cut out.
+However, these particularly low-momentum electron tracks are removed by other preselection cuts regardless, as seen in \Cref{fig:selection:electron_track_momentum:nm1}, where the effect of the low $p_{e^-}$ cut is shown relative to all other preselection cuts.
+These N-1 cut analysis histograms are all scaled to $\sum_i \text{bin}_i = 1$ to allow easy comparison of different samples at once.
+The histograms including all cuts are scaled with respect to their mother distributions to preserve the ratio between cut and uncut events throughout scaling.
+
+\Cref{fig:selection:electron_track_momentum:ap} illustrates the effect of the electron momentum cut on \ap signal \gls{mc}. Visible in the invariant mass plot is the contamination of the recoil electron to the vertex mass, especially at low masses. When the recoil electron is mistaken for radiative electron, no narrow mass peak is formed. As can be seen in the figure, the narrow mass peak sits on top of the broad background of the recoil electron plus the radiative positron.
+Most importantly, while there is some shaping of the invariant mass distribution, the mass peak remains mostly unaffected by the $p_{e^-}$ cuts.
+Additionally, the characteristic displacement along the z-axis of the signal vertices is preserved.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{llllll}
+        \toprule
+        & \multicolumn{5}{c}{\textbf{lower limit for $p_{e^-}$}}\\
+        \textbf{sample} & \textbf{\SI{0.1}{GeV}} & \textbf{\SI{0.2}{GeV}} & \textbf{\SI{0.3}{GeV}} & \textbf{\SI{0.4}{GeV}} & \textbf{\SI{0.5}{GeV}} \\
+        \midrule
+        14231 & \SI{100.0}{\%} & \SI{97.50}{\%} & \SI{87.40}{\%} & \SI{74.72}{\%} & \SI{63.98}{\%} \\
+        14567 & \SI{100.0}{\%} & \SI{97.43}{\%} & \SI{87.49}{\%} & \SI{74.53}{\%} & \SI{63.72}{\%} \\
+        14707 & \SI{100.0}{\%} & \SI{97.52}{\%} & \SI{87.61}{\%} & \SI{75.10}{\%} & \SI{64.30}{\%} \\
+        \midrule
+        tritrig+pulser & \SI{99.99}{\%} & \SI{96.58}{\%} & \SI{85.18}{\%} & \SI{71.65}{\%} & \SI{60.24}{\%} \\
+        WAB+pulser & \SI{99.99}{\%} & \SI{97.23}{\%} & \SI{89.84}{\%} & \SI{81.76}{\%} & \SI{74.82}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{60}{MeV}$ & \SI{99.99}{\%} & \SI{96.77}{\%} & \SI{87.49}{\%} & \SI{77.10}{\%} & \SI{67.91}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{120}{MeV}$ & \SI{99.99}{\%} & \SI{97.69}{\%} & \SI{91.88}{\%} & \SI{85.11}{\%} & \SI{78.96}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{180}{MeV}$ & \SI{99.99}{\%} & \SI{98.00}{\%} & \SI{92.75}{\%} & \SI{86.30}{\%} & \SI{80.41}{\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of electron momentum cuts]{Selection efficiency of electron momentum cuts relative to sanity cuts.}
+    \label{tab:selection:pre:elemom:efficiency}
+\end{table}
+
+Based on the observed selection efficiencies, the lack of shaping of the invariant mass peaks in signal \gls{mc}, and the geometric considerations outlined above, an electron low-momentum cut of $p_{e^-}>\qty{0.4}{GeV}$ is chosen.
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_track_momentum/vertex.invM__nm1_ele_low_p_cut_ap.pdf}
+        \caption{Reconstructed invariant mass distribution.}
+        \label{fig:selection:electron_track_momentum:nm1:mass}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_track_momentum/vertex.getZ()_nm1_ele_low_p_cut_ap.pdf}
+        \caption{Reconstructed vertex z-position.}
+        \label{fig:selection:electron_track_momentum:nm1:zvtx}
+    \end{subfigure}
+    \caption{N-1 effect of electron low momentum cut on \ap signal MC samples. }
+    \label{fig:selection:electron_track_momentum:ap}
+\end{figure}
+
+
+\subsubsection{Positron track momentum cuts}
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_track_momentum/pos_track_p_pos_low_p_cut_14567.pdf}
+        \caption{Cuts applied on sanity-selected sample.}
+        \label{fig:selection:positron_track_momentum:raw}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_track_momentum/pos.getP()_nm1_pos_low_p_cut_data.pdf}
+        \caption{N-1 effect of positron low momentum cut.}
+        \label{fig:selection:positron_track_momentum:nm1}
+    \end{subfigure}
+    \caption[Effect of positron low-momentum cut on data]{Effect of positron low-momentum cut on data. The left plot shows the effect of progressive tightening of the positron low-momentum cut on data from run 14567. In the right plot, all preselection cuts have been applied except for the positron low-momentum cut (light colors). The effect of a $p_{e^+} > \qty{0.4}{GeV}$ cut is shown in the solid colors for data from three runs.}
+    \label{fig:selection:positron_track_momentum}
+\end{figure}
+The effect of a low-momentum cut for positrons is very minor.
+The trigger energy threshold for the positron trigger lies at about \qty{0.4}{GeV}, see \Cref{sec:intro:detector:trigger}, implying that most events with this trigger contain positron tracks of that momentum, or higher.
+This is reflected in the selection efficiencies summarized in \Cref{tab:selection:pre:posmom:efficiency} and can also be seen in \Cref{fig:selection:positron_track_momentum}.
+The positron low-momentum cut has almost no effect on the \gls{mc} signal distributions as implied by the selection efficiencies in \Cref{tab:selection:pre:posmom:efficiency}.
+The corresponding invariant mass and $z_{\rm vtx}$ distributions for signal can be found in \Cref{sec:appendix_preselection}.
+
+Based on the trigger threshold, the geometric considerations outlined above, and to match the electron low-momentum cut, a cut of $p_{e^+}>\qty{0.4}{GeV}$ is chosen for positron tracks.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{llllll}
+        \toprule
+        & \multicolumn{5}{c}{\textbf{lower limit for $p_{e^+}$}}\\
+        \textbf{sample} & \textbf{\SI{0.3}{GeV}} & \textbf{\SI{0.4}{GeV}} & \textbf{\SI{0.5}{GeV}} & \textbf{\SI{0.6}{GeV}} & \textbf{\SI{0.7}{GeV}} \\
+        \midrule
+        14231 & \SI{99.99}{\%} & \SI{99.99}{\%} & \SI{99.96}{\%} & \SI{99.81}{\%} & \SI{98.55}{\%} \\
+        14567 & \SI{99.98}{\%} & \SI{99.98}{\%} & \SI{99.96}{\%} & \SI{99.82}{\%} & \SI{98.63}{\%} \\
+        14707 & \SI{99.99}{\%} & \SI{99.99}{\%} & \SI{99.96}{\%} & \SI{99.82}{\%} & \SI{98.59}{\%} \\
+        \midrule
+        tritrig+pulser & \SI{99.98}{\%} & \SI{99.97}{\%} & \SI{99.96}{\%} & \SI{99.90}{\%} & \SI{99.11}{\%} \\
+        WAB+pulser & \SI{99.83}{\%} & \SI{99.81}{\%} & \SI{99.74}{\%} & \SI{99.04}{\%} & \SI{96.19}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{60}{MeV}$ & \SI{99.96}{\%} & \SI{99.95}{\%} & \SI{99.92}{\%} & \SI{99.80}{\%} & \SI{98.35}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{120}{MeV}$ & \SI{99.87}{\%} & \SI{99.87}{\%} & \SI{99.85}{\%} & \SI{99.66}{\%} & \SI{98.69}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{180}{MeV}$ & \SI{99.86}{\%} & \SI{99.86}{\%} & \SI{99.85}{\%} & \SI{99.70}{\%} & \SI{99.31}{\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of positron momentum cuts]{Selection efficiency of positron momentum cuts relative to sanity cuts.}
+    \label{tab:selection:pre:posmom:efficiency}
+\end{table}
+
+\subsection{Hits on Track} \label{sec:selection:pre:track_nhits}
+At \gls{hps}, the Kalman filter reconstruction of tracks requires at least 5 hits-on-track. 
+In this case, hits refer to reconstructed 2d hits on a sensor, i.e., a strip hit (cluster) is reconstructed in at least 5 sensors. A strip-hit (cluster) is more than just an individual strip's charge deposition. An event having 5 strip hits requires that along 5 different layers there are individual groupings of strips with charge depositions above a significant threshold. Adjacent above-threshold strips within a single layer are often into these groups. As our reconstruction language sometimes calls the individual strip charges as well as their composite clusters "hits", it is useful to distinguish that the tracking threshold of 5 hits refers to 5 combined, separate layer, groupings. Since each layer consists of an axial and a stereo sensor and the \gls{svt} has 7 layers, we expect a maximum of 14 hits on track.
+The momentum and position resolution of each track scales with the number of hits-on-track.
+Therefore, $N_\text{2D hits}$ should be maximized. 
+However, low momentum tracks may exit the detector before passing through all \gls{svt} layers, due to their strong curvature.
+Overall, a balance has to be found between retaining lower momentum tracks and optimizing the average track quality and resolution by requiring high $N_\text{2D hits}$.
+
+In the following two subsections, the tuning of the $N_\text{2D hits}$ cut is described. 
+The procedure is very similar to the determination of the momentum cuts, described in the previous section.
+The number of retained events after applying a $N_\text{2D hits} > N_\text{cut}$ requirement is compared to the original number of events after applying the sanity cuts described in \Cref{sec:selection:pre:optim:sanity}.
+Again, electron and positron tracks are handled separately at first.
+$N_\text{cut}$ values in $[7,12]$ are tested, increase the lower limit of $N_{\text{2D hits}}$ from $N_{\text{2D hits}} > 7$ to $N_{\text{2D hits}} > 12$ in steps of one.
+For both track types, $N_{\text{2D hits}} > 9$ ($N_{\text{2D hits}} \geq 10$) is found to be most appropriate.
+
+\subsubsection{Electron $N_\text{2D hits}$ cut}
+Since the number of hits-on-track and the momentum of the reconstructed track are correlated, increasing $N_{\rm cut}$ shapes the momentum distribution by removing mostly low-momentum tracks, as highlighted in \Cref{fig:selection:electron_nhits}.
+Considering that there is a risk of using the recoil beam electron instead of the actual vertex electron to reconstruct the vertex object, applying stringent momentum and $N_\text{2D hits}$ cuts on the electron track can clean up the data sample.
+This can be seen in \Cref{fig:selection:electron_nhits:raw:ap}, where starting with $N_{\rm 2D~hits}>9$ the low-momentum peak in the electron momentum distribution vanishes.
+
+Signal \gls{mc} and data behave very similarly when tightening the $N_{\rm 2D~hits}$ cut, as can be seen by the selection efficiencies in \Cref{tab:selection:pre:elenhits:efficiency}.
+While a high cut reduces the selection efficiency significantly, it does not shape the invariant mass or $z_{\rm vtx}$ distributions for the signal samples. Appropriate illustrations of this can be found in \Cref{sec:appendix_preselection}.
+Overall, getting a handle on the recoil electrons is the main motivation in choosing a relatively high $N_{\rm 2D~hits} > 9$ cut.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lrrrrrr}
+        \toprule
+         & \multicolumn{6}{c}{\textbf{lower limit for $N_{\text{2D hits}, e^-}$}}\\
+        \textbf{sample} & \multicolumn{1}{c}{7} & \multicolumn{1}{c}{8} & \multicolumn{1}{c}{9} & \multicolumn{1}{c}{10} & \multicolumn{1}{c}{11} & \multicolumn{1}{c}{12} \\
+        \midrule
+        14231 & \qty{99.01}{\%} & \qty{75.12}{\%} & \qty{54.41}{\%} & \qty{35.18}{\%} & \qty{23.02}{\%} & \qty{13.93}{\%} \\
+        14567 & \qty{99.07}{\%} & \qty{74.99}{\%} & \qty{53.72}{\%} & \qty{34.83}{\%} & \qty{22.90}{\%} & \qty{13.80}{\%} \\
+        14707 & \qty{99.01}{\%} & \qty{75.03}{\%} & \qty{53.56}{\%} & \qty{34.89}{\%} & \qty{22.87}{\%} & \qty{13.65}{\%} \\
+        \midrule
+        tritrig+pulser & \qty{96.56}{\%} & \qty{71.09}{\%} & \qty{49.44}{\%} & \qty{31.11}{\%} & \qty{19.92}{\%} & \qty{11.90}{\%} \\
+        WAB+pulser & \qty{97.53}{\%} & \qty{77.87}{\%} & \qty{62.28}{\%} & \qty{48.99}{\%} & \qty{37.59}{\%} & \qty{27.86}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{60}{MeV}$ & \qty{96.74}{\%} & \qty{72.64}{\%} & \qty{52.32}{\%} & \qty{35.38}{\%} & \qty{23.85}{\%} & \qty{14.76}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{120}{MeV}$ & \qty{96.82}{\%} & \qty{77.59}{\%} & \qty{58.30}{\%} & \qty{40.14}{\%} & \qty{26.55}{\%} & \qty{14.34}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{180}{MeV}$ & \qty{96.76}{\%} & \qty{73.95}{\%} & \qty{53.04}{\%} & \qty{34.08}{\%} & \qty{21.22}{\%} & \qty{11.02}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of electron $N_{\rm 2D~hits}$ cuts]{Selection efficiency of electron $N_{\rm 2D~hits}$ cuts.}
+    \label{tab:selection:pre:elenhits:efficiency}
+\end{table}
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/ele_track_nhits_ele_nhits_cut_14567.pdf}
+        \caption{Cuts applied on sanity-selected sample -- $N_\text{hits}$.}
+        \label{fig:selection:electron_nhits:raw:nhits}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/ele.track_.n_hits__nm1_ele_nhits_cut_data.pdf}
+        \caption{N-1 effect of electron $N_{\rm 2D hits}$ cut on $N_{\rm hits}$ (data).}
+        \label{fig:selection:electron_nhits:nm1:nhits}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/ele_track_p_ele_nhits_cut_14567.pdf}
+        \caption{Cuts applied on sanity-selected sample -- $p_{e^-}$.}
+        \label{fig:selection:electron_nhits:raw:pele}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/ele.getP()_nm1_ele_nhits_cut_data.pdf}
+        \caption{N-1 effect of electron $N_{\rm 2D hits}$ cut on $p_{e^-}$ (data).}
+        \label{fig:selection:electron_nhits:nm1:pele}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/ele_track_p_ele_nhits_cut_ap120.pdf}
+        \caption{Cuts applied on sanity-selected \ap sample -- $p_{e^-}$.}
+        \label{fig:selection:electron_nhits:raw:ap}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/ele.getP()_nm1_ele_nhits_cut_ap.pdf}
+        \caption{N-1 effect of electron $N_{\rm 2D hits}$ cut on $p_{e^-}$ (\ap).}
+        \label{fig:selection:electron_nhits:nm1:ap}
+    \end{subfigure}
+    \caption[Effect of of electron $N_{\rm 2D~hits}$ cut on data and signal MC]{Effect of of electron $N_{\rm 2D~hits}$ cut on data and signal MC. The left column shows the effect of progressive tightening of the electron $N_{\rm 2D~hits}$ cut on sanity-selected samples. In the right column, all preselection cuts have been applied except for the electron $N_{\rm 2D~hits}$ cut (light colors). The effect of a $N_{\rm 2D~hits} > 9$ cut is shown in the solid colors for data from three runs and \ap signal MC samples. The first and second rows show the cut effects on data from selected runs (14567 in (a) and (c), as labeled in (b) and (d)). The first row shows the effect on the electron $N_{\rm 2D~hits}$ distribution, the second row on the electron momentum distribution.
+    The last row illustrates the effect of $N_{\rm 2D~hits}$ cuts on selected \ap signal samples ($m_{\ap}=\qty{120}{MeV}$ in (e), varying masses in (f)).}
+    \label{fig:selection:electron_nhits}
+\end{figure}
+
+
+\subsubsection{Positron $N_\text{2D hits}$ cut}
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_nhits/pos_track_p_pos_nhits_cut_14567.pdf}
+        \caption{Cuts applied on sanity-selected data sample.}
+        \label{fig:selection:positron_nhits:raw:ppos:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_nhits/pos.getP()_nm1_pos_nhits_cut_data.pdf}
+        \caption{N-1 effect of positron $N_{hits}$ on $p_{e^+}$ (data).}
+        \label{fig:selection:positron_nhits:nm1:ppos:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_nhits/pos_track_p_pos_nhits_cut_ap120.pdf}
+        \caption{Cuts applied on sanity-selected \ap sample.}
+        \label{fig:selection:positron_nhits:raw:ppos:ap}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_nhits/pos.getP()_nm1_pos_nhits_cut_ap.pdf}
+        \caption{N-1 effect of positron $N_{hits}$ on $p_{e^+}$ (\ap).}
+        \label{fig:selection:positron_nhits:nm1:ppos:ap}
+    \end{subfigure}
+    \caption[Effect of of positron $N_{\rm 2D~hits}$ cut on data and signal MC]{Effect of of positron $N_{\rm 2D~hits}$ cut on data and signal MC. The left column shows the effect of progressive tightening of the positron $N_{\rm 2D~hits}$ cut on sanity-selected samples. In the right column, all preselection cuts have been applied except for the positron $N_{\rm 2D~hits}$ cut (light colors). The effect of a $N_{\rm 2D~hits} > 9$ cut is shown in the solid colors for data from three runs and \ap signal MC samples.
+    The first row shows data from selected runs (run 14567 in (a); as labeled in (b)). The distributions in the second row are from \ap \gls{mc} (at $m_{\ap}=\qty{120}{MeV}$ in (c), as labeled in (d)).} 
+    \label{fig:selection:positron_nhits}
+\end{figure}
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lrrrrrr}
+        \toprule
+         & \multicolumn{6}{c}{\textbf{lower limit for $N_{\text{2D hits}, e^+}$}}\\
+        \textbf{sample} & \multicolumn{1}{c}{7} & \multicolumn{1}{c}{8} & \multicolumn{1}{c}{9} & \multicolumn{1}{c}{10} & \multicolumn{1}{c}{11} & \multicolumn{1}{c}{12} \\
+        \midrule
+        14231 & \qty{99.97}{\%} & \qty{97.99}{\%} & \qty{93.45}{\%} & \qty{82.81}{\%} & \qty{65.26}{\%} & \qty{38.21}{\%} \\
+        14567 & \qty{99.95}{\%} & \qty{97.80}{\%} & \qty{93.34}{\%} & \qty{82.41}{\%} & \qty{65.26}{\%} & \qty{38.10}{\%} \\
+        14707 & \qty{99.95}{\%} & \qty{97.85}{\%} & \qty{93.03}{\%} & \qty{81.72}{\%} & \qty{63.33}{\%} & \qty{36.37}{\%} \\
+        \midrule
+        tritrig+pulser & \qty{99.79}{\%} & \qty{98.99}{\%} & \qty{96.54}{\%} & \qty{87.74}{\%} & \qty{71.44}{\%} & \qty{42.26}{\%} \\
+        WAB+pulser & \qty{98.00}{\%} & \qty{91.05}{\%} & \qty{77.57}{\%} & \qty{59.24}{\%} & \qty{41.44}{\%} & \qty{24.70}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{60}{MeV}$ & \qty{98.04}{\%} & \qty{91.98}{\%} & \qty{81.27}{\%} & \qty{60.00}{\%} & \qty{43.67}{\%} & \qty{21.10}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{120}{MeV}$ & \qty{98.10}{\%} & \qty{91.57}{\%} & \qty{81.69}{\%} & \qty{59.16}{\%} & \qty{46.14}{\%} & \qty{22.65}{\%} \\
+        \ap+pulser, $m_{\ap} = \qty{180}{MeV}$ & \qty{98.39}{\%} & \qty{92.47}{\%} & \qty{82.47}{\%} & \qty{59.53}{\%} & \qty{46.52}{\%} & \qty{23.14}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of positron $N_{\rm 2D~hits}$ cuts]{Selection efficiency of positron $N_{\rm 2D~hits}$ cuts.}
+    \label{tab:selection:pre:posnhits:efficiency}
+\end{table}
+
+Similar to the shaping effect of the electron $N_\text{2D hits}$ cut on $p_{e^-}$, requiring $N_\text{2D hits} > N_{\rm cut}$ for positron tracks, changes the positron momentum distribution.
+However, comparing \cref{fig:selection:positron_nhits:raw:ppos:data} to \Cref{fig:selection:electron_nhits:raw:pele}, it becomes clear that shaping of the low-momentum region is less pronounced for positrons.
+There are two factors playing into this: first, the positron momentum and $N_{\rm 2D~hits}$ distributions are shaped by the trigger. 
+Since the event is only recorded if a positron of sufficient energy hits the target, the reconstructed positron tracks naturally are longer and at slightly higher momenta.
+Secondly, there are almost no low-momentum recoil electron tracks that get confused as the positron track and pass the sanity cuts.
+Therefore, the positron sample should be completely free of recoil contributions.
+
+The high selection efficiency for $N_\text{2D hits} > 9$ for positron tracks, see \Cref{tab:selection:pre:posnhits:efficiency}, and the minimal shaping effect of the momentum distribution at that cut value, indicate that $N_\text{2D hits} > 9$ is a reasonable cut for retaining high-quality tracks.
+
+\clearpage
+\subsection{Track Fit Quality Cuts} \label{sec:selection:pre:track_quality}
+The last group of track reconstruction-related preselection cuts consists of requirements on the electron and positron track fit.
+The fit quality is measured by $\chi^2_{\rm trk}/\text{ndf}$, where $\chi^2_{\rm trk}$ is returned by the Kalman filter track fitting algorithm, and $\text{ndf}$ is related to the number of hits-on-track.
+Overall, the fit quality is a measure of how close the fitted track is to matching all the hits that are associated with it.
+Fits with $\chi^2_{\rm trk}/\text{ndf} \sim 1$ are generally considered successful. 
+Hence, the $\chi^2_{\rm trk}/\text{ndf}$ cuts are tightened from $\chi^2_{\rm trk}/\text{ndf}<30$ to $\chi^2_{\rm trk}/\text{ndf}<5$ in steps of $5$.
+The selection efficiency and all the key physics distributions are monitored while changing the cut value to find the most appropriate one.
+Electron and positron tracks are first investigated separately, and the cut efficiencies are compared against each other to find the optimal cut, which is found to be $\chi^2_{\rm trk}/\text{ndf} < 20$.
+
+\subsubsection{Electron $\chi^2_{\rm trk}/\mathrm{ndf}$ cuts}
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_chi2ndf/ele_track_chi2ndf_ele_chi2_cut_14567.pdf}
+        \caption{Data from run 14567.}
+        \label{fig:selection:ele_chi2:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_chi2ndf/ele_track_chi2ndf_ele_chi2_cut_ap120.pdf}
+        \caption{\ap signal, $m_{\ap}=\qty{120}{MeV}$.}
+        \label{fig:selection:ele_chi2:ap}
+    \end{subfigure}
+    \caption[Effect of electron $\chi^2_{\rm trk}/\rm ndf$ cut on data and signal MC]{Effect of electron $\chi^2_{\rm trk}/\rm ndf$ cut on data and signal MC. The left (right) plot shows the effect of progressive tightening of the electron $\chi^2_{\rm trk}/\rm ndf$ cut on sanity-selected sample data from run 14567 (signal \gls{mc} at $m_{\ap}=\qty{120}{MeV}$).} 
+    \label{fig:selection:ele_chi2}
+\end{figure}
+Starting with electron tracks, \Cref{fig:selection:ele_chi2} shows that the $\chi^2_{\rm trk}/\text{ndf}$ distribution is peaked towards small values as expected.
+At the chosen scale, the tail towards higher $\chi^2_{\rm trk}/\text{ndf}$ values is hardly visible beyond $\chi^2_{\rm trk}/\text{ndf} > 20$.
+Looking at \Cref{tab:selection:pre:elechi2:efficiency}, it becomes evident that the selection efficiency of $\chi^2_{\rm trk}/\text{ndf} < \chi_\text{cut}$ stays above \qty{90}{\%} for $\chi_\text{cut} \gtrsim 5$.
+This implies that the high $\chi^2_{\rm trk}/\text{ndf}$ tail includes almost no events compared to the peak of the distribution.
+In the end, this cut removes poorly reconstructed low-momentum electron tracks, which are simultaneously targeted by many preselection cuts.
+Therefore, it is decided to move forward with a relatively loose requirement of $\chi^2_{\rm trk}/\text{ndf} < 20$, since the reconstruction quality of the tracks seems overall reasonable and there is no incentive to place a stricter cut.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lrrrrrr}
+        \toprule
+         & \multicolumn{6}{c}{\textbf{upper limit for $\chi^2_{e^-}/\text{ndf}$}}\\
+        \textbf{sample} & \multicolumn{1}{c}{30} & \multicolumn{1}{c}{25} & \multicolumn{1}{c}{20} & \multicolumn{1}{c}{15} & \multicolumn{1}{c}{10} & \multicolumn{1}{c}{5} \\
+        \midrule
+        14231 & \qty{99.46}{\%} & \qty{99.21}{\%} & \qty{98.72}{\%} & \qty{97.57}{\%} & \qty{93.89}{\%} & \qty{80.58}{\%} \\
+        14567 & \qty{99.48}{\%} & \qty{99.22}{\%} & \qty{98.70}{\%} & \qty{97.43}{\%} & \qty{93.67}{\%} & \qty{79.91}{\%} \\
+        14707 & \qty{99.48}{\%} & \qty{99.19}{\%} & \qty{98.64}{\%} & \qty{97.40}{\%} & \qty{93.44}{\%} & \qty{79.59}{\%} \\
+        \midrule
+        tritrig+pulser & \qty{98.36}{\%} & \qty{97.95}{\%} & \qty{97.25}{\%} & \qty{95.71}{\%} & \qty{91.39}{\%} & \qty{77.18}{\%} \\
+        WAB+pulser & \qty{98.75}{\%} & \qty{98.42}{\%} & \qty{97.82}{\%} & \qty{96.44}{\%} & \qty{92.90}{\%} & \qty{79.27}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{60}{MeV}$ & \qty{98.42}{\%} & \qty{98.00}{\%} & \qty{97.19}{\%} & \qty{95.67}{\%} & \qty{91.36}{\%} & \qty{76.73}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{120}{MeV}$ & \qty{98.13}{\%} & \qty{97.66}{\%} & \qty{96.79}{\%} & \qty{95.09}{\%} & \qty{90.08}{\%} & \qty{73.72}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{180}{MeV}$ & \qty{98.30}{\%} & \qty{97.81}{\%} & \qty{96.85}{\%} & \qty{94.85}{\%} & \qty{89.66}{\%} & \qty{73.29}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of electron $\chi^2_{\rm trk}/{\rm ndf}$ cuts]{Selection efficiency of electron $\chi^2_{\rm trk}/{\rm ndf}$ cuts. Note: the data has event skimming applied, which includes a $\chi^2_{\rm trk}/{\rm ndf}<30$ cut, hence the (artifically) higher efficiency in data than MC. }
+    \label{tab:selection:pre:elechi2:efficiency}
+\end{table}
+
+\subsubsection{Positron $\chi^2_{\rm trk}/\mathrm{ndf}$ cuts}
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_chi2ndf/pos_track_chi2ndf_pos_chi2_cut_14567.pdf}
+        \caption{Data from run 14567.}
+        \label{fig:selection:pos_chi2:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_chi2ndf/pos_track_chi2ndf_pos_chi2_cut_ap120.pdf}
+        \caption{\ap signal, $m_{\ap}=\qty{120}{MeV}$.}
+        \label{fig:selection:pos_chi2:ap}
+    \end{subfigure}
+    \caption[Effect of positron $\chi^2_{\rm trk}/\rm ndf$ cut on data and signal MC]{Effect of positron $\chi^2_{\rm trk}/\rm ndf$ cut on data and signal MC. The left (right) plot shows the effect of progressive tightening of the positron $\chi^2_{\rm trk}/\rm ndf$ cut on sanity-selected sample data from run 14567 (signal \gls{mc} at $m_{\ap}=\qty{120}{MeV}$).} 
+    \label{fig:selection:pos_chi2}
+\end{figure}
+
+Analogous reasoning to the arguments outlined in the electron section applies to the positron $\chi^2_{\rm trk}/\mathrm{ndf}$ cut.
+The positron track $\chi^2_{\rm trk}/\mathrm{ndf}$ distributions are peaked at $\chi^2_{\rm trk}/\mathrm{ndf} = 1$, which is expected, although slightly higher than the electron distributions, see \Cref{fig:selection:pos_chi2}. 
+As expected by the similarity of the shape of the distributions, the cut efficiencies for the positron $\chi^2_{\rm trk}/\mathrm{ndf}$ cut, shown in \Cref{tab:selection:pre:poschi2:efficiency}, are very similar to the electron case.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lrrrrrr}
+        \toprule
+         & \multicolumn{6}{c}{\textbf{upper limit for $\chi^2_{e^+}/\text{ndf}$}}\\
+        \textbf{sample} & \multicolumn{1}{c}{30} & \multicolumn{1}{c}{25} & \multicolumn{1}{c}{20} & \multicolumn{1}{c}{15} & \multicolumn{1}{c}{10} & \multicolumn{1}{c}{5} \\
+        \midrule
+        14231 & \qty{99.98}{\%} & \qty{99.89}{\%} & \qty{99.69}{\%} & \qty{99.03}{\%} & \qty{96.13}{\%} & \qty{78.47}{\%} \\
+        14567 & \qty{99.98}{\%} & \qty{99.88}{\%} & \qty{99.62}{\%} & \qty{99.01}{\%} & \qty{96.01}{\%} & \qty{77.80}{\%} \\
+        14707 & \qty{99.99}{\%} & \qty{99.88}{\%} & \qty{99.65}{\%} & \qty{98.96}{\%} & \qty{95.94}{\%} & \qty{76.91}{\%} \\
+        \midrule
+        tritrig+pulser & \qty{99.93}{\%} & \qty{99.88}{\%} & \qty{99.78}{\%} & \qty{99.43}{\%} & \qty{97.28}{\%} & \qty{80.84}{\%} \\
+        WAB+pulser & \qty{98.86}{\%} & \qty{98.34}{\%} & \qty{97.30}{\%} & \qty{95.12}{\%} & \qty{88.12}{\%} & \qty{63.70}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{60}{MeV}$ & \qty{98.74}{\%} & \qty{98.29}{\%} & \qty{97.47}{\%} & \qty{95.57}{\%} & \qty{89.36}{\%} & \qty{65.68}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{120}{MeV}$ & \qty{98.67}{\%} & \qty{98.27}{\%} & \qty{97.47}{\%} & \qty{95.59}{\%} & \qty{90.01}{\%} & \qty{69.24}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{180}{MeV}$ & \qty{99.01}{\%} & \qty{98.64}{\%} & \qty{97.75}{\%} & \qty{95.85}{\%} & \qty{90.63}{\%} & \qty{70.87}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of positron $\chi^2_{\rm trk}/{\rm ndf}$ cuts]{Selection efficiency of positron $\chi^2_{\rm trk}/{\rm ndf}$ cuts.}
+    \label{tab:selection:pre:poschi2:efficiency}
+\end{table}
+
+\clearpage
+\subsection{Vertex Fit Quality Cuts} \label{sec:selection:pre:vertex_quality}
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/vtx_chi2/vtx_chi2_vtx_chi2_cut_14567.pdf}
+        \caption{Data from run 14567.}
+        \label{fig:selection:vtx_chi2:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/vtx_chi2/vtx_chi2_vtx_chi2_cut_ap120.pdf}
+        \caption{\ap signal, $m_{\ap}=\qty{120}{MeV}$.}
+        \label{fig:selection:vtx_chi2:ap}
+    \end{subfigure}
+    \caption[Effect of vertex $\chi_{\rm vtx}^2$ cut on data and signal MC]{Effect of vertex $\chi_{\rm vtx}^2$ cut on data and signal MC. The left (right) plot shows the effect of progressive tightening of the vertex $\chi_{\rm vtx}^2$ cut on sanity-selected sample data from run 14567 (signal \gls{mc} at $m_{\ap}=\qty{120}{MeV}$).} 
+    \label{fig:selection:vtx_chi2}
+\end{figure}
+Unlike the related cut on the track fit quality, the vertex quality is parameterized in terms of $\chi_{\rm vtx}^2$ and not $\chi^2_{\rm vtx}/{\rm ndf}$, since $\rm ndf = const$ for two-track vertices.
+The upper bound for $\chi^2_\text{vtx}$ is decreased in steps of 5 from 30 to 5, as illustrated in \Cref{fig:selection:vtx_chi2}.
+The resulting selection efficiencies are summarized in \Cref{tab:selection:pre:vertexchi2:efficiency} for a variety of data and \gls{mc} samples.
+Since a good vertex fit is integral to the analysis, this cut is set to $\chi^2_\text{vtx} < 20$, which preserves a good amount of the signal while removing poorly reconstructed vertices from all samples.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lrrrrrr}
+        \toprule
+         & \multicolumn{6}{c}{\textbf{upper limit for $\chi^2_\text{vtx}$}}\\
+        \textbf{sample} & \multicolumn{1}{c}{30} & \multicolumn{1}{c}{25} & \multicolumn{1}{c}{20} & \multicolumn{1}{c}{15} & \multicolumn{1}{c}{10} & \multicolumn{1}{c}{5} \\
+        \midrule
+        14231 & \qty{95.03}{\%} & \qty{93.12}{\%} & \qty{90.55}{\%} & \qty{86.86}{\%} & \qty{81.04}{\%} & \qty{68.98}{\%} \\
+        14567 & \qty{95.21}{\%} & \qty{93.16}{\%} & \qty{90.43}{\%} & \qty{86.68}{\%} & \qty{80.83}{\%} & \qty{68.46}{\%} \\
+        14707 & \qty{94.98}{\%} & \qty{92.96}{\%} & \qty{90.22}{\%} & \qty{86.45}{\%} & \qty{80.32}{\%} & \qty{68.03}{\%} \\
+        \midrule
+        tritrig+pulser & \qty{86.30}{\%} & \qty{84.95}{\%} & \qty{83.15}{\%} & \qty{80.47}{\%} & \qty{75.79}{\%} & \qty{65.17}{\%} \\
+        WAB+pulser & \qty{62.21}{\%} & \qty{59.71}{\%} & \qty{56.56}{\%} & \qty{52.71}{\%} & \qty{47.09}{\%} & \qty{37.61}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{60}{MeV}$ & \qty{76.90}{\%} & \qty{74.40}{\%} & \qty{71.01}{\%} & \qty{66.45}{\%} & \qty{59.60}{\%} & \qty{47.51}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{120}{MeV}$ & \qty{78.69}{\%} & \qty{76.57}{\%} & \qty{73.75}{\%} & \qty{69.92}{\%} & \qty{63.87}{\%} & \qty{52.29}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{180}{MeV}$ & \qty{81.74}{\%} & \qty{79.92}{\%} & \qty{77.49}{\%} & \qty{74.03}{\%} & \qty{68.40}{\%} & \qty{57.34}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of vertex fit quality $\chi^2_\text{vtx}$ cuts]{Selection efficiency of vertex fit quality $\chi^2_\text{vtx}$ cuts.}
+    \label{tab:selection:pre:vertexchi2:efficiency}
+\end{table}
+
+The $N-1$ effect of the chosen vertex $\chi^2_\text{vtx}$ cut on a range of simulated \ap signal \gls{mc} samples is shown in \Cref{fig:selection:vtx_chi2:nm1}.
+Applied on its own on the sanity-selected signal samples, the $\chi^2_\text{vtx}$ shapes the vertex momentum distribution by removing mostly low momentum tracks, see relevant plots in \Cref{sec:appendix_preselection}.
+This effect persists ever so slightly after applying all other preselection cuts.
+On the other hand, the invariant mass peaks are almost fully preserved under the $\chi^2_\text{vtx}$ cut and the distribution of the reconstructed vertex z-position is reduced by a constant factor under this cut.
+This implies that the low-momentum vertices that are removed from the sample are genuinely poorly reconstructed vertices.
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/vtx_chi2/vertex.invM__nm1_vtx_chi2_cut_ap.pdf}
+        \caption{Reconstructed invariant mass distribution.}
+        \label{fig:selection:vtx_chi2:nm1:mass}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/vtx_chi2/psum_nm1_vtx_chi2_cut_ap.pdf}
+        \caption{Reconstructed vertex momentum.}
+        \label{fig:selection:vtx_chi2:nm1:psum}
+    \end{subfigure}
+    \caption[N-1 effect of vertex $\chi_{\rm vtx}^2$ cut on \ap signal MC samples]{N-1 effect of vertex $\chi_{\rm vtx}^2$ cut on \ap signal MC samples.}
+    \label{fig:selection:vtx_chi2:nm1}
+\end{figure}
+
+\subsection{Track Timing Cuts}\label{sec:selection:pre:track_time}
+Considering that a positron trigger was used in 2021, the positron cluster times can be used as a reference time that the tracks have to agree with.
+Therefore, the time difference between an electron or positron track and the \textbf{positron cluster} has to be within a certain window.
+After applying a correction of \qty{-37.3}{ns} that shifts the cluster time distributions to be centered around zero, the time difference between track and cluster should also agree with \qty{0}{ns} on average.
+
+The first step is to characterize the time distributions by fitting a Gauss to $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ ($t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$) distributions and extracting the standard deviation $\sigma_{\Delta t}$ as a measure for the width of the distribution.
+In data, it is to be expected that the width and mean of the distributions vary slightly on a run-by-run basis.
+Therefore, the time difference distributions for all production runs fit, and an average value $\bar{\sigma}_{\Delta t}$ is defined.
+The fit range for the Gaussian distribution is set to $[\qty{-4}{ns}, \qty{4}{ns}]$ ($[\qty{-6}{ns}, \qty{6}{ns}]$) for all data (\gls{mc}) fits.
+Once $\bar{\sigma}_{\Delta t}$ has been determined, it serves as a metric for the time cuts by requiring $\Delta t < N \bar{\sigma}_{\Delta t}$, where $N=1,2,3,4$. 
+An analogous process is applied to determine appropriate cuts on the relative track time, $t_{e^-, \text{trk}} - t_{e^+, \text{trk}}$.
+
+In contrast to all other preselection cuts, the efficiency of the time cuts is not determined individually on top of the sanity cuts.
+Rather, the time cuts are evaluated after applying all other preselection cuts, since low momentum and poorly reconstructed tracks broaden the track time peaks.
+Ultimately, $\Delta t < 3\bar{\sigma}_{\Delta t}$ is chosen for all time cuts, where $\bar{\sigma}_{\Delta t}$ assumes different values depending on the type of cut and the sample (data vs MC).
+
+\subsubsection{Electron track time cuts}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_track_cluster_dt_tritrig_MC_fit.pdf}
+    \caption[Exemplary Gaussian fit to $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ distribution for trident MC]{Exemplary Gaussian fit to $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ distribution for trident \gls{mc}. The in-time peak sits on a flat plateau of random events.}
+    \label{fig:selection:pre:electron_track_time:example}
+\end{figure}
+
+As described above, the first step is to fit a Gaussian to the $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ distribution.
+Since the electron track time distribution consists of a peak on top of a flat background, a simple Gaussian fit is not ideal, as illustrated in \Cref{fig:selection:pre:electron_track_time:example} for trident \gls{mc}, but sufficient for the given purpose.
+\Cref{fig:selection:electron_track_time:data} shows the width of the $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ peaks obtained by fits to the $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ distributions for all runs.
+
+\begin{table}[hbt]
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+         & \multicolumn{4}{c}{\textbf{deviation of $\Delta(t_{e^-, \text{trk}}, t_{e^+, \text{clu}})$ from \qty{0}{ns}}}\\
+        \textbf{data} & $1\sigma = \qty{2.0}{ns}$ & $2\sigma = \qty{4.0}{ns}$ & $3\sigma = \qty{6.0}{ns}$ & $4\sigma = \qty{8.0}{ns}$ \\
+        \midrule
+        14231 & \qty{47.23}{\%} & \qty{63.49}{\%} & \qty{70.41}{\%} & \qty{74.74}{\%} \\
+        14567 & \qty{48.79}{\%} & \qty{64.17}{\%} & \qty{70.86}{\%} & \qty{75.17}{\%} \\
+        14707 & \qty{48.79}{\%} & \qty{63.74}{\%} & \qty{70.39}{\%} & \qty{74.91}{\%} \\
+        \midrule
+        \textbf{MC} & $1\sigma = \qty{2.0}{ns}$ & $2\sigma = \qty{4.0}{ns}$ & $3\sigma = \qty{6.0}{ns}$ & $4\sigma = \qty{8.0}{ns}$ \\
+        \midrule
+        tritrig+pulser & \qty{45.89}{\%} & \qty{62.22}{\%} & \qty{67.43}{\%} & \qty{71.05}{\%}\\
+        WAB+pulser & \qty{48.53}{\%} & \qty{65.02}{\%} & \qty{69.51}{\%} & \qty{72.22}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{60}{MeV}$ & \qty{51.12}{\%} & \qty{68.84}{\%} & \qty{74.10}{\%} & \qty{77.28}{\%}\\
+        \ap+pulser, $m_{\ap}=\qty{120}{MeV}$ & \qty{61.93}{\%} & \qty{81.28}{\%} & \qty{86.30}{\%} & \qty{88.74}{\%}\\
+        \ap+pulser, $m_{\ap}=\qty{180}{MeV}$ & \qty{64.44}{\%} & \qty{83.53}{\%} & \qty{87.69}{\%} & \qty{89.87}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of electron track time cuts]{Selection efficiency of electron track time cuts.}
+    \label{tab:selection:pre:eletime:efficiency}
+\end{table}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_track_cluster_dt_sigma_fit_zoomed.pdf}
+    \caption[Extracted width of $t_{e^-,\text{trk}} - t_{e^+,\text{clu}}$ peak across all runs]{Extracted width of $t_{e^-,\text{trk}} - t_{e^+,\text{clu}}$ peak across all runs. The distribution is fit by a $0^{\rm th}$-order polynomial to extract the mean value, $\bar{\sigma}_{\Delta t}$.}
+    \label{fig:selection:electron_track_time:data}
+\end{figure}
+
+The average standard deviations are approximated by $\bar{\sigma}_{\Delta t} = \qty{2.0}{ns}$ for data and \gls{mc}, as given by the fit of time differences in \gls{mc} shown in \Cref{fig:selection:pre:electron_track_time:example} and the average $\sigma_{\Delta t}$ shown in \Cref{fig:selection:electron_track_time:data}.
+From this metric, appropriate cut values are determined, as described earlier, by selecting $\Delta(t_{e^-,\text{trk}}, t_{e^+, \text{clu}}) < N\bar{\sigma}_{\Delta t}$ and calculating the selection efficiency.
+\Cref{tab:selection:pre:eletime:efficiency} summarizes all determined selection efficiencies for a set of data and \gls{mc} samples.
+
+Because of the plateau that the $t_{e^-,\text{trk}} - t_{e^+,\text{clu}}$ peak sits on, the $N\sigma_{\Delta t}$ ranges differ significantly from the usual $1\sigma \sim \qty{68}{\%}$, $2\sigma \sim \qty{95}{\%}$, $3\sigma \sim \qty{99.7}{\%}$, etc, relation that is expected for normal distributed variables.
+Nevertheless, $\sigma(t_{e^-,\text{trk}} - t_{e^+, \text{clu}})$ appears to be a reasonable metric to define the electron track time cut.
+
+The effect of the electron track time cut is shown in \Cref{fig:selection:ele_trk_time}.
+As shown in the second row of \Cref{fig:selection:ele_trk_time}, there is a strong correlation between $\Delta(t_{e^-,\text{trk}}, t_{e^+,\text{clu}})$ and the relative track times, $\Delta(t_{e^-, \text{trk}}, t_{e^+,\text{trk}})$.
+Even the widest applied cut, $\Delta(t_{e^-, \text{trk}},t_{e^+,\text{clu}}) < 4\bar{\sigma}_{\Delta t}$, removes most of the out-of-time events in the $\Delta(t_{e^-, \text{trk}}, t_{e^+, \text{trk}})$ distributions for data and signal \gls{mc}.
+While this correlation is expected -- both time differences depend on the electron track time -- it makes it hard to illustrate the effect of individual time cuts in an N-1 fashion.
+Therefore, the overall effect of all time cuts will be discussed further at the end of this section.
+
+The third row of \Cref{fig:selection:ele_trk_time} illustrates the effect of the electron time cut on the electron momentum distribution for different $N\bar{\sigma}_{\Delta t}$ values.
+Considering the $m_{\ap}=\qty{120}{MeV}$ signal sample in \Cref{fig:selection:ele_trk_time:ap:ele_p}, it appears like the time cut mostly removes low momentum tracks and has little effect on tracks with $p>\qty{1.5}{GeV}$, that is for $N_{\sigma} \geq 2$.
+
+The final preselection keeps events with $\Delta(t_{e^-, \text{trk}}, t_{e^+, \text{clu}}) < 3\sigma(t_{e^-, \text{trk}} - t_{e^+, \text{clu}})$. 
+This cut selects most of the in-time peak for all considered samples, even if $\mu(t_{e^-, \text{trk}} - t_{e^+, \text{clu}}) \neq \qty{0}{ns}$, while still posing a strict requirement on $t_{e^-, \text{trk}}$ in relation to $t_{e^+, \text{clu}}$.
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_track_clust_dt_ele_time_cut_14567.pdf}
+        \caption{$t_{e^-, \rm trk}-t_{e^+, \rm clu}$ in data (run 14567).}
+        \label{fig:selection:ele_trk_time:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_track_clust_dt_ele_time_cut_MC_ap120.pdf}
+        \caption{$t_{e^-, \rm trk}-t_{e^+, \rm clu}$ in \ap MC ($m_{\ap}=\qty{120}{MeV}$).}
+        \label{fig:selection:ele_trk_time:ap}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_pos_track_dt_ele_time_cut_14567.pdf}
+        \caption{$t_{e^-, \rm trk}-t_{e^+, \rm trk}$ in data (run 14567).}
+        \label{fig:selection:ele_trk_time:data:trk_dt}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_pos_track_dt_ele_time_cut_MC_ap120.pdf}
+        \caption{$t_{e^-, \rm trk}-t_{e^+, \rm trk}$ in \ap MC ($m_{\ap}=\qty{120}{MeV}$).}
+        \label{fig:selection:ele_trk_time:ap:trk_dt}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_track_p_ele_time_cut_14567.pdf}
+        \caption{$p_{e^-}$ in data (run 14567).}
+        \label{fig:selection:ele_trk_time:data:ele_p}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_trk_clu/ele_track_p_ele_time_cut_MC_ap120.pdf}
+        \caption{$p_{e^-}$ in \ap MC ($m_{\ap}=\qty{120}{MeV}$).}
+        \label{fig:selection:ele_trk_time:ap:ele_p}
+    \end{subfigure}
+    \caption[Effect of electron track time cut on data and signal MC]{Effect of electron track time cut on data and signal MC. The left (right) column shows the effect of progressive tightening of the electron track time cut on data from run 14567 (signal \gls{mc} at $m_{\ap}=\qty{120}{MeV}$) with all preselection cuts except time cuts applied.
+    The first row depicts the $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ distribution in both samples. Here, the cutoff at $\Delta t \simeq \qty{20}{ns}$ in (a) comes from the skimming cuts described in \Cref{sec:reco:skimming}. The effect is absent in \gls{mc} because the \gls{mc} samples don't go through the skimming step.
+    The second row shows the relative track time to illustrate the correlation between the two variables.
+    In the third row, the effect of the electron time cut on the electron momentum distribution is shown.} 
+    \label{fig:selection:ele_trk_time}
+\end{figure}
+\clearpage
+
+
+
+
+\subsubsection{Positron track time cuts}
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/selection/time_cuts/pos_trk_clu/pos_track_cluster_dt_tritrig_MC_fit.pdf}
+    \caption[Exemplary Gaussian fit to $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ distribution for trident MC]{Exemplary Gaussian fit to $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ distribution for trident \gls{mc}. }
+    \label{fig:selection:pre:positron_track_time:example}
+\end{figure}
+The procedure previously outlined for the $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ distribution is repeated for the positron track time in relation to the positron cluster, $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$.
+An example of the $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ distribution for trident \gls{mc} is given in \Cref{fig:selection:pre:positron_track_time:example}, including a fit to the peak of the distribution.
+The width of the $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ is extracted from this fit as $\sigma_{\Delta t}^{MC} =\qty{1.9}{ns}$.
+\Cref{fig:selection:positron_track_time:data} shows the width of $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ across all data runs.
+The mean value is $\bar{\sigma}_{\Delta t}=\qty{1.7}{ns}$.
+
+Note that this preselection cut is different for \gls{mc} than for data.
+After hit time smearing, described in \Cref{sec:reco:calibration:track_smearing}, the \gls{mc} positron time distribution ends up slightly broader than the data, $\sigma_{\Delta t}^{MC} =\qty{1.9}{ns}$ vs $\bar{\sigma}_{\Delta t}=\qty{1.7}{ns}$.
+From $\sigma_{\Delta t}^{MC}$ and $\bar{\sigma}_{\Delta t}$, appropriate cut values are determined by selecting $\Delta(t_{e^+, \text{trk}}, t_{e^+, \text{clu}}) < N\sigma_{\Delta t}$ and calculating the selection efficiency.
+\Cref{tab:selection:pre:postime:efficiency} summarizes all determined selection efficiencies for a set of data and \gls{mc} samples.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+         & \multicolumn{4}{c}{\textbf{deviation of $\Delta(t_{e^+, \text{trk}}, t_{e^+, \text{clu}})$ from \qty{0}{ns}}}\\
+        \textbf{data} & $1\sigma = \qty{1.7}{ns}$ & $2\sigma = \qty{3.4}{ns}$ & $3\sigma = \qty{5.1}{ns}$ & $4\sigma = \qty{6.8}{ns}$ \\
+        \midrule
+        14231 & \qty{63.24}{\%} & \qty{84.36}{\%} & \qty{91.65}{\%} & \qty{95.01}{\%} \\
+        14567 & \qty{66.21}{\%} & \qty{85.69}{\%} & \qty{92.39}{\%} & \qty{95.54}{\%} \\
+        14707 & \qty{64.48}{\%} & \qty{84.43}{\%} & \qty{91.48}{\%} & \qty{95.11}{\%} \\
+        \midrule
+        \textbf{MC} & $1\sigma = \qty{1.9}{ns}$ & $2\sigma = \qty{3.8}{ns}$ & $3\sigma = \qty{5.7}{ns}$ & $4\sigma = \qty{7.6}{ns}$ \\
+        \midrule
+        tritrig+pulser & \qty{65.09}{\%} & \qty{87.64}{\%} & \qty{93.34}{\%} & \qty{96.25}{\%}\\
+        WAB+pulser & \qty{53.05}{\%} & \qty{74.99}{\%} & \qty{82.01}{\%} & \qty{85.91}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{60}{MeV}$ & \qty{64.23}{\%} & \qty{87.38}{\%} & \qty{93.49}{\%} & \qty{96.35}{\%}\\
+        \ap+pulser, $m_{\ap}=\qty{120}{MeV}$ & \qty{68.03}{\%} & \qty{90.00}{\%} & \qty{95.10}{\%} & \qty{97.28}{\%}\\
+        \ap+pulser, $m_{\ap}=\qty{180}{MeV}$ & \qty{69.90}{\%} & \qty{91.37}{\%} & \qty{95.64}{\%} & \qty{97.52}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of positron track time cuts]{Selection efficiency of positron track time cuts.}
+    \label{tab:selection:pre:postime:efficiency}
+\end{table}
+
+\begin{figure}[H]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/pos_trk_clu/pos_track_clust_dt_pos_time_cut_14567.pdf}
+        \caption{$t_{e^+, \rm trk}-t_{e^+, \rm clu}$ in data (run 14567).}
+        \label{fig:selection:pos_trk_time:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/pos_trk_clu/pos_track_clust_dt_pos_time_cut_MC_ap120.pdf}
+        \caption{$t_{e^+, \rm trk}-t_{e^+, \rm clu}$ in \ap MC ($m_{\ap}=\qty{120}{MeV}$).}
+        \label{fig:selection:pos_trk_time:ap}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/pos_trk_clu/ele_pos_track_dt_pos_time_cut_14567.pdf}
+        \caption{$t_{e^-, \rm trk}-t_{e^+, \rm trk}$ in data (run 14567).}
+        \label{fig:selection:pos_trk_time:data:trk_dt}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/pos_trk_clu/ele_pos_track_dt_pos_time_cut_MC_ap120.pdf}
+        \caption{$t_{e^-, \rm trk}-t_{e^+, \rm trk}$ in \ap MC ($m_{\ap}=\qty{120}{MeV}$).}
+        \label{fig:selection:pos_trk_time:ap:trk_dt}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/pos_trk_clu/pos_track_p_pos_time_cut_14567.pdf}
+        \caption{$p_{e^+}$ in data (run 14567).}
+        \label{fig:selection:pos_trk_time:data:pos_p}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/pos_trk_clu/pos_track_p_pos_time_cut_MC_ap120.pdf}
+        \caption{$p_{e^-}$ in \ap MC ($m_{\ap}=\qty{120}{MeV}$).}
+        \label{fig:selection:pos_trk_time:ap:pos_p}
+    \end{subfigure}
+    \caption[Effect of positron track time cut on data and signal MC]{Effect of positron track time cut on data and signal MC. The left (right) column shows the effect of progressive tightening of the positron track time cut on data from run 14567 (signal \gls{mc} at $m_{\ap}=\qty{120}{MeV}$) with all preselection cuts except time cuts applied.
+    The first row depicts the $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ distribution in both samples.
+    The second row shows the relative track time to illustrate the correlation between the two variables.
+    In the third row, the effect of the positron time cut on the positron momentum distribution is shown.} 
+    \label{fig:selection:pos_trk_time}
+\end{figure}
+\clearpage
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/selection/time_cuts/pos_trk_clu/pos_track_cluster_dt_sigma_fit_zoomed.pdf}
+    \caption[Extracted width of $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ peak across all runs]{Extracted width of $t_{e^+, \text{trk}} - t_{e^+, \text{clu}}$ peak across all runs. The distribution is fit by a $0^{\rm th}$-order polynomial to extract the mean value, $\bar{\sigma}_{\Delta t}$.}
+    \label{fig:selection:positron_track_time:data}
+\end{figure}
+
+In \Cref{fig:selection:pos_trk_time}, the effect of the positron time cut is illustrated on a data sample from run 14567 and $m_{\ap}=\qty{120}{MeV}$ \ap signal \gls{mc}.
+As for the electron time cut, a strong correlation between $\Delta(t_{e^+, \text{trk}}, t_{e^+, \text{clu}})$ and $\Delta(t_{e^-, \text{trk}}, t_{e^+, \text{trk}})$ is expected.
+Contrary to the electron time cut, however, the positron time cut only reduces the overall number of events rather than shaping the tails of the distributions, as seen in \Cref{fig:selection:pos_trk_time:data:trk_dt} and \Cref{fig:selection:pos_trk_time:ap:trk_dt}.
+A similar effect is observed for the positron momentum distribution.
+Where the electron time cut removes mostly lower momentum tracks, the positron time cut shows a constant effect across all momenta.
+
+A $3\sigma$ cut is chosen for the positron track time cut as it maintains selection efficiencies above \qty{90}{\%} for almost all tested samples while showing the desired effect of removing out-of-time backgrounds without cutting into the signal distributions.
+
+
+
+
+
+\subsubsection{Relative track time cuts}
+Following the same steps, the procedure is repeated for the relative track time, $t_{e^-, \text{trk}} - t_{e^+, \text{trk}}$ -- first the width of the distribution is determined for \gls{mc} and data, see \Cref{fig:selection:pre:ele_pos_time:example} and \Cref{fig:selection:ele_pos_time:data}, then the cuts of varying $N\sigma_{\Delta t}$ are applied to the data samples and the cut efficiency is recorded.
+Moving forward, the average standard deviations are approximated by $\bar{\sigma}_{\Delta t} = \qty{2.6}{ns}$ for data and $\sigma_{\Delta t}^{MC}=\qty{3.1}{ns}$ for \gls{mc}.
+$\Delta(t_{e^-, \text{trk}}, t_{e^+, \text{trk}}) < N\sigma_{\Delta t}$ cuts are applied to a range of data and \gls{mc} samples, and the selection efficiency is determined for each $N$.
+\Cref{tab:selection:pre:postime:efficiency} summarizes all determined selection efficiencies for a set of data and \gls{mc} samples.
+Analogous to the other time cuts, a cut of $\Delta(t_{e^-, \rm trk},t_{e^+, \rm trk}) < 3\sigma$ is chosen.
+
+\Cref{fig:selection:ele_pos_trk} shows again that the relative track time cut and the $\Delta(t_{e^-,\rm trk}, t_{e^+, \rm trk})$ cut are correlated and ultimately remove similar events from the data sample.
+The relative time cut is nevertheless included in addition to the individual track time cuts because it gets at some of the outlier events $\Delta(t_{e^-,\rm trk}, t_{e^+, \rm clu}) < 3\sigma$ does not catch, see \Cref{fig:selection:ele_trk_time:data:trk_dt}.
+Furthermore, a relative track time cut is included in the event skimming and should therefore also be part of the preselection to put data and \gls{mc} sample, which do not undergo skimming, back on the same footing.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_pos_track_dt_tritrig_MC_fit.pdf}
+    \caption[Exemplary Gaussian fit to $t_{e^-, \text{trk}} - t_{e^+, \text{trk}}$ distribution for trident MC]{Exemplary Gaussian fit to $t_{e^-, \text{trk}} - t_{e^+, \text{trk}}$ distribution for trident \gls{mc}. The fit range is broadened to [\qty{-8}{ns}, \qty{8}{ns}] to accommodate the increased width compared to the other samples.}
+    \label{fig:selection:pre:ele_pos_time:example}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_pos_track_dt_sigma_fit_zoomed.pdf}
+    \caption[Extracted width of $t_{e^-, \text{trk}} - t_{e^+, \text{trk}}$ peak across all runs]{Extracted width of $t_{e^-, \text{trk}} - t_{e^+, \text{trk}}$ peak across all runs. The distribution is fit by a $0^{\rm th}$-order polynomial to extract the mean value, $\bar{\sigma}_{\Delta t}$.}
+    \label{fig:selection:ele_pos_time:data}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+         & \multicolumn{4}{c}{\textbf{deviation of $\Delta(t_{e^-, \text{trk}}, t_{e^+, \text{trk}})$ from \qty{0}{ns}}}\\
+        \textbf{data} & $1\sigma = \qty{2.6}{ns}$ & $2\sigma = \qty{5.2}{ns}$ & $3\sigma = \qty{7.8}{ns}$ & $4\sigma = \qty{10.4}{ns}$ \\
+        \midrule
+        14231 & \qty{44.94}{\%} & \qty{63.57}{\%} & \qty{72.45}{\%} & \qty{72.45}{\%} \\
+        14567 & \qty{46.41}{\%} & \qty{64.21}{\%} & \qty{72.88}{\%} & \qty{78.48}{\%} \\
+        14707 & \qty{45.89}{\%} & \qty{63.56}{\%} & \qty{72.30}{\%} & \qty{78.89}{\%} \\
+        \midrule
+        \textbf{MC} & $1\sigma = \qty{3.1}{ns}$ & $2\sigma = \qty{6.2}{ns}$ & $3\sigma = \qty{9.3}{ns}$ & $4\sigma = \qty{12.4}{ns}$ \\
+        \midrule
+        tritrig+pulser & \qty{50.49}{\%} & \qty{67.08}{\%} & \qty{72.57}{\%} & \qty{75.87}{\%}\\
+        WAB+pulser & \qty{51.58}{\%} & \qty{70.73}{\%} & \qty{76.97}{\%} & \qty{79.86}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{60}{MeV}$ & \qty{54.12}{\%} & \qty{72.22}{\%} & \qty{77.91}{\%} & \qty{80.89}{\%}\\
+        \ap+pulser, $m_{\ap}=\qty{120}{MeV}$ & \qty{66.44}{\%} & \qty{85.14}{\%} & \qty{89.38}{\%} & \qty{91.24}{\%}\\
+        \ap+pulser, $m_{\ap}=\qty{180}{MeV}$ & \qty{69.14}{\%} & \qty{86.97}{\%} & \qty{90.82}{\%} & \qty{92.43}{\%}\\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of relative electron-positron track time cuts]{Selection efficiency of relative electron-positron track time cuts.}
+    \label{tab:selection:pre:ele_pos_time:efficiency}
+\end{table}
+
+\begin{figure}[H]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_pos_track_dt_ele_pos_time_diff_cut_14567.pdf}
+        \caption{Cut effect on $t_{e^-, \rm trk}-t_{e^+, \rm trk}$.}
+        \label{fig:selection:ele_pos_trk:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_track_clust_dt_ele_pos_time_diff_cut_14567.pdf}
+        \caption{Cut effect on $t_{e^-, \rm trk}-t_{e^+, \rm clu}$.}
+        \label{fig:selection:ele_pos_trk:data:ele_trk}
+    \end{subfigure}
+    \caption[Effect of relative track time cut on data from run 14567]{Effect of relative track time cut on data from run 14567. The left plot shows the position of the progressively tightened $t_{e^-, \rm trk}-t_{e^+, \rm trk}$ cuts.
+    On the right, the $t_{e^-, \text{trk}} - t_{e^+, \text{clu}}$ distribution is shown to highlight the correlation between the two time distributions.} 
+    \label{fig:selection:ele_pos_trk}
+\end{figure}
+
+
+\subsubsection{N-1 Analysis of Combined Time Cuts}
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele.track_.track_time_-pos.cluster_.time__nm1_time_cuts_data.pdf}
+        \caption{Cut effect on $t_{e^-, \rm trk}-t_{e^+, \rm clu}$.}
+        \label{fig:selection:time_nm1:data:ele_trk_time}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele.track_.track_time_-pos.track_.track_time__nm1_time_cuts_data.pdf}
+        \caption{Cut effect on $t_{e^-, \rm trk}-t_{e^+, \rm trk}$.}
+        \label{fig:selection:time_nm1:data:rel_trk_time}
+    \end{subfigure}
+    \caption[Combined effect of time cuts on time distributions in data from run 14567]{Combined effect of time cuts on time distributions in data from run 14567. } 
+    \label{fig:selection:time_nm1:data}
+\end{figure}
+
+To see the full effect of all time cuts combined, the time cuts are applied to the otherwise preselected samples, and the distributions with all preselection cuts applied are compared to the distributions with all cuts but the time cuts.
+This highlights once again the interdependence of the $\Delta(t_{e^-,\rm trk}, t_{e^+, \rm clu})$ and $\Delta(t_{e^-,\rm trk}, t_{e^+, \rm trk})$ distributions, see \Cref{fig:selection:time_nm1:data} where the time cuts don't appear as square cuts but rather shape the peak of the distribution.
+
+As already pointed out earlier, the time cuts tend to remove lower momentum tracks in the \ap signal \gls{mc} samples, especially for electrons.
+This effect is recorded again for the combination of all time cuts in \Cref{fig:selection:time_nm1:ap:elep}, and to some degree also for positrons in \Cref{fig:selection:time_nm1:ap:posp}.
+Overall, the effect of the time cuts looks reasonable for all important tight selection variables shown in \Cref{fig:selection:time_nm1:ap}.
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele.getP()_nm1_time_cuts_ap.pdf}
+        \caption{Reconstructed $p_{e^-}$ distribution.}
+        \label{fig:selection:time_nm1:ap:elep}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/pos.getP()_nm1_time_cuts_ap.pdf}
+        \caption{Reconstructed $p_{e^+}$ distribution.}
+        \label{fig:selection:time_nm1:ap:posp}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/vertex.invM__nm1_time_cuts_ap.pdf}
+        \caption{Reconstructed invariant mass distribution.}
+        \label{fig:selection:time_nm1:ap:invm}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/vertex.getZ()_nm1_time_cuts_ap.pdf}
+        \caption{Reconstructed vertex z-position.}
+        \label{fig:selection:time_nm1:ap:vtxz}
+    \end{subfigure}
+    \caption[Combined effect of time cuts on \ap signal MC samples]{Combined effect of time cuts on \ap signal \gls{mc} samples. } 
+    \label{fig:selection:time_nm1:ap}
+\end{figure}
+
+
+\clearpage
+\subsection{Effect of Full Preselection}\label{sec:selection:pre:full}
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{llllll}
+        \toprule
+        \textbf{description} & \textbf{cut} & \textbf{value} \\
+        \midrule
+        trigger & positron trigger & single2 $||$ single3 \\
+        \midrule
+        & \gls{fee} cut & $p_{e^-} < \qty{2.9}{GeV}$ \\
+        sanity cuts & vertex momentum & $p_\text{vtx} < \qty{4.0}{GeV}$  \\
+        & positron energy & $E_{e^+} > \qty{0.2}{GeV}$ \\
+        \midrule
+         & low momentum & $p_{\rm trk} > \qty{0.4}{GeV}$ \\
+        track quality & hits-on-track & $N_{\rm 2D hits} \geq 10$  \\
+        & fit quality & $\chi^2_{\rm trk}/{\rm ndf} < 20 $  \\
+        \midrule
+        vertex quality & vertex fit & $\chi^2_{\rm vtx} < 20$ \\
+        \midrule
+        & & & \multicolumn{1}{c}{\textbf{data}} & \multicolumn{1}{c}{\textbf{MC}}\\
+        & electron time & $\Delta(t_{e^-,\rm trk}, t_{e^+, \rm clu}) < 3\sigma_{\Delta t}$ & $\sigma_{\Delta t} = \qty{2.0}{ns}$& $\sigma_{\Delta t} = \qty{2.0}{ns}$\\
+        time cuts & positron time & $\Delta(t_{e^+,\rm trk}, t_{e^+, \rm clu}) < 3\sigma_{\Delta t}$ & $\sigma_{\Delta t} = \qty{1.7}{ns}$& $\sigma_{\Delta t} = \qty{1.9}{ns}$\\
+        & relative track time & $\Delta(t_{e^-,\rm trk}, t_{e^+, \rm trk}) < 3\sigma_{\Delta t}$ & $\sigma_{\Delta t} = \qty{2.6}{ns}$ & $\sigma_{\Delta t} = \qty{3.1}{ns}$\\
+        \midrule
+        good vertices & N selected vertices & $N_{\rm vtx} > 0 ~{\rm and}~ N_{\rm vtx} < 2$ & \\ 
+        \bottomrule
+    \end{tabular}
+    \caption[Preselection cuts]{Preselection cuts}
+    \label{tab:selection:pre}
+\end{table}
+
+The final version of the preselection is recorded in \Cref{tab:selection:pre}.
+All of the presented cuts have been discussed in detail in the previous sections. 
+The only additional requirement that has not been mentioned before is that, at the end of the preselection, only events with exactly one good vertex are selected.
+This is necessary to create mutually exclusive hit category classes that were discussed in more detail in \Cref{sec:hit_cat}.
+The selection efficiency of the determined preselection is summarized in \Cref{tab:selection:pre:efficiency} for all samples that have been previously looked at.
+Finally, the cutflow diagrams for the data and \gls{mc} samples are given in \Cref{fig:selection:pre:cutflow}.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{sample} & \textbf{preselection} & \textbf{+ $N_{\rm good ~vtx} = 1$} \\
+        \midrule
+        14231 & \qty{14.47}{\%} & \qty{13.90}{\%} \\
+        14567 & \qty{15.11}{\%} & \qty{14.53}{\%} \\
+        14707 & \qty{14.70}{\%} & \qty{14.15}{\%} \\
+        \midrule
+        tritrig+pulser & \qty{14.12}{\%} & \qty{13.57}{\%} \\
+        WAB+pulser & \qty{7.71}{\%} & \qty{7.51}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{60}{MeV}$ & \qty{11.14}{\%} & \qty{10.59}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{120}{MeV}$ & \qty{17.30}{\%} & \qty{15.97}{\%} \\
+        \ap+pulser, $m_{\ap}=\qty{180}{MeV}$ & \qty{17.32}{\%} & \qty{16.44}{\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption[Selection efficiency of the full preselection]{Selection efficiency of the full preselection.}
+    \label{tab:selection:pre:efficiency}
+\end{table}
+
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/cutflow/cutflow_comparison_preselection_data.pdf}
+        \caption{Vertex cutflow -- data from selected runs.}
+        \label{fig:selection:pre:cutflow:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/cutflow/cutflow_comparison_event_preselection_data.pdf}
+        \caption{Event cutflow -- data from selected runs.}
+        \label{fig:selection:pre:cutflow_event:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/cutflow/cutflow_comparison_preselection_MC.pdf}
+        \caption{Vertex cutflow -- background MC.}
+        \label{fig:selection:pre:cutflow:mc}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/cutflow/cutflow_comparison_event_preselection_MC.pdf}
+        \caption{Event cutflow -- background MC.}
+        \label{fig:selection:pre:cutflow_event:mc}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/cutflow/cutflow_comparison_preselection_signal.pdf}
+        \caption{Vertex cutflow -- \ap signal MC.}
+        \label{fig:selection:pre:cutflow:ap}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/cutflow/cutflow_comparison_event_preselection_signal.pdf}
+        \caption{Event cutflow -- \ap signal MC.}
+        \label{fig:selection:pre:cutflow_event:ap}
+    \end{subfigure}
+    \caption[Vertex and event cutflows for selected data and MC samples]{Vertex and event cutflows for selected data and \gls{mc} samples.} 
+    \label{fig:selection:pre:cutflow}
+\end{figure}

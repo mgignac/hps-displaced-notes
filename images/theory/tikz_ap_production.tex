@@ -1,0 +1,67 @@
+
+\begin{tikzpicture}[x=1cm,y=1cm]
+    % e line
+    \draw[postaction={on each segment={mid arrow}}, BrickRed] (-0.8,0) -- (0,0);
+    \draw[postaction={on each segment={mid arrow}}, BrickRed] (0,0) -- (0.8,-0.4);
+    \draw[postaction={on each segment={mid arrow}}, BrickRed] (0.8,-0.4) -- (1.5,-0.4);
+    \node[anchor=south, BrickRed] at (-0.6,0) (elein) {$e^-$};
+    \node[anchor=west, BrickRed] at (1.5,-0.4) (eleout) {$e^-$};
+
+    % A'
+    \draw[snake it, blue] (0,0) -- (1.6,0.5);
+    \node[anchor=north, blue] at (1.6,0.5) (aprime) {$A'$};
+
+    % gamma
+    \draw[snake it] (0.8,-1.2) -- (0.8,-0.4);
+    \node[anchor=west] at (0.8,-0.9) (gamma) {$\gamma$};
+
+    % nucleus
+    \node[draw,circle,cross,minimum width=0.3 cm, gray!60] at (0.8,-1.35) (nucleus) {};
+    \node[anchor=west, right=0.01cm of nucleus, gray!60] (Z) {$Z$};
+
+    % circle 1
+    \node[draw, thick, circle, minimum width=3cm] at (0.55,-0.25) (circle1) {};
+
+    % incoming e
+    \draw[-stealth, very thick, BrickRed] (-2,-2.5) -- (2.5, -2.5);
+    \node[anchor=south, BrickRed] at (-2,-2.5) (elein) {$e^-$};
+    \node[anchor=north west, BrickRed] at (-2,-2.5) (energy) {$E =$ beam energy};
+
+    % straight line
+    \draw[dashed] (2.5,-2.5) -- (4,-2.5);
+
+    % outgoing e
+    \draw[-stealth, very thick, BrickRed] (2.5,-2.5) -- (4.5, -4);
+    \node[anchor=west, BrickRed] at (4.5,-4) (eleout) {$e^-$};
+    \draw[thick, BrickRed] (3.5,-2.5) arc (0:-37:1.) node [near end, right] {$\sim \left( \frac{m_{A'}}{E} \right)^{1/2}$};
+
+    % outgoing A'
+    \draw[-stealth, very thick, blue] (2.5,-2.5) -- (5, -2.);
+    \node[anchor=south east, blue] at (4,-2.2) (aprime) {$A'$};
+    \draw[thick, blue] (4,-2.5) arc (0:11:1.5) node [midway, right] {$\sim \left( \frac{m_{A'}}{E} \right)^{3/2}$};
+
+    % continuing A' direction
+    \draw[dashed] (5,-2) -- (6,-1.8);
+
+    % target
+    \draw[gray!60, ultra thick] (2.5,-1.5) -- (2.5,-3.5);
+
+    % circle 2
+    \node[draw, thick, circle, minimum width=0.5cm] at (2.5,-2.5) (circle2) {};
+
+    % lower zoom line
+    \draw[thick] (2.375,-2.725) -- (0.0,-1.65);
+
+    % upper zoom line
+    \draw[thick] (2.7,-2.35) -- (1.94,0.32);
+
+    % outgoing l+
+    \draw[-stealth, very thick, BurntOrange] (5, -2) -- (7, -1);
+    \node[anchor=west, BurntOrange] at (7, -1) (lplus) {$e^+$};
+
+    % outgoing l-
+    \draw[-stealth, very thick, BurntOrange] (5, -2) -- (7, -2.15);
+    \node[anchor=west, BurntOrange] at (7, -2.15) (lminus) {$e^-$};
+    \draw[thick, BurntOrange] (6, -2.05) arc (0:13:1.1) node [very near end, right] {$\sim \frac{m_{A'}}{E}$};
+    
+\end{tikzpicture}

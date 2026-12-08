@@ -1,0 +1,28 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+    \coordinate (scatter) at (1.5,0);
+    \coordinate (out) at (2.5,0.75);
+    \coordinate (straight) at (3,0);
+    
+    % e line
+    \draw[black, postaction={on each segment={mid arrow}}] (-1.5,0) --(-0.5,0);
+    \node[anchor=east, black] at (-1.5,0) (elein) {$e^-$};
+    
+    \draw[black, postaction={on each segment={mid arrow}}] (-0.5,0) -- (0.5,0.75);
+    \node[anchor=west, black] at (0.5,0.75) (eleout) {$e^-$};
+    
+    \draw[snake it] (-0.5,0) -- (1.5,0);    
+    \draw[snake it] (1.5,0) -- (3.5,0);
+    
+    \draw[black, postaction={on each segment={mid arrow}}] (1.3,-0.2) -- (0.3,-0.95);
+    \node[anchor=east, black] at (0.3,-0.95) (eleout) {$l^-$};
+
+    \draw[black, postaction={on each segment={mid arrow}}] (2.7,0.95) -- (1.7,0.2);
+    \node[anchor=west, black] at (2.7,0.95) (eleout) {$l^+$};
+
+    \draw[fill=gray] (scatter) circle (0.3cm);
+    \node[anchor=north west, black] at (1.6,-0.1) {\tiny hard $\gamma\gamma\rightarrow l^+l^-$};
+    
+    \pic [draw, thick, "$\theta_{cm}$", angle eccentricity=1.5, angle radius=0.75cm] {angle = straight--scatter--out};
+
+    
+\end{tikzpicture}

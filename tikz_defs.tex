@@ -1,0 +1,360 @@
+\definecolor{HPSTarget}{rgb}{0.55,0.52,0.54}
+\definecolor{photon}{rgb}{0.0,0.5,0.5}
+
+\usepackage{tikz}
+% HPS Diagrams
+%   using tikz math library to name variables to helpful names
+%   define command to draw boilerplate target/L1/L2
+% \usetikzlibrary{%
+%   math,% for calculating placements
+%   decorations.markings,
+%   decorations.pathreplacing,% putting stuff on lines
+%   decorations.pathmorphing, % wiggly lines
+%   shapes.geometric,% diamond and other shapes
+%   arrows.meta, % labeling arrows
+% }
+\usetikzlibrary{fit} % LATEX and plain TEX
+\usetikzlibrary{positioning, calc}
+\usepackage{tkz-euclide}
+
+\usetikzlibrary{
+	positioning, 
+	shapes.geometric, 
+	shapes.misc, 
+	shapes.arrows,
+	fit, 
+	backgrounds, 
+	calc, 
+	intersections,
+	trees,
+	decorations.pathreplacing,
+    decorations.pathmorphing,
+    decorations.markings,
+	tikzmark,
+	automata, 
+	arrows,
+	arrows.meta,
+	overlay-beamer-styles,
+	patterns,
+	chains,
+    decorations.markings
+}
+% TikZ ---------------
+\tikzset{
+	preEdge/.style={black, <-, shorten <=1pt, >=stealth', semithick, rounded corners=2pt},
+	postEdge/.style={black, ->, shorten >=1pt, >=stealth', semithick, rounded corners=2pt},
+	axes/.style={black, ->, >=stealth'}
+}
+
+\tikzset{
+  vertex/.style={diamond,fill,inner sep=1.5pt},
+  hit/.style={circle,fill,inner sep=1.5pt},
+  miss/.style={circle,draw,fill=white,inner sep=1.0pt},
+  beamspot/.style={rectangle,fill,inner sep=3pt}
+}
+
+\tikzset{snake it/.style={decorate, decoration=snake}}
+
+\tikzset{
+  % style to apply some styles to each segment of a path
+  on each segment/.style={
+    decorate,
+    decoration={
+      show path construction,
+      moveto code={},
+      lineto code={
+        \path [#1]
+        (\tikzinputsegmentfirst) -- (\tikzinputsegmentlast);
+      },
+      curveto code={
+        \path [#1] (\tikzinputsegmentfirst)
+        .. controls
+        (\tikzinputsegmentsupporta) and (\tikzinputsegmentsupportb)
+        ..
+        (\tikzinputsegmentlast);
+      },
+      closepath code={
+        \path [#1]
+        (\tikzinputsegmentfirst) -- (\tikzinputsegmentlast);
+      },
+    },
+  },
+  % style to add an arrow in the middle of a path
+  mid arrow/.style={thick,postaction={decorate,decoration={
+        markings,
+        mark=at position .5 with {\arrow[#1]{stealth}}
+      }}},
+  cross/.style={path picture={\draw[thick]
+        (path picture bounding box.south east) -- (path picture bounding box.north west) (path picture bounding box.south west) -- (path picture bounding box.north east);
+  }},
+}
+
+\newcommand{\dmdiagram}[4] { % 1 = color upper arrow+text, 2 = color lower text, 3 = start lower arrow, 4 = end lower arrow
+    \begin{tikzpicture}[scale=1]
+        % Coordinates
+        \coordinate (C) at (0,0);        % center (interaction blob)
+        \coordinate (Ltop) at (-2,1.);
+        \coordinate (Lbot) at (-2,-1.);
+        \coordinate (Rtop) at (2.,1.);
+        \coordinate (Rbot) at (2.,-1.);
+
+        % Top and bottom long arrows
+        \draw[->, >=latex, very thick, #1] (-1.8,1.3) -- (1.8,1.3) node[above, pos=0.5, #1, font=\large] {$kT>m_{\chi}c^{2}$};
+        \draw[<-, >=latex, very thick, blue!70!black] (#3,-1.3) -- (#4,-1.3) node[below, pos=0.5, #2, font=\large] {$kT<m_{\chi}c^{2}$};
+
+        % Labels for the horizontal arrows ends
+        \node[left] at (Ltop) {$e^{+}$};
+        \node[right] at (Rtop) {$\bar{\chi}$};
+        \node[left] at (Lbot) {$e^{-}$};
+        \node[right] at (Rbot) {$\chi$};
+
+        % Add circular node at C with radius 0.5cm (named for later reference)
+        \node[circle, minimum size=1cm, inner sep=0] (interaction) at (C) {};
+
+        % Incoming solid lines (to blob) with arrowheads toward the blob
+        \draw[very thick, postaction={on each segment={mid arrow}}] (interaction.north west) -- (Ltop);
+        \draw[very thick, postaction={on each segment={mid arrow}}] (Lbot) -- (interaction.south west);
+
+        % Outgoing dashed lines (to right)
+        \draw[thick, dashed] (interaction.north east) -- (Rtop);
+        \draw[thick, dashed] (interaction.south east) -- (Rbot);
+
+        % Interaction blob: circle with hatched pattern
+        \draw[line width=1.6pt, fill=white] (C) circle (0.5cm);
+        \begin{scope}
+            \clip (C) circle (0.5cm);
+            \fill[pattern=north east lines, pattern color=black] (C) circle (0.5cm);
+        \end{scope}
+
+        % Mass inequality annotation
+        \node[font=\small] at (2.5,0.) {$m_{\chi}>m_{e}$};
+    \end{tikzpicture}
+
+}
+
+\newcommand{\energyscale}[1]{
+    \begin{tikzpicture}[x=1cm,y=1cm]
+        % overall width (adjust to fit your slide)
+        \pgfmathsetmacro\W{16}
+        % background gradient (left: orange, right: blue)
+        \shade[left color=orange!12,right color=blue!12] (0,2) rectangle (\W,4);
+
+        % main horizontal axis
+        \draw[thick] (0,3) -- (\W,3);
+        \node[below, anchor=north, font=\scriptsize] at (0.33*\W/12,3.55) {$m_\text{DM}$};
+
+        % Energy unit labels across the top (evenly spaced)
+        \foreach \lab [count=\i] in {\si{feV},\si{peV},\si{neV},\si{\mu eV},\si{meV},\si{eV},\si{keV},\si{MeV},\si{GeV},\si{TeV},\si{PeV}}{
+            \pgfmathsetmacro\x{\i*\W/12}
+            % \draw[dotted, gray!40] (\x,0.2) -- (\x,3.8);
+            \draw (\x,3.14) -- (\x,2.86);
+            \node[below, anchor=north, font=\scriptsize] at (\x,3.6) {\lab};
+        }
+        % Lower scale labels
+        \pgfmathsetmacro\xstep{\W/12}
+
+        % WIMPs arrow around GeV region
+        \draw[<->, >=latex, blue!70] (\xstep*9,2.75) -- (\xstep*10.5,2.75);
+        \node[blue!70, font=\footnotesize] at (\xstep*9.75,2.55) {WIMPs};
+        
+        \ifthenelse{#1=1}{
+            \draw[<-|, >=latex, blue!70] (\xstep*6,2.25) -- (\xstep*9,2.25);
+            \node[blue!70, font=\footnotesize, anchor=east] at (\xstep*6,2.25) {light dark matter};
+        }{
+            \ifthenelse{#1=2}{
+                \draw[<-|, >=latex, blue!70] (\xstep*6,2.25) -- (\xstep*9,2.25);
+                \node[blue!70, font=\footnotesize, anchor=east] at (\xstep*6,2.25) {light dark matter};
+
+                % A' arrow around MeV region
+                \draw[<->, >=latex, blue!70] (\xstep*7.5,2.75) -- (\xstep*8.5,2.75);
+                \node[blue!70, font=\footnotesize] at (\xstep*8,2.55) {dark photons};
+            }{}
+        }
+
+    \end{tikzpicture}
+}
+
+\newcommand{\approd}[1]{
+    \ifthenelse{#1=1}{\input{images/theory/tikz_ap_production.tex}}{
+        \ifthenelse{#1=2}{
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                % incoming e
+                \draw[-stealth, very thick, BrickRed] (0,-2.5) -- (2., -2.5);
+                \node[anchor=south, BrickRed] at (0,-2.5) (elein) {$e^-$};
+
+                % outgoing e
+                \draw[-stealth, very thick, BrickRed] (2.,-2.5) -- (3.5, -3);
+                \node[anchor=west, BrickRed] at (3.5,-3) (eleout) {$e^-$};
+
+                % outgoing A'
+                \draw[-stealth, very thick, blue] (2.,-2.5) -- (2.2, -2.4);
+                
+                % target
+                \draw[gray!60, ultra thick] (2.,-1.5) -- (2.,-3.5);
+
+                % A' label
+                \node[anchor=south east, blue] at (2.2,-2.5) (aprime) {$A'$};
+
+                % outgoing e+
+                \draw[-stealth, very thick, BurntOrange] (2.2, -2.4) -- (6, -1.2);
+                \node[anchor=west, BurntOrange] at (6, -1.2) (lplus) {$e^+$};
+
+                % outgoing e-
+                \draw[-stealth, very thick, BurntOrange] (2.2, -2.4) -- (6, -2.6);
+                \node[anchor=west, BurntOrange] at (6, -2.6) (lminus) {$e^-$};
+                
+            \end{tikzpicture}
+        }{
+            \ifthenelse{#1=3}{
+                \begin{tikzpicture}[x=1cm,y=1cm]
+                    % incoming e
+                    \draw[-stealth, very thick, BrickRed] (0,-2.5) -- (2., -2.5);
+                    \node[anchor=south, BrickRed] at (0,-2.5) (elein) {$e^-$};
+
+                    % outgoing e
+                    \draw[-stealth, very thick, BrickRed] (2.,-2.5) -- (3.5, -3);
+                    \node[anchor=west, BrickRed] at (3.5,-3) (eleout) {$e^-$};
+
+                    % outgoing A'
+                    \draw[-stealth, very thick, blue] (2.,-2.5) -- (4, -2.);
+                    \node[anchor=south east, blue] at (3.1,-2.3) (aprime) {$A'$};
+
+                    % target
+                    \draw[gray!60, ultra thick] (2.,-1.5) -- (2.,-3.5);
+
+                    % outgoing e+
+                    \draw[-stealth, very thick, BurntOrange] (4, -2) -- (6, -1.5);
+                    \node[anchor=west, BurntOrange] at (6, -1.5) (lplus) {$e^+$};
+
+                    % outgoing e-
+                    \draw[-stealth, very thick, BurntOrange] (4, -2) -- (6, -2.15);
+                    \node[anchor=west, BurntOrange] at (6, -2.15) (lminus) {$e^-$};
+                    
+                \end{tikzpicture}
+            }{
+                \begin{tikzpicture}[x=1cm,y=1cm]
+                    % incoming e
+                    \draw[-stealth, very thick, BrickRed] (0,-2.5) -- (2., -2.5);
+                    \node[anchor=south, BrickRed] at (0,-2.5) (elein) {$e^-$};
+
+                    % outgoing e
+                    \draw[-stealth, very thick, BrickRed] (2.,-2.5) -- (3.5, -3);
+                    \node[anchor=west, BrickRed] at (3.5,-3) (eleout) {$e^-$};
+
+                    % outgoing A'
+                    \draw[-stealth, very thick, blue] (2.,-2.5) -- (3.5, -2.);
+                    \node[anchor=south east, blue] at (3.1,-2.3) (aprime) {$A'$};
+
+                    % target
+                    \draw[gray!60, ultra thick] (2.,-1.5) -- (2.,-3.5);
+
+                    % A' decay
+                    \draw[thick, double] (3.5,-2) -- (4.1,-1.7);
+                    \draw[thick, dashed] (3.5,-2) -- (4.3,-2.4) node [right] {$\pi_D$};
+                    \node[circle,fill,inner sep=1.25pt] at (3.5,-2.) (apdecay) {};
+                    
+                    % V_D displaced
+                    \draw[dotted, thick] (4.1,-1.7) -- (4.5,-1.5) node [midway, above] {$V_D$};
+                    \draw[thick, double] (4.5,-1.5) -- (5.1,-1.2);
+                    \node[circle,fill,inner sep=1.25pt] at (5.1,-1.2) (vddecay) {};
+
+                    % V_D decay
+                    \draw[very thick, -stealth, BurntOrange] (5.1,-1.2) -- (6., -1.4);
+                    \node[anchor=west, BurntOrange] at (6., -1.4) (ele2) {$e^{-}$};
+                    \draw[very thick, -stealth, BurntOrange] (5.1,-1.2) -- (6.,-1.);
+                    \node[anchor=west, BurntOrange] at (6., -1.) (pos2) {$e^{+}$};
+                    
+                \end{tikzpicture}
+            }
+        }
+    }
+}
+
+\newcommand{\drawhpsfirsttwolayers}{%
+    \pgfmathsetmacro\openingslope{0.15} % y changer per x change
+    \pgfmathsetmacro\sensorsep{0.12} % separation between sensors in a layer
+    \pgfmathsetmacro\sensorlen{1.5}
+    \pgfmathsetmacro\targetx{-3.0}
+    \pgfmathsetmacro\layeronex{-0.2}
+    \pgfmathsetmacro\layertwox{2.0}
+    \pgfmathsetmacro\targethalfthick{0.1}
+
+    \pgfmathsetmacro\layeroney{(\layeronex - \targetx) * \openingslope}
+    \pgfmathsetmacro\layertwoy{(\layertwox - \targetx) * \openingslope}
+    \pgfmathsetmacro\sensorhalfsep{\sensorsep / 2}
+
+    \pgfmathsetmacro\reflineendx{\layertwox+0.5}
+    \pgfmathsetmacro\reflineendy{(\reflineendx - \targetx) * \openingslope}
+
+    % paths for truly displaced
+    \pgfmathsetmacro\eleslope{(2-0.1)/(2.5-\targetx-2)}
+    \pgfmathsetmacro\eleyzero{\eleslope*(-2.0)+0.1}
+    \pgfmathsetmacro\elelayeronestereoy{\eleslope*(\layeronex - \sensorhalfsep+1.0)+0.1}
+    \pgfmathsetmacro\elelayeroneaxialy{\eleslope*(\layeronex + \sensorhalfsep+1.0)+0.1}
+    \pgfmathsetmacro\elelayertwostereoy{\eleslope*(\layertwox - \sensorhalfsep+1.0)+0.1}
+    \pgfmathsetmacro\elelayertwoaxialy{\eleslope*(\layertwox + \sensorhalfsep+1.0)+0.1}
+    \pgfmathsetmacro\posslope{(-1.8-0.1)/(2.5-\targetx-2)}
+    \pgfmathsetmacro\posyzero{\posslope*(-2.0)+0.1}
+    \pgfmathsetmacro\poslayeronestereoy{\posslope*(\layeronex - \sensorhalfsep+1.0)+0.1}
+    \pgfmathsetmacro\poslayeroneaxialy{\posslope*(\layeronex + \sensorhalfsep+1.0)+0.1}
+    \pgfmathsetmacro\poslayertwostereoy{\posslope*(\layertwox - \sensorhalfsep+1.0)+0.1}
+    \pgfmathsetmacro\poslayertwoaxialy{\posslope*(\layertwox + \sensorhalfsep+1.0)+0.1}
+    
+    % paths for not displaced
+    \pgfmathsetmacro\ndeleslope{(2-0)/(2.5-\targetx-\targethalfthick)}
+    \pgfmathsetmacro\ndelelayeronestereoy{\ndeleslope*(\layeronex - \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\ndelelayeroneaxialy{\ndeleslope*(\layeronex + \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\ndelelayertwostereoy{\ndeleslope*(\layertwox - \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\ndelelayertwoaxialy{\ndeleslope*(\layertwox + \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\ndposslope{-1.8-0)/(2.5-\targetx-\targethalfthick)}
+    \pgfmathsetmacro\ndposlayeronestereoy{\ndposslope*(\layeronex - \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\ndposlayeroneaxialy{\ndposslope*(\layeronex + \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\ndposlayertwostereoy{\ndposslope*(\layertwox - \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\ndposlayertwoaxialy{\ndposslope*(\layertwox + \sensorhalfsep - \targetx - \targethalfthick)}
+  
+    % paths for fake displaced
+    \pgfmathsetmacro\fdeleslope{(2-0)/(2.5-\targetx-\targethalfthick)}
+    \pgfmathsetmacro\fdelelayeronestereoy{\fdeleslope*(\layeronex - \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\fdelelayeroneaxialy{\fdeleslope*(\layeronex + \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\fdelelayertwostereoy{\fdeleslope*(\layertwox - \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\fdelelayertwoaxialy{\fdeleslope*(\layertwox + \sensorhalfsep - \targetx - \targethalfthick)}
+    \pgfmathsetmacro\fdposx{\targetx+1.0}
+    \pgfmathsetmacro\fdposy{\fdeleslope*(\fdposx-\targetx-\targethalfthick)}
+    \pgfmathsetmacro\fdposslope{(-1.8-\fdposy)/(2.5-\fdposx)}
+    \pgfmathsetmacro\fdposyzero{\fdposslope*(\targetx-\fdposx)+\fdposy}
+    \pgfmathsetmacro\fdbadhitstereoy{\fdposslope*(\layeronex-\sensorhalfsep-\fdposx)+\fdposy}
+    \pgfmathsetmacro\fdbadhitaxialy{\fdposslope*(\layeronex+\sensorhalfsep-\fdposx)+\fdposy}
+    \pgfmathsetmacro\fdposlayertwostereoy{\fdposslope*(\layertwox - \sensorhalfsep - \fdposx)+\fdposy}
+    \pgfmathsetmacro\fdposlayertwoaxialy{\fdposslope*(\layertwox + \sensorhalfsep - \fdposx)+\fdposy}
+  
+    % true path is from center of target to L2 hits
+    \pgfmathsetmacro\fdpostruslope{(\fdposslope*(\layertwox-\fdposx)+\fdposy-0)/(\layertwox-\targetx-\targethalfthick)}
+    \pgfmathsetmacro\fdtruhitstereoy{\fdpostruslope*(\layeronex-\sensorhalfsep-\targetx-\targethalfthick)}
+    \pgfmathsetmacro\fdtruhitaxialy{\fdpostruslope*(\layeronex+\sensorhalfsep-\targetx-\targethalfthick)}
+
+    \draw[black, very thick]
+        (\layeronex-\sensorhalfsep,-\layeroney-\sensorlen)
+        -- (\layeronex-\sensorhalfsep,-\layeroney)
+        (\layeronex+\sensorhalfsep,-\layeroney-\sensorlen)
+        -- (\layeronex+\sensorhalfsep,-\layeroney)
+        (\layeronex-\sensorhalfsep,\layeroney+\sensorlen)
+        -- (\layeronex-\sensorhalfsep,\layeroney)
+        (\layeronex+\sensorhalfsep,\layeroney+\sensorlen)
+        -- (\layeronex+\sensorhalfsep,\layeroney);
+    \draw[black] (\layeronex,\layeroney+\sensorlen) node[above] {L1};  
+    \draw[black, very thick]
+        (\layertwox-\sensorhalfsep,-\layertwoy-\sensorlen)
+        -- (\layertwox-\sensorhalfsep,-\layertwoy)
+        (\layertwox+\sensorhalfsep,-\layertwoy-\sensorlen)
+        -- (\layertwox+\sensorhalfsep,-\layertwoy)
+        (\layertwox-\sensorhalfsep,\layertwoy+\sensorlen)
+        -- (\layertwox-\sensorhalfsep,\layertwoy)
+        (\layertwox+\sensorhalfsep,\layertwoy+\sensorlen)
+        -- (\layertwox+\sensorhalfsep,\layertwoy);
+    \draw[black] (\layertwox,\layertwoy+\sensorlen) node[above] {L2};
+    \draw[gray,dashed] (\targetx,0) -- (\reflineendx,\reflineendy);
+    \draw[gray,dashed] (\targetx,0) -- (\reflineendx,0);
+    \draw[gray,dashed] (\targetx,0) -- (\reflineendx,-\reflineendy);
+    \fill[gray!70] (\targetx-\targethalfthick,+1) rectangle (\targetx+\targethalfthick,-1);
+    \draw[gray!70] (\targetx,-1) node[below] {target};
+}

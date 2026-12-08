@@ -1,0 +1,863 @@
+\clearpage
+\section{Trigger Details}
+
+%-----------------------------------------------------------------
+\subsection{Configuration Versions}
+%-----------------------------------------------------------------
+
+Table~\ref{tab:trig_versions} summarises the eight configurations
+deployed during the 2021 run period and their associated run ranges.
+In all cases the trigger file (\texttt{.trg}) name is identical to the
+DAQ configuration (\texttt{.cnf}) name with the extension replaced;
+the files are archived at
+\url{https://userweb.jlab.org/~vpk/HPS/Trigger/Run2021/}.
+One additional run (14266) used the variant
+\texttt{hps2021\_NOSINGLES2\_v2\_2} in which Single-2 was disabled;
+it is excluded from this summary.
+
+\begin{table}[htbp]
+\centering
+\caption{Trigger configuration versions used in the 2021 HPS run period.
+  Run counts reflect runs selected for analysis.
+  All 3.74\,GeV runs used a 20\,$\mu$m W target except a subset of
+  \texttt{v1\_2} runs (8\,$\mu$m W). All 1.9\,GeV runs used an
+  8\,$\mu$m W target.}
+\label{tab:trig_versions}
+\small
+\begin{tabular}{lccc}
+\hline\hline
+DAQ / trigger config & Run range & Date range & Runs \\
+\hline
+\multicolumn{4}{l}{\textit{3.74\,GeV beam}} \\[2pt]
+\texttt{hps2021\_v1\_2}      & 14166--14180 & Sep 6--9, 2021      &  5 \\
+\texttt{hps\_v2021\_v2\_0}   & 14184--14262 & Sep 9--15, 2021     & 30 \\
+\texttt{hps2021\_v2\_2}      & 14264--14332 & Sep 16--21, 2021    & 43 \\
+\texttt{hps2021\_v2\_3}      & 14334--14772 & Sep 21--Nov 5, 2021 & 215 \\[2pt]
+\hline
+\multicolumn{4}{l}{\textit{1.9\,GeV beam}} \\[2pt]
+\texttt{hps\_1.9\_v2\_4}     & 14628--14629 & Oct 21, 2021        &  2 \\
+\texttt{hps\_1.9\_v2\_5}     & 14633--14634 & Oct 21, 2021        &  2 \\
+\texttt{hps\_1.9\_v2\_6}     & 14636--14673 & Oct 21--25, 2021    & 13 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+%-----------------------------------------------------------------
+\subsection{Trigger Definitions}
+%-----------------------------------------------------------------
+
+The trigger system supports up to 20 independent trigger bits (0--19).
+All 20 trigger output bits are individually prescaled at the VTP
+output stage; a prescale value of~0 disables the bit entirely, while
+a value of~$N>0$ passes $1$ in $N$ trigger candidates.
+The active trigger types are: four \emph{single-cluster} triggers
+(bits 0--3), four \emph{cluster-pair} triggers (bits 8--11), a
+\emph{pulser} calibration trigger (bit 15), and two \emph{FEE}
+triggers (bits 18--19). The multiplicity
+triggers (bits 16--17) and the LED, cosmic, and hodoscope calibration
+triggers (bits 12--14) were configured in firmware but disabled at the
+VTP trigger output (prescale\,=\,0) for all 2021 running.
+
+The \emph{position-dependent energy cut} (PDEC) applies a
+crystal-$x$-dependent cluster energy threshold of the form
+\begin{equation}
+  E_\text{cluster} \;\geq\; C_0 + C_1\,x + C_2\,x^2 + C_3\,x^3
+  \label{eq:pdec}
+\end{equation}
+for positron single triggers, and an upper-bound version
+($E_\text{cluster} \leq \text{polynomial}$) for Moller triggers.
+Here $x$ denotes the ECal crystal column index. Note: electron-side
+columns are negative.
+
+%-----------------------------------------------------------------
+\paragraph{3.74\,GeV single-cluster triggers}
+%-----------------------------------------------------------------
+
+Table~\ref{tab:single_374} gives the single-cluster trigger parameters
+for the reference 3.74\,GeV configuration (\texttt{v2\_3}), which
+covers the majority of 2021 running (215 of 293 runs).
+Differences with respect to the earlier versions are listed in
+Table~\ref{tab:trig_changes}.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-cluster trigger parameters for the reference 3.74\,GeV
+  configuration (\texttt{hps2021\_v2\_3.trg}). Energies are in MeV;
+  $x$, $y$ are ECal crystal column/row indices.
+  PDEC efficiency refers to the fraction of true positron tracks
+  passing Eq.~\ref{eq:pdec}.
+  Hodoscope code: \textbf{L1} = layer-1 hit, \textbf{L2} = layer-2 hit,
+  \textbf{G} = L1$\wedge$L2 geometric match,
+  \textbf{X} = match aligned with cluster $x$.
+  Prescale: 0 = disabled, $N$ = keep 1-in-$N$.}
+\label{tab:single_374}
+\footnotesize
+\begin{tabular}{clccccp{2.6cm}p{2.2cm}c}
+\hline\hline
+Bit & Purpose & $E_\text{min}$ & $E_\text{max}$ & $N_\text{min}$ &
+  Position cut & PDEC & Hodoscope & PS \\
+\hline
+S0 & Low-$E$ cluster   & 150 & 8191 & 1 & none                              & none    & none          & 20000 \\
+S1 & Moller            & 660 & 1410 & 1 & $x\!\in\![-13,-10]$, $y\!\in\![-1,1]$ & none & none          & 500   \\
+S2 & Positron (no hodo)& 400 & 2500 & 2 & $x \geq 5$                        & 93\%    & none          & 1     \\
+S3 & Positron (hodo)   & 300 & 2500 & 2 & $x \geq 5$                        & 97\%    & L1, L2, G, X  & 1     \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+The PDEC coefficients ($C_0$, $C_1$, $C_2$, $C_3$) for the
+positron single triggers are listed in Table~\ref{tab:pdec_coeffs}.
+The 93\% and 97\% efficiency labels refer to the fraction of true
+positron tracks that pass the cut, as determined from simulation.
+Note that Single-1 (Moller) was operated without the PDEC upper-energy
+cut in all four 3.74\,GeV configurations; only the energy window
+and $x$--$y$ position box cuts were active.
+
+\begin{table}[htbp]
+\centering
+\caption{PDEC polynomial coefficients (Eq.~\ref{eq:pdec}) for the
+  positron single triggers, common to all 3.74\,GeV configurations.
+  Units: $C_0,C_1$ in MeV, $C_2$ in MeV, $C_3$ in MeV (crystal
+  column index $x$ is dimensionless).}
+\label{tab:pdec_coeffs}
+\begin{tabular}{clccccc}
+\hline\hline
+Bit & Cut & $C_0$ & $C_1$ & $C_2$ & $C_3$ & Enabled \\
+\hline
+S2 & 93\% & $1782.58$ & $-136.573$ & $4.44288$ & $-0.0472998$ & yes \\
+S3 & 97\% & $1322.79$ & $-99.6022$ & $2.89822$ & $-0.0206909$ & yes \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+%-----------------------------------------------------------------
+\paragraph{3.74\,GeV cluster-pair triggers}
+%-----------------------------------------------------------------
+
+The energy-distance cut requires $d \cdot F \geq \text{THR}$, where
+$d$ is the cluster distance from the beam axis in mm, $F$ is a
+conversion factor in MeV/mm, and THR is the threshold in MeV.
+
+Tables~\ref{tab:pair_374a} and~\ref{tab:pair_374b} give the pair trigger
+parameters split across cluster-level and pair-level cuts respectively.
+Dashes indicate that a parameter is either not applicable or its enable
+flag is set to~0 in firmware. Pair-1 and Pair-2 are listed for
+completeness but were suppressed at the VTP output (prescale\,=\,0)
+throughout 2021 running.
+
+\begin{table}[htbp]
+\centering
+\caption{Cluster-pair triggers -- cluster-level cuts (\texttt{hps2021\_v2\_3.trg}).
+  Energies in MeV, timing in $\pm$ns.
+  PS: VTP output prescale (0 = disabled, $N$ = keep 1-in-$N$).}
+\label{tab:pair_374a}
+\small
+\begin{tabular}{clccccc}
+\hline\hline
+Bit & Purpose & $E_\text{min}$ & $E_\text{max}$ & $N_\text{min}$ & $\Delta t$ (ns) & PS \\
+\hline
+P0 & $A'$ search         & 300 & 2500 & 2 & $\pm12$ & 100 \\
+P1 & Moller pair         & 300 & 3000 & 2 & $\pm16$ & \textit{0} \\
+P2 & $\pi^0$             & 300 & 3500 & 3 & $\pm12$ & \textit{0} \\
+P3 & $A'\!\to\!\mu^+\mu^-$ & 80 & 300  & 1 & $\pm12$ & 1 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Cluster-pair triggers -- pair-level cuts (\texttt{hps2021\_v2\_3.trg}).
+  Energies in MeV, angles in degrees.
+  $E_\text{sum}$: cluster energy sum window.
+  $\Delta E$: maximum cluster energy difference.
+  $d{\cdot}F$: energy-distance cut ($d$ in mm, $F$ in MeV/mm, THR in MeV).
+  Hodoscope code as in Table~\ref{tab:single_374}.}
+\label{tab:pair_374b}
+\small
+\begin{tabular}{clcccp{2.8cm}p{2.4cm}}
+\hline\hline
+Bit & Purpose & $E_\text{sum}$ (MeV) & $\Delta E_\text{max}$ & Coplan. & $d{\cdot}F \geq \text{THR}$ & Hodoscope \\
+\hline
+P0 & $A'$ search         & [900,\,3300]  & 2000 & $\leq\!\qty{40}{\degree}$ & $F{=}2.10$, THR$=897$  & none \\
+P1 & Moller pair         & [1000,\,3800] & 2200 & ---         & $F{=}2.26$, THR$=964$  & none \\
+P2 & $\pi^0$             & [800,\,4000]  & ---  & ---         & ---                    & none \\
+P3 & $A'\!\to\!\mu^+\mu^-$ & [160,\,600] & ---  & $\leq\!\qty{40}{\degree}$ & ---                    & L1, L2, G, X \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+%-----------------------------------------------------------------
+\paragraph{Calibration, multiplicity, and FEE triggers}
+%-----------------------------------------------------------------
+
+Table~\ref{tab:calib_fee} summarises the remaining trigger bits.
+The FEE trigger divides the ECal $x$-range into seven prescale regions
+(Table~\ref{tab:fee_prescale}) to accommodate the steeply falling
+rate toward the beam edge. The LED, cosmic, hodoscope, and multiplicity
+triggers were all disabled (prescale\,=\,0) in the 3.74\,GeV
+configurations.
+
+\begin{table}[htbp]
+\centering
+\caption{Calibration and FEE trigger parameters for the 3.74\,GeV
+  configurations. Energies in MeV. ``Disabled'' = VTP output
+  prescale\,=\,0.}
+\label{tab:calib_fee}
+\begin{tabular}{clcccl}
+\hline\hline
+Bits & Type & $E_\text{min}$ & $E_\text{max}$ & $N_\text{min}$ & Notes / Prescale \\
+\hline
+12   & LED        & --- & --- & --- & \textit{Disabled} \\
+13   & Cosmic     & --- & --- & --- & \textit{Disabled} \\
+14   & Hodoscope  & --- & --- & --- & \textit{Disabled} \\
+15   & Pulser     & --- & --- & --- & 100\,Hz, prescale\,=\,1 \\
+16   & Mult-0 (2-cluster) & 300 & 3500 & 3 & $\geq$2 clusters in $\pm16$\,ns; \textit{disabled} \\
+17   & Mult-1 (3-cluster) & 300 & 3500 & 3 & $\geq$3 clusters in $\pm16$\,ns; \textit{disabled} \\
+18--19 & FEE (top/bot) & 2000 & 4700 & 3 & Region prescale (Table~\ref{tab:fee_prescale}); output prescale\,=\,1 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{FEE trigger ECal $x$-column prescale regions, common to all
+  3.74\,GeV configurations. Crystal column numbering: negative = electron
+  side, positive = positron side.}
+\label{tab:fee_prescale}
+\begin{tabular}{cccc}
+\hline\hline
+Region & $x_\text{min}$ & $x_\text{max}$ & Prescale \\
+\hline
+0 & $-22$ & $-20$ &    0 \\
+1 & $-19$ & $-16$ &    8 \\
+2 & $-15$ & $-7$  &  128 \\
+3 & $-6$  & $-2$  & 1024 \\
+4 & $-1$  &  $6$  &  512 \\
+5 &  $7$  & $12$  &   12 \\
+6 & $13$  & $23$  &    0 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+%-----------------------------------------------------------------
+\subsection{Changes Between 3.74\,GeV Configurations}
+%-----------------------------------------------------------------
+
+Table~\ref{tab:trig_changes} lists every parameter change between
+successive 3.74\,GeV configurations. All changes are prescale
+adjustments or DAQ housekeeping; the physics thresholds for the
+$A'$ search triggers (Single-2, Single-3, Pair-0) were
+unchanged after \texttt{v2\_0}. 
+The tightening of the positron fiducial cut from $x\geq3$ to $x\geq5$
+at the transition to \texttt{v2\_0} was made to reduce the Single-2
+and Single-3 trigger rates near the beam gap. The subsequent halving
+of the Single-1 (Moller) prescale in \texttt{v2\_3} doubled the
+recorded Moller rate, improving the available statistics for beam
+systematics studies. No physics thresholds for the primary analysis
+triggers (Single-2, Single-3, Pair-0) changed after \texttt{v1\_2}.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameter changes between successive 3.74\,GeV trigger
+  configurations, derived from diff of the corresponding
+  \texttt{.trg} files. ``TS holdoff'' is the trigger supervisor
+  hold-off timing parameter; it does not affect trigger acceptance.}
+\label{tab:trig_changes}
+\small
+\begin{tabular}{llll}
+\hline\hline
+Transition & Parameter & Old value & New value \\
+\hline
+\texttt{v1\_2}$\;\to\;$\texttt{v2\_0}
+  & Single-2 $x_\text{min}$ & 3 & 5 \\
+  & Single-3 $x_\text{min}$ & 3 & 5 \\
+  & TS block level           & 40 & 20 \\
+  & TS holdoff (slots 1--4)  & (1,1,1,1) & (5,5,15,10)\,ns \\[4pt]
+\texttt{v2\_0}$\;\to\;$\texttt{v2\_2}
+  & TS holdoff (slots 1--4)  & (5,5,15,10)\,ns & (1,1,1,1)\,ns \\[4pt]
+\texttt{v2\_2}$\;\to\;$\texttt{v2\_3}
+  & Single-1 prescale (top)  & 1000 & 500 \\
+  & Single-1 prescale (bot)  & 1000 & 500 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+%-----------------------------------------------------------------
+\subsection{1.9\,GeV Trigger Configuration}
+%-----------------------------------------------------------------
+
+For the short 1.9\,GeV running period, the trigger thresholds were
+scaled to the lower beam energy. The single-trigger topology was
+reorganised: Single-0 became a second Moller trigger (without the
+PDEC upper-energy cut), while Single-1 was a Moller trigger with
+the 3$\sigma$ PDEC cut. The positron single triggers (Single-2/3)
+used lower energy windows and the same fiducial cut ($x\geq5$)
+as the 3.74\,GeV running.
+Table~\ref{tab:single_19} gives the parameters of the base
+1.9\,GeV configuration (\texttt{hps\_1.9\_v2\_3.trg}), from which
+the three deployed versions were derived.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-cluster trigger parameters for the 1.9\,GeV base
+  configuration (\texttt{hps\_1.9\_v2\_3.trg}). Energies in MeV.
+  S0 and S1 are both Moller triggers; S1 adds a 3$\sigma$ PDEC
+  upper-energy cut. Hodoscope code as in Table~\ref{tab:single_374}.
+  PS: VTP output prescale.}
+\label{tab:single_19}
+\footnotesize
+\begin{tabular}{clccccp{2.6cm}p{2.2cm}c}
+\hline\hline
+Bit & Purpose & $E_\text{min}$ & $E_\text{max}$ & $N_\text{min}$ &
+  Position cut & PDEC & Hodoscope & PS \\
+\hline
+S0 & Moller (no PDEC)   & 200 & 800  & 1 & $x\!\in\![-20,-7]$, $y\!\in\![-3,3]$ & none           & none         & 500 \\
+S1 & Moller (3$\sigma$) & 200 & 800  & 1 & $x\!\in\![-20,-7]$, $y\!\in\![-3,3]$ & 3$\sigma$ upper & none         & 500 \\
+S2 & Positron (no hodo) & 200 & 1400 & 2 & $x \geq 5$                            & none           & none         & 1   \\
+S3 & Positron (hodo)    & 200 & 1400 & 2 & $x \geq 5$                            & none           & L1, L2, G, X & 1   \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+The Pair-0 ($A'$) trigger was scaled accordingly:
+$E_\text{min}=200$\,MeV, $E_\text{max}=1400$\,MeV, $E_\text{sum}\in[460,1600]$\,MeV,
+$\Delta E_\text{max}=900$\,MeV, coplanarity $\leq\qty{40}{\degree}$; prescale\,=\,100.
+The Pair-3 muon trigger and all calibration/FEE settings followed the
+same structure as the 3.74\,GeV configurations with the FEE window
+adjusted to $E\in[1000,2500]$\,MeV.
+The 1.9\,GeV PDEC upper-energy coefficients for S1 are:
+$C_0=1670.37$, $C_1=111.580$, $C_2=2.43999$, $C_3=0$ (3$\sigma$ cut).
+Table~\ref{tab:19_changes} lists the changes between successive
+1.9\,GeV configurations.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameter changes between successive 1.9\,GeV trigger
+  configurations.}
+\label{tab:19_changes}
+\small
+\begin{tabular}{llll}
+\hline\hline
+Transition & Parameter & Old value & New value \\
+\hline
+\texttt{1.9\_v2\_3}$\;\to\;$\texttt{1.9\_v2\_4}
+  & Single-0 prescale (top/bot) & 500 & 250 \\
+  & Single-1 prescale (top/bot) & 500 & 250 \\
+  & Single-2 prescale (top/bot) & 1 & 4 \\
+  & Pair-0 prescale & 100 & 50 \\[4pt]
+\texttt{1.9\_v2\_4}$\;\to\;$\texttt{1.9\_v2\_5}
+  & Single-1 prescale (top/bot) & 250 & 0 (disabled) \\[4pt]
+\texttt{1.9\_v2\_5}$\;\to\;$\texttt{1.9\_v2\_6}
+  & Faraday cup TS prescale & 3 & 8 \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+
+\clearpage
+\section{Data Processing Diagnostics \label{sec:data_processing_diag} }
+
+Several data processing diagnostics plots for a subset of the data processing are shown below. They show a stable processing as a function of job number.
+
+% -----------------------------------------------------------
+% Figure 2: Filter Efficiency
+% -----------------------------------------------------------
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{images/dq/event_counts_efficiency.png}
+  \caption{%
+    \texttt{hpstr} filter efficiency (events passed / V0 skim input events)
+    for $\sim$2900 jobs ($n = 2896$ after clipping 59 outliers).
+    \textbf{Left:} Efficiency versus job index, showing a uniform acceptance
+    across the full run with no systematic drift or pathological job failures.
+    \textbf{Right:} Distribution of per-job efficiencies, sharply peaked near
+    17.5--18\%, indicating a highly consistent and well-behaved filter across
+    the dataset.
+  }
+  \label{fig:efficiency}
+\end{figure}
+
+
+% -----------------------------------------------------------
+% Figure 1: Event Counts
+% -----------------------------------------------------------
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{images/dq/event_counts.png}
+  \caption{%
+    Event counts across $\sim$2900 jobs in the v9 data processing chain.
+    \textbf{Top:} Number of V0 skim events fed into \texttt{evio\_to\_lcio}
+    per job (left) and their distribution (right).
+    The majority of jobs process between 120\,000 and 160\,000 input events,
+    with the distribution peaking near 140\,000 events.
+    \textbf{Bottom:} Number of events surviving the \texttt{hpstr} filter
+    per job (left) and their distribution (right).
+    Output event counts are tightly clustered around 25\,000--27\,000,
+    corresponding to the filter efficiency shown in Figure~\ref{fig:efficiency}.
+    A small number of outlier jobs were clipped from each panel for clarity.
+  }
+  \label{fig:event_counts}
+\end{figure}
+
+
+% -----------------------------------------------------------
+% Figure 4: Run Times
+% -----------------------------------------------------------
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{images/dq/runtimes.png}
+  \caption{%
+    Wall-clock run times for each stage of the processing chain.
+    \textbf{Top:} \texttt{evio\_to\_lcio} run times per job (left) and their
+    distribution (right, $n = 2929$).
+    Jobs typically run for 20\,000--26\,000\,s ($\sim$6--7\,hours),
+    consistent with the large per-job event count and the measured
+    processing rate.
+    \textbf{Bottom:} \texttt{hpstr} run times per job (left) and their
+    distribution (right, $n = 2930$).
+    The \texttt{hpstr} stage is substantially faster, with the bulk of
+    jobs completing in under 50\,s, though a tail of jobs extends to
+    $\sim$250\,s.  The two-orders-of-magnitude difference in stage
+    runtimes demonstrates that \texttt{evio\_to\_lcio} dominates the
+    total processing time for the v9 dataset.
+  }
+  \label{fig:runtimes}
+\end{figure}
+
+
+\clearpage
+
+\section{Further preselection plots} \label{sec:appendix_preselection}
+
+\subsection{Sanity Cuts}
+\begin{figure}[htb]
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\columnwidth]{images/selection/sanity/vtx_mass_sanity_cuts_14567.pdf}
+        \caption{cap}
+        \label{fig:app:appendix:pre:sanity:mass:data}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\columnwidth]{images/selection/sanity/vtx_mass_sanity_cuts_tritrig.pdf}
+        \caption{cap}
+        \label{fig:app:appendix:pre:sanity:mass:tritrig}
+    \end{subfigure}
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\columnwidth]{images/selection/sanity/vtx_mass_sanity_cuts_ap120.pdf}
+        \caption{cap}
+        \label{fig:app:appendix:pre:sanity:mass:ap120}
+    \end{subfigure}%
+    \caption{Caption}
+    \label{fig:app:appendix:pre:sanity:mass}
+\end{figure}
+
+\subsection{Number of hits on track}
+\begin{figure}[H]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/vertex.invM__nm1_ele_nhits_cut_ap.pdf}
+        \caption{Reconstructed invariant mass distribution.}
+        \label{fig:app:appendix:electron_nhits:nm1:mass}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/electron_nhits/vertex.getZ()_nm1_ele_nhits_cut_ap.pdf}
+        \caption{Reconstructed vertex z-position.}
+        \label{fig:app:seappendixlection:electron_nhits:nm1_zvtx}
+    \end{subfigure}
+    \caption[N-1 effect of electron $N_{\rm 2D~hits}$ cut on \ap signal MC samples]{N-1 effect of electron $N_{\rm 2D~hits}$ cut on \ap signal MC samples.}
+    \label{fig:app:appendix:electron_nhits:ap}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_nhits/vertex.invM__nm1_pos_nhits_cut_ap.pdf}
+        \caption{Reconstructed invariant mass distribution.}
+        \label{fig:app:appendix:positron_nhits:nm1:mass}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/positron_nhits/vertex.getZ()_nm1_pos_nhits_cut_ap.pdf}
+        \caption{Reconstructed vertex z-position.}
+        \label{fig:app:appendix:positron_nhits:nm1_zvtx}
+    \end{subfigure}
+    \caption[N-1 effect of positron $N_{\rm 2D~hits}$ cut on \ap signal MC samples]{N-1 effect of positron $N_{\rm 2D~hits}$ cut on \ap signal MC samples.}
+    \label{fig:app:appendix:positron_nhits:ap}
+\end{figure}
+
+\subsection{Chi2}
+\begin{figure}[H]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/vtx_chi2/vertex.invM__nm1_vtx_chi2_cut_ap.pdf}
+        \caption{Reconstructed invariant mass distribution.}
+        \label{fig:appendix:vtx_chi2:nm1:mass}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/vtx_chi2/vertex.getZ()_nm1_vtx_chi2_cut_ap.pdf}
+        \caption{Reconstructed vertex z-position.}
+        \label{fig:appendix:vtx_chi2:nm1:zvtx}
+    \end{subfigure}
+    \centering
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/vtx_chi2/psum_nm1_vtx_chi2_cut_ap.pdf}
+        \caption{Reconstructed vertex momentum.}
+        \label{fig:appendix:vtx_chi2:nm1:psum}
+    \end{subfigure}
+    \caption[N-1 effect of vertex $\chi_{\rm vtx}^2$ cut on \ap signal MC samples]{N-1 effect of vertex $\chi_{\rm vtx}^2$ cut on \ap signal MC samples.}
+    \label{fig:appendix:vtx_chi2:nm1}
+\end{figure}
+
+\subsection{Time cuts}
+
+\begin{figure}[H]
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_pos_track_dt_ele_pos_time_diff_cut_14567.pdf}
+        \caption{14567}
+        \label{fig:app:appendix:ele_pos_trk:data}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_pos_track_dt_ele_pos_time_diff_cut_MC_ap120.pdf}
+        \caption{ap120}
+        \label{fig:app:appendix:ele_pos_trk:ap}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_track_clust_dt_ele_pos_time_diff_cut_14567.pdf}
+        \caption{14567}
+        \label{fig:app:appendix:ele_pos_trk:data:ele_trk}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/ele_track_clust_dt_ele_pos_time_diff_cut_MC_ap120.pdf}
+        \caption{ap120}
+        \label{fig:app:appendix:ele_pos_trk:ap:ele_trk}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/pos_track_clust_dt_ele_pos_time_diff_cut_14567.pdf}
+        \caption{14567}
+        \label{fig:app:appendix:ele_pos_trk:data:pos_trk}
+    \end{subfigure}
+    \begin{subfigure}{0.49\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/selection/time_cuts/ele_pos_trk/pos_track_clust_dt_ele_pos_time_diff_cut_MC_ap120.pdf}
+        \caption{ap120}
+        \label{fig:app:appendix:ele_pos_trk:ap:pos_trk}
+    \end{subfigure}
+    \caption[Effect of relative track time cut on data and signal MC]{Effect of relative track time cut on data and signal MC. The left (right) column shows the effect of progressive tightening of the relative track time cut on data from run 14567 (signal \gls{mc} at $m_{\ap}=\qty{120}{MeV}$) with all preselection cuts except time cuts applied.
+    The first row depicts the $t_{e^-, \text{trk}} - t_{e^+, \text{trk}}$ distribution in both samples.
+    The second and third rows show the electron track time and positron track time, respectively, relative to the positron cluster time, to illustrate the correlation between the two variables.} 
+    \label{fig:app:appendix:ele_pos_trk}
+\end{figure}
+
+\clearpage
+
+
+
+\section{Additional Data/MC Comparisons}
+
+Shown in ~\Cref{fig:app:smearing_studies:FEEpeak_smearingeffect} is the effect of the track curvature smearing on the vertex momentum sum. The application of the smearing improves the agreement with the data, though the last two bins disagree up to approximately 30\% still. 
+
+Shown in ~\Cref{fig:app:data_mc_no_corrections_psum} is the psum distribution without any corrections applied to the MC.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.48\textwidth]{images/background/data_mc_preselection/no_corrections/stack_loose_loose_psum.pdf}    
+    \includegraphics[width=0.48\textwidth]{images/background/data_mc_preselection/no_corrections/stack_loose_loose_vtx_mass.pdf}       
+    \caption{Data/MC comparisons without any corrections to the MC processes.}
+    \label{fig:app:data_mc_no_corrections_psum}
+\end{figure}
+
+% --- Event-level variables ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.48\textwidth]{images/background/data_mc_preselection/psum_zoomed_nosmear/stack_loose_loose_psum.pdf}    
+    \includegraphics[width=0.48\textwidth]{images/background/data_mc_preselection/psum_zoomed_smear/stack_loose_loose_psum.pdf}
+    \caption{Zoomed in \psum distribution on the FEE peak, comparing unsmeared (left) to smeared (right) distributions.}
+    \label{fig:app:smearing_studies:FEEpeak_smearingeffect}
+\end{figure}
+
+
+\clearpage
+\section{Radiative Acceptance} \label{sec:appendix:rad_acceptance}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/signal_yield/ap_yield/rad_acceff_mass_no_psum_cut_for_gen_ratio.pdf}
+    \caption[Acceptance $\times$ efficiency for radiative tridents.]{Acceptance $\times$ efficiency for radiative tridents.}
+    \label{fig:signal_yield:reweight:acceff_ratio}
+\end{figure}
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/signal_yield/ap_yield/rad_acceff_fits/rad_acceff_pol6.pdf}
+        \caption{Fit with 6th order polynomial}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/signal_yield/ap_yield/rad_acceff_fits/rad_acceff_pol7.pdf}
+        \caption{Fit with 7th order polynomial}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/signal_yield/ap_yield/rad_acceff_fits/rad_acceff_pol8.pdf}
+        \caption{Fit with 8th order polynomial}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/signal_yield/ap_yield/rad_acceff_fits/rad_acceff_pol9.pdf}
+        \caption{Fit with 9th order polynomial}
+    \end{subfigure}
+    \caption{Fit results of radiative acceptance for varying order polynomials}
+    \label{fig:appendix:rad_acc_fits}
+\end{figure}
+
+% \begin{table}[htbp]
+%     \centering
+%     \resizebox{\linewidth}{!}{
+%         \begin{tabular}{cccccccccccr}
+%             \toprule
+%             Order & \multicolumn{10}{c}{Parameters $(a_0,\, a_1,\, \ldots,\, a_n)$} & $\chi^2/\text{ndf}$ \\
+%             \midrule
+%             3 &
+%               $-0.1277$&$ 2.313$&$ 7.547$&$ -51.28$
+%               & &&&&&&180.57 \\
+%             4 &
+%               $0.1724$&$ -10.30$&$ 182.96$&$ -981.10$&$ 1617.53$
+%               & &&&&&43.63 \\
+%             5 &
+%               $0.5350$&$ -28.53$&$ 514.90$&$ -3684.67$&$ 11507.25$&$ -13193.77$
+%               & &&&&7.239 \\
+%             6 &
+%               $0.8708$&$ -48.15$&$ 955.09$&$ -8507.47$&$ 38745.39$&$ -88950.30$&$ 81877.70$
+%               & &&&1.677 \\
+%             7 &
+%               $1.081$&$ -62.17$&$ 1328.0$&$ -13631.3$&$ 78020.0$&$ -2.576{\times}10^5$&$ 4.596{\times}10^5$&$ -3.430{\times}10^5$
+%               & &&1.310 \\
+%             8 &
+%               $0.9554$&$ -52.91$&$ 1048.6$&$ -9108.3$&$ 35061$&$ -11681$&$ -3.724{\times}10^5$&$ 1.187{\times}10^6$&$ -1.176{\times}10^6$
+%               & & 1.420 \\
+%             9 &
+%               $0.8429$&$ -45.25$&$ 841.1$&$ -6277.6$&$ 15285$&$ 40223$&$ -2.028{\times}10^5$&$ -3.901{\times}10^5$&$ 2.945{\times}10^6$&$ -3.812{\times}10^6$ & 1.626 \\
+%             \bottomrule
+%         \end{tabular}
+%     }
+%     \caption{Polynomial fit results for radiative acceptance efficiency. Fit range: $[0.05, 0.30]$.}
+%     \label{tab:rad_acceff_fits}
+% \end{table}
+
+
+\clearpage
+\subsection{Signal normalization studies \label{sec:app:sig_norm_studies}}
+
+Figure~\ref{fig:app:window_scan_inclusive} shows the sensitivity of the inclusive signal yield to the choice of signal window half-width, evaluated across mass hypotheses from 60,MeV to 180,MeV. At the nominal half-width of 0.5,MeV (vertical dashed line) all curves are unity by construction. As the window is widened, the behavior diverges strongly with mass: the 60,MeV hypothesis falls to roughly 0.81 at 30,MeV half-width,
+indicating that the  background estimate grows faster than the signal count at low mass when the window is enlarged, while the 80,MeV hypothesis also decreases modestly. In contrast, hypotheses at 100,MeV and above rise above unity, with the 160,MeV and 180,MeV curves reaching approximately 1.16 at 30,MeV half-width, reflecting that the signal-to-background ratio improves for those masses as the window expands. The
+spread of roughly $\pm$20\% across the full range of window sizes probed motivates a careful choice of signal window and quantifies the associated systematic uncertainty on the yield for each mass point.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/signal_yield/window_scan_inclusive.pdf}
+  \caption{Window-size systematic on the inclusive signal yield as a function of
+  signal window half-width. The ratio $n_\text{sig}/n_\text{sig}^\text{nominal}$
+  is shown for mass hypotheses ranging from 60\,MeV to 180\,MeV. The vertical
+  dashed line indicates the nominal half-width of 0.5\,MeV, at which all curves
+  are normalized to unity (horizontal dotted line).}
+  \label{fig:app:window_scan_inclusive}
+\end{figure}
+
+% ============================================================
+\section{\pyhf{}}
+% ============================================================
+
+\pyhf{}~\cite{pyhf,pyhf_joss} is a pure-Python library implementing the
+HistFactory statistical model used widely in HEP analyses.  It provides:
+%
+\begin{itemize}
+  \item \textbf{Workspaces} — JSON-serialisable likelihood specifications
+    that fully describe a model, its data, and the measurement configuration.
+    Workspaces can be published alongside results for reproducibility.
+
+  \item \textbf{Channels and samples} — each \emph{channel} (signal region)
+    contains one or more \emph{samples} (e.g.\ signal, background).  Each
+    sample carries expected yields and a list of \emph{modifiers} encoding
+    systematic uncertainties.
+
+  \item \textbf{Modifiers} — the types used in this framework are:
+    \begin{itemize}
+      \item \texttt{normfactor}: a freely floating multiplicative scale
+        factor; used for the POI $\mu$.
+      \item \texttt{normsys}: a log-normal constraint on a sample's
+        normalisation, parameterised by the $\pm1\sigma$ scale factors
+        $\theta_\text{hi}$ and $\theta_\text{lo}$.
+      \item \texttt{shapesys}: a per-bin Poisson-constrained uncertainty,
+        parameterised by the absolute yield uncertainty.
+    \end{itemize}
+
+  \item \textbf{Inference} — \texttt{pyhf.infer.hypotest} computes \CLs{}
+    (and the expected band) for a fixed $\mu$.
+    \texttt{pyhf.infer.intervals.upper\_limits.upper\_limit} finds the
+    $\mu_\text{upper}$ crossing by root-finding (TOMS~748 algorithm).
+
+  \item \textbf{Backends} — \pyhf{} is backend-agnostic (NumPy, JAX,
+    PyTorch), enabling automatic differentiation and GPU acceleration.
+\end{itemize}
+
+% ============================================================
+\subsection{Implementation in \texttt{hps-limits}}
+% ============================================================
+
+\subsection{Statistical Model}
+
+For each $A'$ mass hypothesis $m$ and coupling $\varepsilon^2$, the model
+contains one \pyhf{} channel per detector hit category (e.g.\ L1L1, L1L2,
+L2L2, L2L3, L3L3).  Each channel has two samples:
+%
+\begin{itemize}
+  \item \textbf{signal}: expected yield $N_\text{sig}(m,\varepsilon^2)$
+    scaled by the POI $\mu$ via a \texttt{normfactor} modifier;
+  \item \textbf{background}: expected yield $N_\text{bkg}(m)$ from the ABCD
+    background estimate, with uncertainties described by the modifiers listed
+    below.
+\end{itemize}
+%
+The POI $\mu = 1$ corresponds to the nominal signal prediction at the given
+$(m, \varepsilon^2)$.  An upper limit $\mu_\text{upper} < 1$ means the
+nominal signal is excluded.
+
+\subsection{Systematic Uncertainties}
+
+Uncertainties are specified per search region.  Two modifier types are
+supported, summarised in Table~\ref{tab:modifiers}.
+
+\begin{table}[h]
+  \centering
+  \caption{Systematic uncertainty types supported by \texttt{hps-limits}.}
+  \label{tab:modifiers}
+  \begin{tabular}{lll}
+    \hline
+    Input type  & \pyhf{} modifier & Interpretation \\
+    \hline
+    \texttt{normsys}  & \texttt{normsys}  &
+      Fractional $1\sigma$ uncertainty $v$;
+      $\theta_\text{hi} = 1+v$, $\theta_\text{lo} = 1-v$ \\
+    \texttt{shapesys} & \texttt{shapesys} &
+      Absolute $1\sigma$ yield uncertainty; Poisson-constrained \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Nuisance parameters with the \emph{same name} across regions are treated as
+fully correlated (shared NP in the global fit); distinct names give
+uncorrelated NPs.  Background statistical uncertainties are modelled as
+uncorrelated \texttt{shapesys} nuisance parameters, one per region.
+
+\subsection{Input Data}
+
+\textbf{Background} is loaded from results JSON files produced by the ABCD
+background estimator.  Each entry carries $N_\text{bkg}$, its $1\sigma$
+uncertainty, and the observed count in the signal window, indexed by (region,
+mass).  Luminosity projections can be substituted at load time.
+
+\textbf{Signal} yields are loaded separately from signal or cut-scan JSON
+files, providing $N_\text{sig}(\text{region}, m, \varepsilon^2)$ from Monte
+Carlo simulation.  Signal is intentionally decoupled from the background
+configuration so that the same background model is reused across all mass and
+coupling hypotheses.
+
+For $z_0$-binned analyses, the transverse impact parameter $z_0$ is divided
+into sub-bins, each becoming a separate \pyhf{} channel, enabling a shape fit
+in the displaced-vertex variable.
+
+\subsection{Limit-Setting Workflow}
+
+\paragraph{Single mass, signal-strength limit.}
+\texttt{compute\_upper\_limit\_from\_input} builds the \pyhf{} model and
+calls \texttt{upper\_limit} over a $\mu$ scan of 100 points in
+$[0, \mu_\text{max}]$ to find the $\CLs = 0.05$ crossing.
+
+\paragraph{Mass scan.}
+\texttt{scan\_mass\_limits\_from\_input} loops over a mapping
+$\{m \to \{r \to N_\text{sig}\}\}$, calling
+\texttt{compute\_upper\_limit\_from\_input} at each mass point and returning
+a list of \texttt{LimitResult} objects.
+
+\paragraph{Direct $\varepsilon^2$ scan.}
+For displaced-vertex searches where $N_\text{sig}(\varepsilon^2)$ has a
+non-trivial dependence on $\varepsilon^2$, \texttt{scan\_cls\_from\_estimates}
+evaluates \texttt{hypotest}($\mu=1$) at each $(m, \varepsilon^2)$ grid point
+and interpolates in $\log\varepsilon^2$ to find the $\varepsilon^2$ where
+$\CLs = 0.05$.  This approach makes no assumption that
+$N_\text{sig} \propto \varepsilon^2$ and directly locates both the lower and
+upper boundaries of the exclusion island.
+
+\paragraph{$\mu$ upper-limit grid.}
+\texttt{scan\_mu\_upper\_from\_estimates} computes $\mu_\text{upper}$ at each
+$(m, \varepsilon^2)$ grid point via root-finding, producing a 2D sensitivity
+map.  Points where sensitivity is below a cap ($\mu_\text{upper} \geq
+\mu_\text{cap}$) are assigned the cap value with an early-exit optimisation:
+once the exclusion island has been fully traversed, remaining high-$\varepsilon^2$
+points are filled without calling \pyhf{}.
+
+\subsection{Results}
+
+Each mass point yields a \texttt{LimitResult} containing:
+%
+\begin{itemize}
+  \item \texttt{mu\_upper\_obs} / \texttt{mu\_upper\_exp}: observed and
+    expected 95\% CL upper limits on $\mu$;
+  \item \texttt{mu\_upper\_exp\_band}: expected band at
+    $[-2\sigma,\,-1\sigma,\,\text{median},\,+1\sigma,\,+2\sigma]$;
+  \item \texttt{eps2\_upper\_obs} / \texttt{eps2\_upper\_exp} /
+    \texttt{eps2\_upper\_exp\_band}: the same quantities expressed directly
+    in $\varepsilon^2$ (populated by the direct $\varepsilon^2$ scan path);
+  \item \texttt{cls\_obs} / \texttt{cls\_exp}: \CLs{} values at $\mu = 1$
+    (diagnostic cross-check).
+\end{itemize}
+%
+For the island-of-exclusion visualisation, \texttt{scan\_cls\_grid} returns
+the full $\CLs(\varepsilon^2)$ curves per mass, from which both the lower and
+upper $\varepsilon^2$ exclusion boundaries are extracted by finding all
+$\CLs = 0.05$ sign changes.
+
+% ---- suggested macros (add to your preamble if not already present) ----
+% \newcommand{\CLs}{\ensuremath{\mathrm{CL}_s}}
+% \newcommand{\pyhf}{\texttt{pyhf}}
+%
+% ---- suggested bibliography entries -----------------------------------
+% @article{Read2002,
+%   author  = {Read, A. L.},
+%   title   = {Presentation of search results: the {CL}$_s$ technique},
+%   journal = {J. Phys. G},
+%   volume  = {28}, pages = {2693}, year = {2002},
+%   doi     = {10.1088/0954-3899/28/10/313}}
+%
+% @article{Junk1999,
+%   author  = {Junk, T.},
+%   title   = {Confidence level computation for combining searches
+%              with small statistics},
+%   journal = {Nucl. Instrum. Meth. A},
+%   volume  = {434}, pages = {435}, year = {1999},
+%   doi     = {10.1016/S0168-9002(99)00498-2}}
+%
+% @software{pyhf,
+%   author    = {Lukas Heinrich and Matthew Feickert and Giordon Stark},
+%   title     = {pyhf},
+%   doi       = {10.5281/zenodo.1169739}}
+%
+% @article{pyhf_joss,
+%   author  = {Heinrich, L. and Feickert, M. and Stark, G. and Cranmer, K.},
+%   title   = {pyhf: pure-{P}ython implementation of {HistFactory}},
+%   journal = {J. Open Source Softw.},
+%   volume  = {6}, number = {58}, pages = {2823}, year = {2021},
+%   doi     = {10.21105/joss.02823}}

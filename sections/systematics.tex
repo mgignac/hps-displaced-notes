@@ -1,0 +1,481 @@
+\section{Systematics}
+
+{\color{red} This section is largely work in progress and should not be reviewed in detail. However, it does contain expected sources of systematic uncertainties and a rough estimate of their size, but are expected to change as the analysis matures.}
+
+The systematic uncertainties of this analysis all relate to the expected signal yield.
+If the yield is over- or underestimated, the exclusion power of the experiment changes.
+Since the signal yield is inferred from the data and \gls{mc} derived quantities, a range of different systematics pertaining to both need to be considered.
+For example, the calculation of the radiative fraction depends on the \gls{mg5} cross sections of the background processes as well as additional scaling factors, all of which carry an uncertainty with them.
+Because the \gls{mc} simulation does not perfectly mimic the real data, an inherent disagreement between \gls{mc} and data is introduced that needs to be considered during tight selection.
+The mentioned effects, alongside others, are discussed in detail in this section to prepare for the interpretation of the \qty{10}{\%} result.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{cc}
+        \toprule
+        & $\Delta N_{\ap}/N_{\ap}$ \\
+        \midrule
+        MC cross section & \qty{1}{\%} \\
+        MC correction factors -- $\sigma_{\rm WAB}$ & \qty{3}{\%} \\
+        MC correction factors -- accidentals & \qty{4}{\%} \\
+        Target position & \qty{3}{\%} \\
+        Mass resolution & \qty{8}{\%} \\
+        Data -- MC agreement & \qty{2}{\%}\\
+        \midrule
+        Total & \qty{10}{\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption[Contributing factors to relative systematic uncertainty of $N_{\ap}$]{Summary of the contributing factors to the relative systematic uncertainty of $N_{\ap}$.
+    All contributing factors are explained in detail in this section.}
+    \label{tab:ana:systematic}
+\end{table}
+
+\subsection{Background Uncertainties {\color{red} Copied from Rory, needs review}}
+
+The background in the SIMP signal region is predicted with the ABCD method, in which the $(m_{ee},\,y_0^{\mathrm{min}})$ plane is divided into four regions by a mass window centered on the signal hypothesis and a boundary in the minimum track impact parameter $y_0^{\mathrm{min}}$. 
+Denoting by $A$ the signal region (signal mass window, signal $y_0^{\mathrm{min}}$ band), the prediction is
+$N_A^{\mathrm{bkg}} = N_B\,N_C/N_D$, where $B$ shares the signal mass window but lies in the $y_0^{\mathrm{min}}$ control band, and $C$ and $D$ are the corresponding mass-sideband regions. This estimate is exact only if $m_{ee}$ and $y_0^{\mathrm{min}}$ are uncorrelated within the analysis region;
+any residual correlation, together with the finite size and placement of the control regions, biases the prediction. We assess these effects by repeating the full background estimate under controlled variations of the region definitions and propagating the resulting changes as systematic uncertainties.
+
+\subsubsection{Mass-sideband width.}
+The mass sidebands $C$ and $D$ are defined symmetrically about the signal window with a half-width fixed to a multiple of the mass resolution $\sigma(m)$, nominally $3.5\,\sigma(m)$, separated from the signal window by a fixed gap.
+The choice of sideband width trades statistical precision against the assumption that the $y_0^{\mathrm{min}}$ shape measured in the sidebands represents that under the peak: narrow sidebands probe the mass region closest to the signal but are statistically limited, while wide sidebands are more stable but may sample a region where the background composition slowly evolves. 
+To bound this effect, we re-evaluate the prediction with the sideband half-width set to $2.5\,\sigma(m)$ and $4.5\,\sigma(m)$, keeping the gap and all other selections fixed. 
+The deviation of each varied prediction from the nominal one, taken
+bin-by-bin in the mass scan, is assigned as the sideband-width systematic.
+
+\subsubsection{Control-region ($y_0^{\mathrm{min}}$) boundaries.}
+The split between the signal and control bands in $y_0^{\mathrm{min}}$, and the extent of the control band itself, are likewise chosen by hand and could bias the extrapolation if the $m_{ee}$ shape depends on $y_0^{\mathrm{min}}$. 
+We probe the sensitivity to this choice by varying the edges of the control band while holding the signal-band definition fixed: the lower edge is raised from $0.0$ to $0.04$, and, in a separate variation, the upper edge is lowered from $0.2$ to $0.16$. 
+Raising the lower edge removes the most prompt, target-region vertices from the control sample, while lowering the upper edge shrinks the control band toward the signal boundary; together they test both the placement and the width of the control region. 
+As above, the change in $N_A^{\mathrm{bkg}}$ relative to the nominal definition is taken as the corresponding systematic uncertainty.
+
+Each variation is run through the identical analysis chain as the nominal prediction, so that statistical fluctuations common to the data largely cancel in the difference and the residual reflects the sensitivity to the region definition. 
+For every signal-mass hypothesis, we take the largest absolute deviation from each family of variations (sideband width; control-region boundaries) as a one-sided uncertainty, and combine the independent sources in quadrature to form the total systematic uncertainty on the ABCD background estimate. 
+This uncertainty is propagated, together with the Poisson uncertainty of the ABCD estimate itself, into the signal-region background expectation used in the limit setting.
+
+\subsection{Monte Carlo Cross Section {\color{red} from Sarah's thesis}}\label{sec:ana:systematic:mc_xsec}
+As described in \Cref{sec:signal_yield:prompt}, the expected displaced signal yield $N_{\ap}^{\rm displaced}$ is proportional to the prompt yield $N_{\ap}^{\rm prompt}$.
+The prompt yield, in return, depends on the radiative fraction $f_{\rm rad}$ that is determined from the relative rate of radiative tridents to all \gls{sm} backgrounds, 
+\begin{equation}
+    N_{\ap}^{\rm prompt} \propto f_{\rm rad}(m_{\ap}) = 
+    \frac{\delta N_{\rm rad}}{\delta N_{\rm tridents} + \delta N_{\rm wab}} \Bigg|_{m=m_{\ap}}~.
+\end{equation}
+The number of expected events $\delta N$ for each process depends on the integrated luminosity $\mathcal{L}$ and the cross section of the process $\sigma_{\rm MG5}$:
+\begin{equation}
+    \delta N = \frac{\mathcal{L}\times \sigma_{\rm MG5}}{N_{\rm gen}}N_{\rm selected}~.
+\end{equation}
+Here, the $N_{\rm selected}/N_{\rm gen}$ factor is introduced to derive an effective cross section of the process that folds in the detector acceptance and selection efficiency.
+Putting this into \Cref{sec:signal_yield:prompt} gives
+\begin{eqnarray*}
+    N_{\ap}^{\rm prompt}(m_{\ap}, \varepsilon) &=& C \times \left(\frac{ \frac{N_{\rm selected}^{\rm rad}}{N_{\rm gen}^{\rm rad}} \sigma_{\rm rad} }{ \frac{N_{\rm selected}^{\rm tridents}}{N_{\rm gen}^{\rm tridemts}} \sigma_{\rm tridents} + \frac{N_{\rm selected}^{\rm wab}}{N_{\rm gen}^{\rm wab}}  \sigma_{\rm wab} } \right)\\
+    &=& C \left( \frac{R_{\rm rad} \sigma_{\rm rad}}{R_{\rm tridents} \sigma_{\rm tridents} + R_{\rm wab}\sigma_{\rm wab}} \right)~,
+\end{eqnarray*}
+where the $R = \frac{N_{\rm selected}}{N_{\rm gen}}$ factors have been defined for ease of notation.
+$R_{\rm rad}$, $R_{\rm tridents}$, and $R_{\rm wab}$ are constant and should be independent of the size of the \gls{mc} samples since $N_{\rm selected}$ scales with $N_{\rm gen}$ up to some statistical fluctuations.
+
+To calculate the combined uncertainty introduced by the \gls{mc} cross section, the partial derivatives of $N_{\ap}$ are found.
+\begin{eqnarray}
+    \frac{\partial N_{\ap}}{\partial \sigma_{\rm rad}} &=& C \frac{R_{\rm rad}}{R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \sigma_{\rm wab}}\\
+    \frac{\partial N_{\ap}}{\partial \sigma_{\rm tridents}} &=& - C \frac{R_{\rm rad}\sigma_{\rm rad}}{(R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \sigma_{\rm wab})^2} \times R_{\rm tridents}\\
+    \frac{\partial N_{\ap}}{\partial \sigma_{\rm wab}} &=& - C \frac{R_{\rm rad}\sigma_{\rm rad}}{(R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \sigma_{\rm wab})^2} \times R_{\rm wab} 
+\end{eqnarray}
+The uncertainty on $N_{\rm ap}^{\rm prompt}$ is then 
+\begin{eqnarray*}
+    (\Delta N_{\ap}^{\rm prompt})^2 = C^2 \Bigg[ \left( \frac{R_{\rm rad}\Delta\sigma_{\rm rad}}{R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \sigma_{\rm wab}} \right)^2 &+& \left( \frac{R_{\rm tridents}\Delta\sigma_{\rm tridents} \times \sigma_{\rm rad}}{(R_{\rm tridents}\sigma_{\rm tridents}+ R_{\rm wab} \sigma_{\rm wab})^2} \right)^2\\ &+& \left( \frac{R_{\rm wab} \Delta\sigma_{\rm wab} \times \sigma_{\rm rad}}{(R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \sigma_{\rm wab})^2} \right)^2 \Bigg]~.
+\end{eqnarray*}
+Expressed in terms of the relative uncertainty, this becomes
+\begin{equation}
+    \frac{\Delta N_{\ap}}{N_{\ap}} = \sqrt{\left( \frac{\Delta\sigma_{\rm rad}}{\sigma_{\rm rad} } \right)^2 + \left( \frac{R_{\rm tridents}\Delta\sigma_{\rm tridents} }{R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \sigma_{\rm wab}} \right)^2 + \left( \frac{R_{\rm wab} \Delta\sigma_{\rm wab}}{R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \sigma_{\rm wab}} \right)^2}~,
+\end{equation}
+which is the same for $N_{\ap}^{\rm prompt}$ and $N_{\ap}^{\rm displaced}$ since $N_{\ap}^{\rm displaced}\propto N_{\ap}^{\rm prompt}$.
+Using the \gls{mc} acceptance factors $R$ as listed in \Cref{tab:ana:systematic:mc_xsec:values} and cross sections given in \Cref{tab:mc:xsec}, this expression evaluates to
+\begin{equation}
+    \frac{\Delta N_{\ap}}{N_{\ap}} \simeq 0.0082~.
+\end{equation}
+Note that here, the corrected \gls{wab} cross section 
+\begin{equation}
+    \sigma_{\rm wab}^{\rm corrected} = 0.6\times\sigma_{\rm wab}
+\end{equation}
+has been used. The correction is propagated to the \gls{wab} cross section uncertainty.
+This correction of the \gls{wab} scaling factor is discussed in \Cref{sec:dataMC_singleRun}.
+
+\begin{table}[htb]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        $R_{\rm rad}$ & $R_{\rm tridents}$ & $R_{\rm wab}$ \\
+        \num{1.1269e-2} & \num{3.0625e-3} & \num{3.4435e-5} \\
+        \bottomrule
+    \end{tabular}
+    \caption[MC $(\rm acc \times eff)$ factors]{MC $(\rm acc \times eff)$ factors.}
+    \label{tab:ana:systematic:mc_xsec:values}
+\end{table}
+
+
+\subsection{Monte Carlo Correction Factors {\color{red} from Sarah's thesis}}\label{sec:ana:systematic:mc_correction}
+
+Reconstruction and preselection have different efficiencies in data and \gls{mc}.
+This becomes relevant when using the radiative fraction, which is \gls{mc}-derived, to predict the signal rate, which is based on the number of events in data.
+To first order, mis-modelling in \gls{mc} affects (radiative) tridents and \gls{wab} samples in the same way, such that it cancels out of the radiative fraction.
+However, the accidental backgrounds and adjustments to the \gls{wab} cross section discussed in \Cref{sec:dataMC_singleRun} only enter in the denominator of the radiative fraction.
+Both correction factors are derived ad hoc by comparing the data and \gls{mc} samples and therefore carry a significant systematic uncertainty.
+
+The adjustment of the \gls{wab} cross section can be expressed as
+\begin{equation}
+    \sigma_{\rm wab}^{\rm corrected} = \epsilon_{\rm wab}\times\sigma_{\rm wab}~,
+\end{equation}
+where $\epsilon_{\rm wab}$ has been determined to be 0.6.
+The radiative fraction then becomes
+\begin{equation*}
+    f_{\rm rad} \propto \frac{R_{\rm rad} \sigma_{\rm rad}}{R_{\rm tridents} \sigma_{\rm tridents} + R_{\rm wab}\epsilon_{\rm wab}\sigma_{\rm wab}}
+\end{equation*}
+This adjustment can be propagated through the radiative fraction by first finding the partial derivative
+\begin{equation}
+    \frac{\partial N_{\ap}}{\partial \epsilon_{\rm wab}} = -C \frac{R_{\rm rad}\sigma_{\rm rad} \times R_{\rm wab}\sigma_{\rm wab}}{(R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \times \epsilon_{\rm wab} \times \sigma_{\rm wab})^2}
+\end{equation}
+and then the relative uncertainty on $N_{\ap}$
+\begin{equation}
+    \frac{\Delta N_{\ap}}{N_{\ap}} = \frac{\Delta\epsilon_{\rm wab} \times R_{\rm wab}\sigma_{\rm wab}}{R_{\rm tridents}\sigma_{\rm tridents} + R_{\rm wab} \times \epsilon_{\rm wab} \times \sigma_{\rm wab}} = 0.1214 \times \frac{\Delta\epsilon_{\rm wab}}{\epsilon_{\rm wab}}~.
+\end{equation}
+Using
+\begin{equation}
+    \epsilon_{\rm wab} = 0.6\pm 0.15~,
+\end{equation}
+the relative uncertainty evaluates to
+\begin{equation}
+    \frac{\Delta N_{\ap}}{N_{\ap}} = 0.1214 \times \frac{0.15}{0.6} \simeq 0.0303~.
+\end{equation}
+
+The accidental backgrounds only affect the denominator since the radiative events in the numerator are truth matched.
+They can be treated as an additional background $N_{\rm acc} = f_{\rm acc} (N_{\rm tridents} + N_{\rm wab})$ that needs to be included in the radiative fraction.
+\begin{equation}
+    N_{\ap} \propto \frac{\delta N_{\rm rad}}{(\delta N_{\rm tridents} + \delta N_{\rm wab}) (1+f_{\rm acc})}  \Bigg|_{m=m_{\ap}}
+\end{equation}
+It is important to note that the fraction of accidental events is a function of mass and vertex momentum.
+In the high-\psum region, $f_{\rm acc}$ is about 
+\begin{equation}
+    f_{\rm acc} \simeq 0.2 \pm 0.05
+\end{equation}
+inclusively across all masses.
+After taking the derivative,
+\begin{equation}
+    \frac{\partial N_{\ap}}{\partial f_{\rm acc}} = -C \frac{\delta N_{\rm rad}}{(\delta N_{\rm tridents} + \delta N_{\rm wab}) (1+f_{\rm acc})^2}~,
+\end{equation}
+the relative uncertainty then evaluates to
+\begin{equation}
+    \frac{\Delta N_{\ap}}{N_{\ap}} = \frac{\Delta f_{\rm acc}}{1+f_{\rm acc}} \simeq 0.04~.
+\end{equation}
+
+\subsection{Displaced Acceptance {\color{red} from Sarah's thesis}}\label{sec:ana:systematic:displaced_acc}
+The displaced acceptance factor $A = \frac{(A\times \epsilon_{\rm pre})_{\rm displaced}}{(A\times\epsilon_{\rm pre})_{\rm prompt}}$ relates the prompt \ap yield $N_{\ap}^{\rm prompt}$ to the displaced yield $N_{\ap}^{\rm displaced}$,
+\begin{equation*}
+    N_{\ap}^{\rm displaced} = \frac{(A\times \epsilon_{\rm pre})_{\rm displaced}}{(A\times\epsilon_{\rm pre})_{\rm prompt}}N_{\ap}^{\rm prompt}~.
+\end{equation*}
+Where the $\rm acceptance \times efficiency$ terms are defined as
+\begin{eqnarray*}
+    (A\times\epsilon_{\rm pre})_{\rm displaced} \big|_{\varepsilon, m=m_{\ap}} &=& \frac{N_{\ap}^{\rm reco}(m_{\ap}, \varepsilon)}{N_{\ap}^{\rm gen}(m_{\ap}, \varepsilon)}\\
+    (A\times\epsilon_{\rm pre})_{\rm prompt} \big|_{\varepsilon, m=m_{\ap}} &=& \frac{N_{\rm rad}^{\rm reco}(m_{\rm truth} = m_{\ap})}{N_{\rm rad}^{\rm gen}(m_{\rm truth} = m_{\ap})}~.
+\end{eqnarray*}
+The two most relevant systematic influences on the radiative (prompt) and the displaced acceptance are the target position and the use of radiative tridents as a proxy for prompt \ap events.
+The first point is discussed in \Cref{sec:ana:systematic:target}; the latter is explored in this section.
+
+Radiative tridents and dark photons decaying into \epem pairs thankfully share most kinematic characteristics.
+Therefore, it is valid to use radiative tridents to determine the prompt detector acceptance for \ap decaying at the target.
+The main problem with this method lies in the fact that the radiative trident sample is produced with fiducial cuts at the generation level that are absent in the \ap generation.
+This results in an overestimation of $N_{\ap}^{\rm gen}$ with respect to $N_{\rm rad}^{\rm gen}$ and ultimately to an underestimation of the acceptance factor $A$.
+
+As mentioned in \Cref{sec:signal_yield:ap:accxeff}, the fiducial cuts are applied to the \ap sample for the purpose of determining $(A\times\epsilon_{\rm pre})_{\rm displaced}$.
+However, the kinematic variables that the fiducial cuts are applied to during the generation of radiative tridents are not all accessible at later stages of the analysis.
+In particular, information on the beam electron is not propagated, and the angle $\theta_y$ has to be calculated from the particle momenta.
+The four-momentum of the missing electron can be reconstructed from the vertex leptons under the assumption that the tungsten nucleus does not undergo any change in momentum.
+
+Including the fiducial cuts in the calculation of the displaced acceptance increases the acceptance from $A\approx0.8$ to $A\approx1.0$ for short-lived and heavy \ap.
+The overall effect of applying the fiducial cuts during vs after event generation has not been explored for this thesis but it is expected to be negligible.
+However, to treat the radiative trident and \ap samples on the same footing, the radiative fiducial cuts should also be applied during the dark photon generation.
+
+\subsection{Target Position {\color{red} from Sarah's thesis and Rory's work}}\label{sec:ana:systematic:target}
+The acceptance of the \gls{hps} detector depends on the target position. 
+If the target is closer or further away from the first layer of the \gls{svt}, the number of tracks that fall into the active volume changes.
+The target position also appears in the decay reweighting factor $w \propto \exp\left( \frac{z_{\rm vtx} - z_{\rm target}}{c\tau E_{\ap}/m_{\ap}}\right)$.
+Since this factor appears in the numerator and denominator of $(A\times\epsilon_{\rm pre})_{\rm displaced}$, a change in $z_{\rm target}$ cancels out of the decay factors of the displaced acceptance to first order.
+
+However, the prompt acceptance as well as the acceptance of displaced decays at a given distance from the target are influenced by the overall target position.
+This has been established in \gls{mc} studies for the analysis of the 2016 data sample.
+To determine the effect of an incorrect target placement in the \gls{mc} simulation on the expected signal yield, additional \gls{mc} samples have to be simulated.
+In these samples, the target is shifted by \qty{\pm0.5}{mm} (or more) from its nominal position.
+{\color{red} A dedicated study of the shifted \ap \gls{mc} samples still has to be carried out. See SIMP results below.}
+Referring back to the 2016 result, the systematic uncertainty due to the target position can be estimated as $\lesssim\qty{3}{\%}$~\cite{Adrian_2023}.
+
+\subsubsection{Target Position Uncertainty in SIMP Analysis}
+The target position in the 2021 search shifts throughout each run, as shown in \Cref{fig:beamprofile}. 
+These fits were determined by a 1D Gaussian fit to unconstrained $e^{+}e^{-}$ vertices; as the vast majority of these will be prompt decays, this ought to give the proper location of the beam with respect to global detector coordinates. 
+The vertex position was chosen to be placed at \qty{-1}{mm}; later $z$ versus $tan(\lambda)$ calibrations independently indicated a better beam position would be \qty{-0.5}{mm}. 
+From these independent studies and the run-by-run variation, the systematic uncertainty in the target position was determined for the 2021 run to be $\sim \qty{1}{mm}$.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/beamprofilez.png}
+    \caption{Unconstrained Gaussian 1D z histogram as a function of run number.}
+    \label{fig:beamprofile}
+\end{figure}
+
+The shift in target position can affect estimates of radiative and signal acceptance, and therefore affect radiative fraction and acceptance. 
+To account for this, signal samples were generated with two different target positions (\qty{-1.8}{mm} and \qty{-0.18}{mm}), and the resulting histograms were compared and shown in~\Cref{fig:sidebyside}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.3\linewidth]{HPSSIMPSearch/Figs/comparisonsofTargetPosition.png}
+    \includegraphics[width=0.3\linewidth]{HPSSIMPSearch/Figs/miny0plot.png}
+    \includegraphics[width=0.3\linewidth]{HPSSIMPSearch/Figs/vertexprojsignificance.png}
+    \caption{Left: Plot of $F(z)$ for blue $-1.1$ mm target simps, and green and red at $-1.8$ and $-.18$ respectively, Center: Same plot but for min $y_{0}$, Right: Same plot but for differential acceptance in the projected significance variable.}
+    \label{fig:sidebyside}
+\end{figure}
+
+Direct comparison of these distributions shows small changes in most signal cut variables, with the largest visible effect appearing in projected significance. 
+This is because it is still defined w.r.t. the $\qty{-1.1}{mm}$ reference point, leading to a smearing effect when the target is located at another point. 
+The difference in areas one obtains from this one parameter is $\le \qty{10}{\%}$.
+
+\subsection{Invariant Mass Resolution {\color{red} from Sarah's thesis}}\label{sec:ana:systematic:mass_res}
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/moller_data_mc_comparison_UC_fits.pdf}
+        \caption{Unsmeared \gls{mc}.}
+        \label{fig:systematics:mass_res:moller:unsmeared}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/smeared_moller_data_mc_comparison_UC_fits.pdf}
+        \caption{Track curvature smeared \gls{mc}.}
+        \label{fig:systematics:mass_res:moller:smeared}
+    \end{subfigure}
+    \caption[M\o ller mass in data and MC]{
+    M\o ller mass in data and \gls{mc}.
+    The unsmeared M\o ller \gls{mc} samples and the track curvature-smeared sample are compared against the M\o ller peak in data.
+    The $y$-scale is given in arbitrary units (A.U.).
+    }
+    \label{fig:systematics:mass_res:moller}
+\end{figure}
+
+A lot of work has gone into achieving a similar mass resolution in \gls{mc} as observed in data.
+For this, hit killing and smearing, as well as track curvature smearing, were implemented during the reconstruction of the \gls{mc} samples.
+A detailed discussion of this process can be found in \Cref{sec:reco:calibration}.
+However, the mass resolution in \gls{mc} still underestimates the resolution in data, even after curvature smearing, as shown in \Cref{fig:systematics:mass_res:moller}.
+Since the size of the mass window in the analysis is based on the signal \gls{mc}-derived mass resolution, see \Cref{sec:reco:mass_res}, but used on the data sample, a systematic uncertainty due to the mass resolution is introduced.
+
+The percentage of signal events inside a mass window of $\pm N_{\sigma_m}\sigma_m$ around the mean value $m_{\ap}$ is given by
+\begin{equation}
+    S = \Phi_{\rm sig}(m_{\ap}+N_{\sigma_m} \sigma_m)-\Phi_{\rm sig}(m_{\ap}-N_{\sigma_m} \sigma_m)~,
+\end{equation}
+where $\Phi_{\rm sig}$ is the signal CDF.
+Assuming the signal mass peak is Gaussian, $\Phi(m\pm N_{\sigma_m}\sigma_m)=\frac{1}{2}(1+{\rm erf}(\pm N_{\sigma_m}/\sqrt{2}))$.
+Using the M\o ller mass as a reference point and applying the \gls{mc}-derived mass resolution with $\pm 1.7 \sigma_m$, as described in \Cref{sec:tight_selection:intuition:mass_window}, the absolute mass window size is
+\begin{equation}
+    N_{\sigma_m^{\rm MC}} \times \sigma_m^{\rm MC} = 1.7 \times \qty{2.5}{MeV} = \qty{4.25}{MeV}~.
+\end{equation}
+This corresponds to a window size of
+\begin{equation}
+    N_{\sigma_m^{\rm data}} = \frac{\qty{4.25}{MeV}}{\qty{3.00}{MeV}} \approx 1.4
+\end{equation}
+in data.
+To compare the fraction of selected signal in \gls{mc} and data, the ratio of both is taken:
+\begin{equation}
+    \frac{S^{\rm data}}{S^{\rm MC}} = \frac{{\rm erf}(N_{\sigma_m^{\rm data}}/\sqrt{2})}{{\rm erf}(N_{\sigma_m^{\rm MC}}/\sqrt{2})} = \frac{{\rm erf}(1.4/\sqrt{2})}{{\rm erf}(1.7/\sqrt{2})} \approx 0.9205~.
+\end{equation}
+This indicates that using the \gls{mc}-derived mass resolution at the M\o ller mass, \qty{92.05}{\%} of the signal that would be included in \gls{mc} is included in the data.
+
+Under the assumption that the relative mass resolution in data and \gls{mc} is about constant across masses, the mass resolution introduces a systematic uncertainty of about \qty{8}{\%}.
+It would be informative to analyze this effect at a secondary reference point for the mass resolution, from other \gls{sm} processes present in the dataset.
+For the analysis of the 2019 data, the $\phi \to KK$ decay is explored for mass calibration, for example.
+
+\subsection{Monte Carlo -- Data Disagreement in Tight Selection Variables {\color{red} from Sarah's thesis}}\label{sec:ana:systematic:vars}
+
+The tight event selection does not only depend on a good model of the mass resolution in \gls{mc} but also on a general good agreement between data and \gls{mc}.
+In this section, the background \gls{mc} sample, consisting of tridents, \gls{wab}, and accidental backgrounds, is compared to the distribution in data in all relevant tight selection variables.
+
+
+\subsubsection{Vertex Projection Significance}
+Starting with the vertex projection significance (\gls{vps}), in \Cref{fig:systematic:vars:VPS} good data--\gls{mc} agreement is found at small \gls{vps}.
+Especially the x-component of the vertex projection significance is well modeled, as shown in \Cref{fig:systematic:vars:VPS:x}.
+The y-component, on the other hand, shows slightly greater disagreement between the data and \gls{mc} near the peak region.
+The data/MC ratio deviates from unity by a factor of $\mathcal{O}(0.2)$.
+
+As reminder, the tightest (loosest) \gls{vps} are $N\sigma_{x, \rm vtx} < 1.0 ~ (1.5)$ and $N\sigma_{y, \rm vtx} < 0.75 ~ (1.5)$.
+In this region, there seems to be no systematic difference between data and background \gls{mc}, i.e., the \gls{mc} sample is not peaked more strongly than the data.
+The signal sample \gls{vps} peaks, on the other hand, are contained within a much smaller region around $N\sigma_{x/y, \rm vtx} \simeq 0$, see \Cref{fig:tight_optimization:variables:vtx_proj_sig}.
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_vtx_proj_x_sig_lcio.pdf}
+        \caption{VPS x-component}
+        \label{fig:systematic:vars:VPS:x}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_vtx_proj_y_sig_lcio.pdf}
+        \caption{VPS y-component}
+        \label{fig:systematic:vars:VPS:y}
+    \end{subfigure}
+    \par \bigskip
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_vtx_proj_sig_lcio.pdf}
+        \caption{VPS}
+        \label{fig:systematic:vars:VPS:total}
+    \end{subfigure}
+    \caption[Vertex projection significance in data and MC]{Vertex projection significance in data and \gls{mc}.}
+    \label{fig:systematic:vars:VPS}
+\end{figure}
+
+\subsubsection{Recoil Angle}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/systematics/tight_selection_vars/stack_recoil_theta_loose_recoil_theta.pdf}
+    \caption[Recoil electron angle in data and MC]{Recoil electron angle in data and \gls{mc}.}
+    \label{fig:systematics:vars:recoil_angle}
+\end{figure}
+
+The recoil cut removes events with recoil angles below a certain threshold.
+This is a mass-dependent cut that, on average, requires that $\theta_{\rm recoil} \gtrsim \qty{300}{mrad}$.
+\Cref{fig:systematics:vars:recoil_angle} shows the recoil angle distribution in data and background \gls{mc}.
+The recoil angle is very well modeled for $\theta_{\rm recoil} \gtrsim \qty{50}{mrad}$.
+For very small angles, however, the background \gls{mc} underestimates the event rate observed in data.
+
+From \Cref{fig:tight_selection:optimization:recoil}, it is clear that the \ap signal is missing the small-$\theta_{\rm recoil}$ peak altogether.
+When optimizing the recoil angle cut, the method is therefore not picking up on data--\gls{mc} differences but rather on differences in signal and background.
+Ultimately, the recoil angle cut separates signal and background independent of the quality of the background model.
+
+\subsubsection{Particle Momenta}
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_ele_p.pdf}
+        \caption{Electron momentum}
+        \label{fig:systematic:vars:momentum:ele}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_pos_p.pdf}
+        \caption{Positron momentum}
+        \label{fig:systematic:vars:momentum:pos}
+    \end{subfigure}
+    \par \bigskip
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_ele_pz_over_pos_pz_loose_ele_pz_over_pos_pz.pdf}
+        \caption{Momentum ratio}
+        \label{fig:systematic:vars:momentum:ratio}
+    \end{subfigure}
+    \caption[Electron and positron momentum in data and MC]{Electron and positron momentum in data and \gls{mc}.}
+    \label{fig:systematic:vars:momentum}
+\end{figure}
+
+The particle momenta are equally well-modeled in background \gls{mc} as the recoil angle and the vertex projection significance.
+Here, the biggest differences can be observed at low positron momentum $p_{e^+} \leq \qty{0.8}{GeV}$ and coincidentally at high electron momentum $p_{e^-} \gtrsim \qty{2}{GeV}$, as shown in \Cref{fig:systematic:vars:momentum:ele,fig:systematic:vars:momentum:pos}.
+The ratio of data to \gls{mc} when comparing the momentum ratio in both samples, shown in the lower panel of \Cref{fig:systematic:vars:momentum:ratio}, has a rising trend.
+This implies that at low $p_z^{e^-}/p_z^{e^+}$, \gls{mc} predicts more events than seen in data, while at large ratios the event rate is underestimated.
+However, for relatively symmetric events $0.5 \lesssim p_z^{e^-}/p_z^{e^+} \lesssim 2$, \gls{mc} and data have very similar event rates with a data/MC ratio of about unity.
+The trend in the ratio plot agrees with the lack of high-energy electrons in the \gls{mc} simulation.
+
+A small shift in the momentum ratio towards smaller values can be observed in the \ap signal \gls{mc} sample relative to the data.
+This shift could be related, in part, to the shift observed in the background \gls{mc} sample.
+The tight selection optimization may pick up on some inherent difference between data and simulation on top of the expected difference between background and signal.
+However, the momentum ratio cut is quite loose and selects vertices with ratios $p_z^{e^-}/p_z^{e^+} \lesssim 2$.
+Given this loose requirement, it seems unlikely that this selection has a significant effect on the expected signal yields.
+
+\subsubsection{Vertical Impact Parameter}
+For all tight selection variables discussed so far, the data -- \gls{mc} disagreement is minor or not expected to introduce a systematic uncertainty on the signal yield.
+Arguably the most important tight selection variable is the combined vertical impact parameter significance $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ as the signal region is defined in terms of this variable.
+The combined vertical impact parameter significance is calculated from the vertical impact parameters and their uncertainties,  shown in \Cref{fig:systematic:vars:y0y0err}.
+
+Overall, $\sigma(y_0)$ is modeled well in the background \gls{mc} for both tracks.
+There is a trend to larger vertical impact parameter uncertainties for positrons in data compared to the \gls{mc} sample.
+The vertical impact parameter distributions of the electron and positron tracks, however, are broader in data than in \gls{mc}.
+This is visible, for example, in the ratio plots in the bottom panels of \Cref{fig:systematic:vars:y0:ele} and \Cref{fig:systematic:vars:y0:pos}.
+Here, the data event rate is higher for $|y_0|$ outside the central peak region at $|y_0| \lesssim 0.1$.
+
+To assess how the differences in the vertical impact parameter distributions affect the signal rate, one approach would be to smear the \gls{mc} vertical impact parameters to match the $y_0$ distribution in data.
+The smearing derived for background \gls{mc} could then be applied to the signal samples to determine how many signal events are expected in the $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}$ signal region.
+A similar analysis of the systematic uncertainty due to the difference in vertical impact parameter was carried out for the 2021 \gls{simp} analysis and was found to be on the order of \qty{2}{\%} or less~\cite{rory_2026}.
+
+\begin{figure}[p]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_ele_z0.pdf}
+        \caption{Electron $y_0^{e^-}$}
+        \label{fig:systematic:vars:y0:ele}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_pos_z0.pdf}
+        \caption{Positron $y_0^{e^+}$}
+        \label{fig:systematic:vars:y0:pos}
+    \end{subfigure}
+    \par \bigskip
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_ele_y0err.pdf}
+        \caption{Electron $\sigma(y_0^{e^-})$}
+        \label{fig:systematic:vars:y0err:ele}
+    \end{subfigure}
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/systematics/tight_selection_vars/stack_loose_loose_pos_y0err.pdf}
+        \caption{Positron $\sigma(y_0^{e^+})$}
+        \label{fig:systematic:vars:y0err:pos}
+    \end{subfigure}
+    \caption[Vertical impact parameter and vertical impact parameter uncertainty in data and MC]{Vertical impact parameter and vertical impact parameter uncertainty in data and \gls{mc}.}
+    \label{fig:systematic:vars:y0y0err}
+\end{figure}
+
+As these two values are used in tight selection for the intuition based cuts, differences in min $y_{0}$ and projected significance values between data and MC can affect the final significance estimates of our measurement. In order to evaluate the magnitude of these concerns, we compare the min $y_{0}$ and projected significance parameter for data and data like MC on the left and right plot respectively of Figure~\ref{fig:dataMCcompareunc}.
+
+\subsubsection{Tight Selection Variable Disagreement in SIMP Analysis {\color{red} Rory's work, needs review}}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.35\textwidth]{HPSSIMPSearch/Figs/databackmcbackplots/ele_track__z0__MC_data.pdf}
+    \includegraphics[width=0.35\textwidth]{HPSSIMPSearch/Figs/databackmcbackplots/vtx_proj_sig_MC_data.pdf}
+    \caption{\textbf{Left: }Comparison of electron track $z_{0}$ for data and MC, \textbf{Right: }Comparison of projected significance for data and MC}
+    \label{fig:dataMCcompareunc}
+\end{figure}
+
+The electron and positron vertical impact parameters are Gaussian distributed; the variance in MC is expected to be larger than that in data. 
+We can capture the degradation of the min y0 score by shaping the SIMP MC with degraded impact parameter resolution. 
+In a similar manner, vertex projection significance is a composite measurement formed from the Gaussian $v_{x}$ and $v_{y}$ distributions. 
+These distributions all have correlations with each other, so the appropriate rescaling scheme will resample SIMP MC using a transformation which also captures the correlation between variables. 
+We note that previous sections already smeared the momentum (and demonstrated good agreement in momentum resolution) in a manner that respects correlations; while the \psum variable does not agree perfectly between MC and data, that is not a consequence of momentum degradation and therefore would not affect yields. 
+\Cref{fig:smearing} gives these component distributions before and after smearing.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.3\linewidth]{HPSSIMPSearch/Figs/ele_track_z0_data_vs_promptMC_before_after.png}
+    \includegraphics[width=0.3\linewidth]{HPSSIMPSearch/Figs/pos_track_z0_data_vs_promptMC_before_after.png}
+    \includegraphics[width=0.3\linewidth]{HPSSIMPSearch/Figs/vertex_pos_x_data_vs_promptMC_before_after.png}
+
+    \includegraphics[width=0.3\linewidth]{HPSSIMPSearch/Figs/vertex_pos_y_data_vs_promptMC_before_after.png}
+    \caption{Comparisons of SIGNAL MC and data before and after MC was smeared to match data resolutions.}
+    \label{fig:smearing}
+\end{figure}
+
+We can implement this smearing and evaluate for each mass bin and $\epsilon$ bin (as well as our cuts) what the percentage uncertainty is. 
+This is shown in \Cref{fig:uncerIntuition}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/smearing_pct_uncertainty_allcuts.png}
+    \caption{Uncertainty in SIMP signal yield estimates as a function of min y0 and projective significance-based smearing.}
+    \label{fig:uncerIntuition}
+\end{figure}
+
+In the region with new sensitivity, defined here as mass above \qty{100}{MeV} and $\epsilon<1e-3$, the variation is bounded by approximately \qty{2}{\%}. 
+Therefore, we assign a \qty{2}{\%} uncertainty for the intuition-based tight selection.

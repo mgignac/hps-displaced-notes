@@ -1,0 +1,640 @@
+% ============================================================
+% Cross-check section for the 2021 HPS displaced-vertex note.
+% To insert into the main note, \input this file and remove
+% everything from \documentclass through \begin{document}
+% and from \end{document} onward.
+% ============================================================
+
+
+
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Cross-check: 2016-Procedure Displaced-Vertex Analysis Applied to 2021 HPS Data}
+\label{sec:2021by2016}
+
+This section describes an independent cross-check of the 2021 HPS
+displaced-vertex analysis.
+The cross-check closely follows the analysis procedure and software scripts
+used in the published 2016 HPS displaced-vertex result~\cite{Adrian_2023},
+adapted to the 2021 dataset and beam energy.
+The goal is to provide an alternative estimate of the sensitivity and limits
+using a well-validated methodology, and to compare the results with those of
+the main analysis described in the preceding sections of this note.
+
+Two approaches to background suppression are studied:
+
+\begin{enumerate}
+  \item \textbf{Vertex-$z$ polynomial cut} (``z-cut''):
+        a mass-dependent minimum vertex-$z$ requirement derived by fitting the
+        tail of the data vertex-$z$ distribution, following directly the procedure
+        of Ref.~\cite{Adrian_2023}.
+        This is the primary approach and the one most directly comparable to
+        the published result.
+
+  \item \textbf{Minimum $|z_0|$ requirement} (``min-$z_0$'', no vertex-$z$ cut):
+        a flat cut on the smaller of the two track $z_0$ impact parameters,
+        $\min(|z_0^e|,\,|z_0^p|) > 0.2$~mm, without any vertex-$z$ polynomial cut.
+        This provides a qualitatively different handle on prompt backgrounds:
+        it exploits the impact-parameter displacement of signal tracks rather
+        than their reconstructed vertex position.
+        The acceptance and sensitivity of this approach differ substantially
+        from the z-cut approach---in particular it is more inclusive at small
+        $\zvtx$ but is not tuned to maintain a fixed background level.
+\end{enumerate}
+
+The two approaches are presented side by side where relevant.
+They should not be combined: they represent different analysis strategies
+with different background compositions and efficiencies, and their results
+are complementary rather than redundant.
+
+The primary results use the 1\% dataset directly (scale factor $1\times$).
+We also show projected limits scaled to two larger datasets:
+$6.4\times$, corresponding approximately to the integrated luminosity of the
+published 2016 result~\cite{Adrian_2023}, and $100\times$, corresponding to the
+full 2021 engineering run luminosity.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Dataset and Preselection}
+\label{sec:data}
+
+\subsubsection{Datasets}
+
+\begin{itemize}
+  \item Data used for this cross-check: preselection tuples for 1\% of the full 2021 dataset: $\SI{1.66}{pb^{-1}}$
+    (\texttt{/sdf/data/hps/physics2021/preselection/v11/data\_1pc}).
+  \item Signal MC:   preselection files for mass ranging from $60-180~MeV$ \newline
+    (\texttt{/sdf/data/hps/physics2021/preselection/v11/ap\_signal\_smeared}).
+\end{itemize}
+
+\subsubsection{Preselection}
+
+Events are required to contain a reconstructed $e^+e^-$ vertex formed by the
+HPS track-based vertexing algorithm.
+The following post-preselection requirements are applied:
+
+\begin{itemize}
+  \item Momentum sum of the $e^+e^-$ pair: $p_{\rm sum} > \SI{3.0}{GeV}$.       
+\end{itemize}
+
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Background Suppression}
+\label{sec:cuts}
+
+All events are required to satisfy a vertex projection significance cut:
+the reconstructed vertex must point back toward the beam target within
+$2\sigma$ of the beamspot, i.e.\ $\sigma_{\rm proj} < 2$.
+This cut is applied in both the z-cut and min-$z_0$ approaches and
+suppresses combinatorial background from unrelated tracks.
+
+In addition, a loose mass- and vertex-$z$-dependent requirement on the
+track $z_0$ impact parameters is applied, following the procedure of
+Ref.~\cite{Adrian_2023}.
+The cut coefficients have not been re-optimized for the 2021 beam energy
+and running conditions, so this selection is not expected to be optimal
+and is carried over from the 2016 analysis as a baseline.
+
+\subsubsection{Vertex-$z$ polynomial cut (primary approach)}
+\label{sec:zcut}
+
+Following Ref.~\cite{Adrian_2023}, a mass-dependent minimum vertex-$z$ requirement
+is applied to reduce the remaining background to approximately
+$\nbkg \approx 0.5$ events per mass window per layer category over the full dataset.
+The cut boundary is parametrized as a fifth-order polynomial in $\mAp$:
+\begin{equation}
+  \zvtx > c_0 + c_1\,\mAp + c_2\,\mAp^2 + c_3\,\mAp^3
+              + c_4\,\mAp^4 + c_5\,\mAp^5 ,
+  \label{eq:zcut}
+\end{equation}
+where $\mAp$ is in GeV and $\zvtx$ is in mm.
+Separate polynomial coefficients are determined for each layer category
+from a fit to the high-$z$ tail of the data vertex-$z$ distribution
+(Section~\ref{sec:tailfit}).
+Three luminosity scenarios are supported, with correspondingly stricter cuts as the dataset scales:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Scenario & $\nbkg$ target & Scale factor \\
+\midrule
+$1\times$   & 0.5 & 1 (1\% dataset)  \\
+$6.4\times$ & 0.078 & 6.4              \\
+$100\times$ & 0.005 & 100 (full run)   \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{Tail fit for vertex-$z$ cut determination}
+\label{sec:tailfit}
+
+The polynomial coefficients in Eq.~(\ref{eq:zcut}) are obtained by fitting an
+exponential to the tail of the data $\zvtx$ distribution (after all other cuts)
+and solving for the $\zvtx$ value at which the integrated tail equals the desired
+background level.
+This procedure is performed separately for each layer category and luminosity
+scenario using \texttt{TailFits\_2021.py}.
+Representative fits at three masses are shown in Fig.~\ref{fig:tailfits}.
+
+\begin{figure}[htbp]
+  \centering
+  \renewcommand{\arraystretch}{0.5}
+  \begin{tabular}{r@{\hspace{2pt}}ccc}
+    & \textbf{L1L1} & \textbf{L1L2} & \textbf{L2L2} \\[4pt]
+    \rotatebox{90}{\hspace{8pt}79 MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L1L1_tailfit_79MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L1L2_tailfit_79MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L2L2_tailfit_79MeV} \\
+    \rotatebox{90}{\hspace{6pt}122 MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L1L1_tailfit_122MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L1L2_tailfit_122MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L2L2_tailfit_122MeV} \\
+    \rotatebox{90}{\hspace{6pt}161 MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L1L1_tailfit_161MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L1L2_tailfit_161MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/L2L2_tailfit_161MeV} \\
+  \end{tabular}
+  \caption{Exponential tail fits to the data vertex-$z$ distribution used to
+           determine the vertex-$z$ cut polynomial, for three representative
+           $\ap$ masses (rows) and the three layer categories (columns).
+           The fitted exponential is shown in black.}
+  \label{fig:tailfits}
+\end{figure}
+
+The resulting vertex-$z$ cut as a function of $\mAp$ for the nominal
+($1\times$) luminosity scenario is shown in Fig.~\ref{fig:zcut_vs_mass}
+for each layer category.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/L1L1_zcut_vs_mass}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/L1L2_zcut_vs_mass}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/L2L2_zcut_vs_mass}
+  \caption{Vertex-$z$ cut position vs.\ $\mAp$ for the $1\times$ luminosity
+           scenario, for L1L1 (left), L1L2 (center), and L2L2 (right).
+           The curve is the fitted fifth-order polynomial of Eq.~(\ref{eq:zcut}).}
+  \label{fig:zcut_vs_mass}
+\end{figure}
+
+\subsubsection{Minimum $|z_0|$ cut (alternative approach)}
+\label{sec:minz0}
+
+As an alternative to the vertex-$z$ polynomial cut, we apply a flat requirement
+on the smaller of the two track $z_0$ impact parameters:
+\begin{equation}
+  \min\!\bigl(|z_0^e|,\,|z_0^p|\bigr) > 0.2~\text{mm}.
+  \label{eq:minz0}
+\end{equation}
+No vertex-$z$ polynomial cut is applied in this approach.
+Unlike the z-cut, this selection does not enforce a fixed expected background level:
+the background rejection depends on the $z_0$ resolution and the track multiplicity,
+and the resulting sensitivity has a different mass and vertex-$z$ dependence.
+
+In particular:
+\begin{itemize}
+  \item The min-$z_0$ approach can accept signal at smaller vertex $z$ than the
+        z-cut approach, since it does not impose a mass-dependent lower bound
+        on $\zvtx$.  However, its effective acceptance begins around
+        $\zvtx \approx 4$~mm (set by the impact-parameter resolution), not
+        at the target face.
+  \item The background level passing the min-$z_0$ cut is generally higher than
+        0.5 events per window, so the resulting limits are looser than the
+        z-cut approach at most masses.  The two approaches are not expected to
+        agree and should be viewed as independent estimates.
+\end{itemize}
+
+The threshold value of 0.2~mm has not been optimized and is used as a
+first estimate.
+As shown in Fig.~\ref{fig:z0scatter}, the $z_0$ distributions of data
+and signal overlap significantly at lower masses, suggesting the cut
+may be too tight in that regime and could be rejecting genuine signal
+while providing limited additional background suppression.
+
+\begin{figure}[htbp]
+  \centering
+  \renewcommand{\arraystretch}{0.5}
+  \begin{tabular}{r@{\hspace{2pt}}ccc}
+    & \textbf{L1L1} & \textbf{L1L2} & \textbf{L2L2} \\[4pt]
+    \rotatebox{90}{\hspace{8pt}80 MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L1L1_80MeV_z0} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L1L2_80MeV_z0} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L2L2_80MeV_z0} \\
+    \rotatebox{90}{\hspace{6pt}120 MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L1L1_120MeV_z0} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L1L2_120MeV_z0} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L2L2_120MeV_z0} \\
+    \rotatebox{90}{\hspace{6pt}160 MeV} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L1L1_160MeV_z0} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L1L2_160MeV_z0} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/tail_iso_L2L2_160MeV_z0} \\
+  \end{tabular}
+  \caption{Track $z_0$ vs.\ reconstructed vertex $z$ for data (black) and
+           signal MC (color) for three representative $\ap$ masses (rows)
+           and the three layer categories (columns).
+           Dashed red lines mark $|z_0| = 0.2$~mm, the proposed min-$z_0$
+           cut threshold.
+           The cut has not been optimized; the overlap between data and
+           signal near the cut boundary at lower masses suggests the
+           threshold may be too tight in that regime.}
+  \label{fig:z0scatter}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Signal Model}
+\label{sec:signal}
+
+\subsubsection{Expected signal rate}
+
+For a dark photon of mass $\mAp$ and mixing $\epssq$, the expected number of
+signal events passing all selection requirements in layer category $\ell$ is:
+
+\begin{equation}
+  N_{\rm sig}^{\ell}(\mAp, \epssq) =
+    \epssq \times \tilde{f}_{\rm rad} \times N_{\rm pairs}(\mAp)
+    \times \int \effacc^{\ell}(\mAp,\,\zvtx)\,
+               P_{\rm decay}(\zvtx;\,\mAp,\epssq)\,d\zvtx ,
+\end{equation}
+
+where $\tilde{f}_{\rm rad}$ is the radiative fraction, which is taken as a constant $0.06$ for this exercise,
+$N_{\rm pairs}(\mAp)$ is the number of $e^+e^-$ pairs passing preselection
+(fit to the data mass spectrum), $\effacc^{\ell}$ is the efficiency times
+acceptance from simulation, and $P_{\rm decay}$ is the $\ap$ decay probability
+within the acceptance as a function of $\zvtx$.
+
+\subsubsection{Efficiency $\times$ acceptance}
+\label{sec:effacc}
+
+The efficiency times acceptance $\effacc(\mAp,\zvtx)$ is determined from
+Monte Carlo samples of $\ap \to e^+e^-$ signal events generated at fixed
+lifetime ($c\tau \to \infty$, i.e.\ flat vertex-$z$ distribution).
+Tables are produced for each layer category over a grid of
+($\mAp$, $\zvtx$) values in the range
+$\mAp \in [60,\,180]$~MeV and $\zvtx \in [\zvtx^{\rm min},\,90\,(140)]$~mm
+for L1L1/L1L2 (L2L2), using \texttt{GenerateEfficiencyTable\_2021.py}.
+Bilinear interpolation is used for evaluation at arbitrary ($\mAp$, $\zvtx$).
+
+Two sets of efficiency tables are produced:
+one with the z-cut pre-applied (used in the z-cut analysis) and one without
+any vertex-$z$ cut (used in the min-$z_0$ analysis).
+The min-$z_0$ efficiency table includes the impact-parameter acceptance turn-on
+near $\zvtx \approx 4$~mm.
+
+Representative normalized efficiency $\times$ acceptance profiles as a
+function of $\zvtx$ are shown for the z-cut approach in
+Fig.~\ref{fig:effacc_nominal} and for the min-$z_0$ approach in
+Fig.~\ref{fig:effacc_minz0}, for three $\ap$ masses.
+Each curve is normalized such that the inclusive efficiency (summed over all
+layers, with no layer requirement and no additional post-selection cuts)
+equals unity at the target face; individual layer curves therefore fall below
+one, reflecting their partial geometric acceptance.
+The three layer categories are overlaid.
+The z-cut approach shows a sharp lower edge from the polynomial cut, while
+the min-$z_0$ approach shows a gradual turn-on near $\zvtx \approx 4$~mm
+from the impact-parameter acceptance.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/nominal_effacc_norm_80MeV}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/nominal_effacc_norm_120MeV}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/nominal_effacc_norm_160MeV}
+  \caption{Normalized efficiency $\times$ acceptance vs.\ vertex $z$ for the
+           z-cut (nominal) approach, for $\mAp = 80$~MeV (left),
+           120~MeV (center), and 160~MeV (right).
+           The three layer categories L1L1, L1L2, and L2L2 are overlaid.
+           Curves are normalized so that the inclusive all-layer efficiency
+           equals unity at the target; individual layers are therefore less
+           than one.}
+  \label{fig:effacc_nominal}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/minz0_0pt0_effacc_norm_80MeV}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/minz0_0pt0_effacc_norm_120MeV}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/minz0_0pt0_effacc_norm_160MeV}
+  \caption{Normalized efficiency $\times$ acceptance vs.\ vertex $z$ for the
+           min-$z_0$ approach (no vertex-$z$ cut), for $\mAp = 80$~MeV (left),
+           120~MeV (center), and 160~MeV (right).
+           Normalization is the same as Fig.~\ref{fig:effacc_nominal}:
+           the inclusive all-layer efficiency equals unity at the target.
+           The gradual turn-on near $\zvtx \approx 4$~mm reflects the
+           impact-parameter acceptance threshold.}
+  \label{fig:effacc_minz0}
+\end{figure}
+
+\subsubsection{Mass resolution}
+
+The invariant-mass resolution $\sigma_m$ is parametrized as a second-order
+polynomial in $\mAp$.
+The same coefficients as used in the main analysis are adopted here
+(see Table~\todo{ref:massres} of the main note):
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Category & $c_0$ [MeV] & $c_1$ & $c_2$ [MeV$^{-1}$] \\
+\midrule
+L1L1 & 2.01  & $-0.007$   & $1.13\times10^{-4}$ \\
+L1L2 & 1.87  & $-0.0029$  & $9.79\times10^{-5}$ \\
+L2L2 & 1.93  & $-0.0043$  & $1.03\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Statistical Procedure}
+\label{sec:stats}
+
+\subsubsection{Upper limit calculation}
+\label{sec:oim}
+
+Upper limits on $\epssq$ are set using the Optimum Interval Method
+(OIM)~\cite{Yellin2002}.
+For a given ($\mAp$, $\epssq$) hypothesis, the OIM identifies the interval
+in reconstructed \emph{vertex $z$} — transformed to a uniform signal
+distribution via the expected signal CDF — that is most inconsistent with
+the hypothesis, and returns an upper limit on the number of detectable signal
+events.
+This is converted to a limit on $\epssq$ via the expected signal yield.
+The procedure is repeated over a two-dimensional grid of ($\mAp$,
+$\epssq$) values, producing a limit surface.
+
+The three layer categories are combined by merging their vertex-$z$ event
+lists into a single dataset.
+Before merging, each layer's vertex-$z$ values are independently normalized
+to $[0,1]$ using that layer's signal CDF, so that all three categories
+contribute on a common scale.
+The OIM is then run on the combined, sorted array, treating the full
+multi-layer dataset as a single experiment.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Results}
+\label{sec:results}
+
+\subsubsection{Vertex-$z$ distributions and acceptance}
+
+Figures~\ref{fig:vtxz_nominal} and~\ref{fig:vtxz_minz0} show the
+reconstructed vertex-$z$ distributions of data candidates as scatter
+plots of $\zvtx$ vs.\ $\mAp$, for the z-cut and min-$z_0$ approaches
+respectively.
+Each plot shows all three layer categories separately.
+The shaded blue region indicates where the signal acceptance exceeds 5\%
+of its peak value at that mass, providing a visual guide to the sensitive
+region.
+For the z-cut approach, the red curve shows the mass-dependent vertex-$z$
+cut boundary; for the min-$z_0$ approach, the curve is shown dashed to
+indicate it is not applied.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_vtxZ_vs_mass_L1L1}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_vtxZ_vs_mass_L1L2}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_vtxZ_vs_mass_L2L2}
+  \caption{Reconstructed vertex $z$ vs.\ $\mAp$ for data candidates passing
+           the z-cut selection ($1\times$ scenario), for L1L1 (left), L1L2
+           (center), and L2L2 (right).
+           The red curve is the vertex-$z$ cut boundary; the shaded region
+           shows where the signal acceptance exceeds 5\% of its peak value.}
+  \label{fig:vtxz_nominal}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_vtxZ_vs_mass_L1L1}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_vtxZ_vs_mass_L1L2}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_vtxZ_vs_mass_L2L2}
+  \caption{Reconstructed vertex $z$ vs.\ $\mAp$ for data candidates passing
+           the min-$z_0$ selection, for L1L1 (left), L1L2 (center), and
+           L2L2 (right).
+           The dashed red curve shows the vertex-$z$ cut boundary for
+           reference (it is not applied in this approach); the shaded region
+           shows the signal acceptance $>5\%$ of peak, which reflects the
+           gradual acceptance turn-on near $\zvtx \approx 4$~mm from the
+           impact-parameter threshold.}
+  \label{fig:vtxz_minz0}
+\end{figure}
+
+\subsubsection{Expected signal rate}
+
+Figures~\ref{fig:rate_compare} and~\ref{fig:rate_combined} show the expected
+number of detectable signal events as a function of $\mAp$ and $\epssq$.
+Figure~\ref{fig:rate_compare} shows each layer category separately, while
+Fig.~\ref{fig:rate_combined} shows the combination of all three layers.
+In both figures the top row is the z-cut approach, the middle row is the
+min-$z_0$ approach, and the bottom row is the bin-by-bin ratio min-$z_0$/nominal.
+Values above unity in the ratio indicate the min-$z_0$ approach predicts more
+detectable events at that ($\mAp$, $\epssq$) point; values below unity favor
+the z-cut approach.
+
+\begin{figure}[htbp]
+  \centering
+  \renewcommand{\arraystretch}{0.5}
+  \begin{tabular}{r@{\hspace{2pt}}ccc}
+    & \textbf{L1L1} & \textbf{L1L2} & \textbf{L2L2} \\[4pt]
+    \rotatebox{90}{\hspace{6pt}Nominal} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_L1L1Detect} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_L1L2Detect} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_L2L2Detect} \\
+    \rotatebox{90}{\hspace{8pt}Min-$z_0$} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_L1L1Detect} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_L1L2Detect} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_L2L2Detect} \\
+    \rotatebox{90}{\hspace{12pt}Ratio} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/compare_minz0_nominal_rate_L1L1} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/compare_minz0_nominal_rate_L1L2} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/compare_minz0_nominal_rate_L2L2} \\
+  \end{tabular}
+  \caption{Expected number of detectable signal events vs.\ ($\mAp$,
+           $\epssq$) for the z-cut approach (top), the min-$z_0$ approach
+           (middle), and their ratio min-$z_0$/nominal (bottom), for the
+           three individual layer categories (columns).}
+  \label{fig:rate_compare}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_CombinedDetect}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_CombinedDetect}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/compare_minz0_nominal_rate_combined}
+  \caption{Expected number of detectable signal events vs.\ ($\mAp$,
+           $\epssq$) for all three layer categories combined: z-cut approach
+           (left), min-$z_0$ approach (center), and their ratio
+           min-$z_0$/nominal (right).}
+  \label{fig:rate_combined}
+\end{figure}
+
+\subsubsection{OIM limits}
+
+Figures~\ref{fig:limit_compare} and~\ref{fig:limit_combined} show the 90\%
+CL OIM upper limit on $\epssq$ as a function of $\mAp$ for the $1\times$
+luminosity scenario.
+Figure~\ref{fig:limit_compare} shows each layer category separately;
+Fig.~\ref{fig:limit_combined} shows the combination of all three layers.
+In both figures the top row is the z-cut approach, the middle row is the
+min-$z_0$ approach, and the bottom row is the bin-by-bin ratio
+min-$z_0$/nominal.
+For the limit ratio, values above unity indicate the min-$z_0$ limit is
+weaker (less sensitive) than the z-cut limit at that point.
+
+\begin{figure}[htbp]
+  \centering
+  \renewcommand{\arraystretch}{0.5}
+  \begin{tabular}{r@{\hspace{2pt}}ccc}
+    & \textbf{L1L1} & \textbf{L1L2} & \textbf{L2L2} \\[4pt]
+    \rotatebox{90}{\hspace{6pt}Nominal} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_L1L1Limit} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_L1L2Limit} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_L2L2Limit} \\
+    \rotatebox{90}{\hspace{8pt}Min-$z_0$} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_L1L1Limit} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_L1L2Limit} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_L2L2Limit} \\
+    \rotatebox{90}{\hspace{12pt}Ratio} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/compare_minz0_nominal_limit_L1L1} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/compare_minz0_nominal_limit_L1L2} &
+      \includegraphics[width=0.30\textwidth]{images/app_2016method/compare_minz0_nominal_limit_L2L2} \\
+  \end{tabular}
+  \caption{90\% CL OIM upper limit on $\epssq$ vs.\ ($\mAp$, $\epssq$)
+           for the z-cut approach (top), the min-$z_0$ approach (middle),
+           and their ratio min-$z_0$/nominal (bottom), for the three
+           individual layer categories (columns), $1\times$ luminosity scenario.
+           Ratio $> 1$ indicates the min-$z_0$ limit is weaker at that point.}
+  \label{fig:limit_compare}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_CombinedLimit}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_minz0_CombinedLimit}
+  \includegraphics[width=0.32\textwidth]{images/app_2016method/compare_minz0_nominal_limit_combined}
+  \caption{90\% CL OIM upper limit on $\epssq$ vs.\ ($\mAp$, $\epssq$)
+           for all three layer categories combined: z-cut approach (left),
+           min-$z_0$ approach (center), and their ratio min-$z_0$/nominal
+           (right), $1\times$ luminosity scenario.}
+  \label{fig:limit_combined}
+\end{figure}
+
+\subsubsection{Luminosity projections}
+
+Figures~\ref{fig:rate_scaled} and~\ref{fig:limit_scaled} show the expected
+signal rate and OIM upper limits scaled to the $6.4\times$ and $100\times$
+luminosity scenarios using the z-cut (nominal) approach.
+These projections use vertex-$z$ polynomial coefficients re-derived
+for each scenario's target background level (see table in
+Section~\ref{sec:zcut}), scaled to the corresponding integrated luminosity.
+The $6.4\times$ scenario corresponds approximately to the 2016 published
+luminosity~\cite{Adrian_2023} and serves as a direct comparison point;
+the $100\times$ scenario represents the full 2021 engineering run.
+
+\begin{figure}[htbp]
+  \centering
+  \renewcommand{\arraystretch}{0.5}
+  \begin{tabular}{r@{\hspace{2pt}}cccc}
+    & \textbf{L1L1} & \textbf{L1L2} & \textbf{L2L2} & \textbf{Combined} \\[4pt]
+    \rotatebox{90}{\hspace{4pt}$6.4\times$} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_L1L1Detect} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_L1L2Detect} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_L2L2Detect} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_CombinedDetect} \\
+    \rotatebox{90}{\hspace{4pt}$100\times$} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_L1L1Detect} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_L1L2Detect} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_L2L2Detect} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_CombinedDetect} \\
+  \end{tabular}
+  \caption{Expected number of detectable signal events vs.\ ($\mAp$, $\epssq$)
+           for the z-cut approach scaled to $6.4\times$ (top) and $100\times$
+           (bottom) luminosity, for the three individual layer categories and
+           their combination (columns).
+           The black contour marks 2.3 expected events.}
+  \label{fig:rate_scaled}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \renewcommand{\arraystretch}{0.5}
+  \begin{tabular}{r@{\hspace{2pt}}cccc}
+    & \textbf{L1L1} & \textbf{L1L2} & \textbf{L2L2} & \textbf{Combined} \\[4pt]
+    \rotatebox{90}{\hspace{4pt}$6.4\times$} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_L1L1Limit} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_L1L2Limit} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_L2L2Limit} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_6p4x_CombinedLimit} \\
+    \rotatebox{90}{\hspace{4pt}$100\times$} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_L1L1Limit} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_L1L2Limit} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_L2L2Limit} &
+      \includegraphics[width=0.22\textwidth]{images/app_2016method/fitvtx_results_2021_1pc_nominal_100x_CombinedLimit} \\
+  \end{tabular}
+  \caption{90\% CL OIM upper limit on $\epssq$ vs.\ ($\mAp$, $\epssq$)
+           for the z-cut approach scaled to $6.4\times$ (top) and $100\times$
+           (bottom) luminosity, for the three individual layer categories and
+           their combination (columns).
+           The black contour marks $\epssq = 1.0 \times \sigma_{A'}$.}
+  \label{fig:limit_scaled}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Summary}
+\label{sec:summary}
+
+We have applied the displaced-vertex analysis procedure of the published 2016
+HPS result~\cite{Adrian_2023} to the 2021 dataset, using 1\% of the full
+engineering run as a testbed.
+Signal efficiency and acceptance tables were derived from 2021 signal MC,
+vertex-$z$ polynomial cuts were re-fit to the 2021 background distributions,
+and 90\% CL upper limits on $\epssq$ were set using the Optimum Interval
+Method operating on the vertex-$z$ distribution.
+Two background-suppression strategies were studied in parallel: the
+mass-dependent vertex-$z$ polynomial cut (primary, following Ref.~\cite{Adrian_2023})
+and a flat minimum $|z_0|$ impact-parameter cut as an alternative.
+
+The $1\times$ and $6.4\times$ results do not show meaningful reach into
+new parameter space: the dataset is too small and the backgrounds too high
+for either scenario to probe $\epssq$ values below existing limits.
+Only the $100\times$ projection — corresponding to the full 2021 engineering
+run — demonstrates substantial reach into previously unexplored parameter
+space in the $\mAp \sim 80$--$160$~MeV mass range.
+Furthermore, this reach is only realized when the three layer categories
+(L1L1, L1L2, L2L2) are combined: the combined OIM limit is considerably
+stronger than any individual layer, reflecting the complementary acceptance
+and background of each layer combination.
+Individual layers suffer from limited event counts in the sensitive region
+at small $\epssq$, whereas the combined dataset provides the statistical
+power needed to probe the most interesting parameter space.
+
+The comparison between the two background suppression strategies reveals a
+clear complementarity.
+The min-$z_0$ approach admits a broader acceptance region — in particular
+at smaller vertex $z$ near the acceptance turn-on — but the background level
+passing the cut is also higher, diluting the sensitivity of the OIM in the
+core of the sensitive region.
+The net effect is that the min-$z_0$ approach performs better at higher $\mAp$
+and lower $\epssq$, where the signal lifetime is long and the vertex is well
+displaced, while the vertex-$z$ polynomial cut is more effective at lower mass
+and higher $\epssq$, where the signal is more concentrated near the target and
+tight vertex-$z$ requirements provide stronger background rejection.
+The two methods are thus complementary, and some combination — for example
+applying the $z_0$ requirement as a primary handle at high mass and the
+vertex-$z$ cut at low mass, or defining an optimized two-dimensional selection
+in the ($\zvtx$, $z_0$) plane — may ultimately give the best overall
+sensitivity.
+
+It must be emphasized, however, that \textbf{neither set of $z_0$-based
+cuts used here has been optimized for the 2021 data or beam conditions.}
+The loose mass- and vertex-$z$-dependent $z_0$ requirement applied in both
+approaches is carried over directly from the 2016 analysis~\cite{Adrian_2023}
+without re-tuning.
+The flat $\min(|z_0^e|,\,|z_0^p|) > 0.2$~mm threshold used in the
+min-$z_0$ approach was not part of the 2016 analysis at all; it is simply
+an eyeball estimate chosen as a starting point.
+As shown in Figs.~\ref{fig:z0scatter} and~\ref{fig:rate_compare}, the
+signal and background $z_0$ distributions overlap significantly at lower
+masses, suggesting the flat cut is too tight in that regime and may be
+rejecting genuine signal events while providing limited additional background
+suppression.
+A proper optimization of both $z_0$ selections — ideally as a function of
+$\mAp$ and possibly $\zvtx$ — is expected to improve the sensitivity
+substantially, particularly at the lower end of the mass range, and should
+be a priority before any physics conclusions are drawn from this approach.
+
+% ─────────────────────────────────────────────────────────────────────────────

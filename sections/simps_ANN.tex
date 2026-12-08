@@ -1,0 +1,657 @@
+
+\section{Machine Learning Assisted Tight Selection}\label{sec:tight_selection:ML}
+\begin{comment}
+    
+Previous HPS searches have employed a scheme based around the intuition based tight selection as we have done in the previous section \cite{Spellman2024}, though we did find novel gains along the $xz$ plane. These efforts address the leading order contributions to reducible backgrounds, though subleading orders (i.e. Figure~\ref{fig:falsedisplacement} along both tracks) remain difficult to eliminate completely. Naturally, one could employ machine learning (using the variables we know are useful from intuition based selection) to make further improvements in tight selection. The previous section will provide a baseline to compare the performace of the machine learning approach; it now becomes appropriate to determine what algorithm to employ. To be compatible with the search procedure, the algorithm must yield a cut value akin to the $min$ y0 value from the 2016 search. The LDMX experiment has experimented with BDT (Boosted Decision Trees) that provide a signal score $(0\rightarrow 1)$ \cite{Mobius2023LDMX}; these are ideal for classification tasks and simplfy the task of validating them due to their intrinsic ability to order variables by importance. We begin the ML based optimization by defining a few performance and validation metrics that are common to all our ML techniques.
+
+\subsection{Basic ML Introduction}
+
+We will now introduce all concepts commonly used by the ML algorithms we will employ in this thesis. The first and foremost is the notion of loss. Loss is the function which a ML classifier is trying to minimize \cite{fawcett2006roc}. For our purposes, this loss function will either be the least squares fit (for a single classification task) or the cross entropy (for multiple, simultaneous, classification tasks). One may look to Section 5.1.1. for an initial introduction to the least squares, or $\chi^{2}$, metric. The cross entropy also measures how closely a function of our training input matches the training outputs; a more indepth description is beyond the scope this thesis and can be found in any ML toolkit handbook \cite{pytorch}.
+
+In every instance of ML training, we will divy our dataset into training, validation, and testing datasets \cite{fawcett2006roc}. This is done so as to avoid the problem of overtraining. Consider the graph on the left in Figure~\ref{fig:overfittingeval}.In this plot, we sampled a few random points according to a tight gaussian around a line. Its quite clear that the relation is linear; one may perform, however, a higher order fit on a subset of data. This yields a fit function which fits the error of our distribution rather than its features.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height = 4.5 cm]{HPSSIMPSearch/testingandtrainingvalidation.PNG}
+    \includegraphics[height = 4.0 cm]{HPSSIMPSearch/output (1).png}
+    \caption{\textbf{Left: }A linear and 8th order polynomial fit to 8 training points randomly sampled from a uniform interval about $y=2x$; the validation data demonstrates that the 8th order polynomial is overtrained, \textbf{Right:} }
+    \label{fig:overfittingeval}
+\end{figure}
+
+To mitigate overfitting, one can evaluate the loss of any ML classifier simultaneously along a training \textit{and} validation dataset. The plot on the right in Figure~\ref{fig:overfittingeval} demonstrates how the resultant loss curve behaves for training and validation. The loss will always decrease on training data; at some iteration, however, it will begin to learn noise features from the data. At that point it will become generally worse at describing validation data; ML training should be truncated at the inflection point of the validation loss curve \cite{fawcett2006roc}.
+
+While the loss itself is a good performance metric for an optimizer, it doesn't easily translate to an understanding of its behavior along loose or tight cuts. The Reciever Operating Characteristic (ROC) curve achieves this purpose. This metric's more complex name originated from its use in radar \cite{fawcett2006roc}; it is more simply described as the signal efficiency as a function of background efficiency. Namely, every classifier has a single cut which achieves some given background efficiency, and therefore one can map this background efficiency to the signal efficiency the cut simultaneously achieves. A completely random classifier will cut exactly as much signal as it does background and its ROC curve will be a diagonal line. A perfect classifier will retain all signal forevery background point up until it cuts every single event; its ROC curve will be a horizontal line at 1. In this manner, the area underneath this curve generally corresponds to the quality of the classifier; the name of this single value metric is AUC (area under the curve). With all the general purpose definitions we will employ in this ML section spelled out, we move to introducing and implementing a BDT.
+
+%Talk about loss (least squares, cross entropy) ROC, AUC, training, validation, and testing, epoch, iteration,
+
+\subsection{BDT Based Tight Selection}
+
+Earlier sections in Chapter 3 introduced about decision trees passingly; It will be necessary now to treat them more rigorously to explain BDTs. A Boosted Decision Tree (BDT) is a ML based algorithm devised by Friedman \cite{friedman2001greedy} to pick an optimal regression tree (or equivalently sum over regression trees) that can approximate any function. In our case, the function we aim to approximate is from the 34 dimensions (one dimension for each feature of the mixed background and signal training set) to the label set $\{0,1\}$ defined by taking a given event to its background/signal identifier. A decision tree $T=\{R_{j}\}_{j=1}^{N}$ is a partition of $\mathbb{R}^{34}$ into a collection of disjoint sets; any such partition may be viewed equivelently as a tree of choices which ascertain what side of a boundary of one of these disjoint sets a given event is. Figure~\ref{fig:decision} gives a decision tree in $\mathbb{R}^{2}$; the regions extracted from this tree, in ascending order, are $\{(-\infty,1)\times(-\infty,3),(-\infty,1)\times[3,\infty),[1,\infty)\times(-\infty,5),[1,\infty)\times[5,\infty)\}$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.25\linewidth]{HPSSIMPSearch/Figs/decisionTree.pdf}
+    \caption{Diagram of a simplified decision tree}
+    \label{fig:decision}
+\end{figure}
+
+The region formulation of BDTs (rather than their formulation as trees) allows one to understand how one extracts a response score from them. For some set $S$, let $1_{S}(x)$ denote the function (called an indicator function) which is 1 for points in $S$ and $0$ outside of said set. Let $b_{R_{i}}$ be a constant defined for each region of a decision tree. Then a BDT response score is defined by Equation~\ref{eq:responsescore} \cite{friedman2001greedy}.
+
+\begin{equation}
+    \label{eq:responsescore}
+    \sum_{R_{i}\in T}b_{R_{i}}*1_{R_{i}}(x)
+\end{equation}
+
+While this does not seem to do anything but reformulate the notion of giving every leaf of a tree some value $b_{R_{i}}$, it implicitly allows us to add trees by adding indicator functions. The addition of indicator functions for set $S_{1}$ and $S_{2}$ is a decision tree which is 2 on $S_{1}\cap S_{2}$, 1 on $(S_{1}\setminus S_{2})\cup(S_{2}\setminus S_{1})$ and 0 everywhere else. A Boosted Decision Tree, then, is an Equation like Equation~\ref{eq:responsescore} composed from the sum over multiple very simple regression trees (scaled so that the sum is always $\le 1$). The manner in which these simpler trees are obtained is referred to as ``boosting". Heuristically, one obtains $\frac{1+sgn(y_{i}-F_{m}(x))}{2}$ for a decision tree at iteration $m$; this asserts whether the BDT over or underestaimtes the desired response variable $y_{i}$ using 0 or 1. It then fits a simplified decision tree to the task of 0 or 1. With d many features and a depth k tree, a BDT evaluates the optimal cut for the $d^{2^{k}}$ many structurally distinct trees. $F_{m+1}(x)$ then becomes $F_{m}(x)$ plus a scaled version of this optimal tree (one may read the scaling from \cite{friedman2001greedy}).
+
+A last formal thing to introduce is how a notion of variable ranking occurs naturally in a BDT (and why it does not in latter ML techniques). Note that if we have a variable ranking for a single decision tree, one may be inferred for the whole BDT by a ranking of which constituent tree was most important. The change in the loss for successive trees provides this weighting. Constituent regressor trees to the BDT were fitted by successive splitting along variables; a variables rank increases according to the change in loss induced after using it within a split. With variable ranking thusly defined, we may justify all the choices used in the BDT we will employ.
+
+\subsubsection{Fitting a BDT to our Data}
+
+The BDT we employed used 100 consituent trees and a tree depth of 4, with $34$ dimensions. While the iteration over consituent trees overs a means of evaluating a validation loss curve over iterations (and thereby truncating training at the point where noise features in the training set are being learnt), our earlier analysis relied on comparing a test set's ROC to the training sets ROC to quantify the degree to which, if any, the BDT was overfitting noise features. This was due to the BDT existing in prepackaged functions in sklearn and only slightly reduced overall performance. This BDT will serve as a benchmark for later ML techniques; validation sets are implemented fully in the ML selection our analysis ends up using. Our training and testing data comprised of 13 datasets all with the same $4*10^{6}$ data events but with 12 distinct signal data sets of vector meson masses in the set $\{30+15*k|k\in \{0,...,12\}\}$ and 1 signal data set comprised of the union of all of these. In every case, the training and testing data were split 70:30. Our principal objective with the initial BDT ML techinques was to answer general questions about the behavior of ML selection on HPS data. These were whether ML classifiers ought to be trained over all masses at once (hence a single mixed mass sample), over all $\epsilon$, or rather over each individual mass. Additionally, we were interested in whether the interesting variables in our classifiers expected, whether ML classifiers would inappropriately shape backgrounds, and to what extent can we expect ML to boost our significance
+
+First, we plot the optimal BDT significance for non-hit category imposed searches. This will allow us to compare the relative effect of training without factoring in mass or $\epsilon$. The plots in Figure~\ref{fig:dependencies} from left to right, top down feature the optimal significance cuts for BDTs trained with data samples with no mass or $\epsilon$ dependence, then mass dependence, then $\epsilon$ dependence, and finally all dependencies.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/maxZbi_grid_nodependence.pdf}
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/maxZbi_grid_massdependence.pdf}
+    \\
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/maxZbi_grid_epsilondependence.pdf}
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/maxZbi_grid_alldependence.pdf}
+    \caption{Here we have optimal significance curves for BDTs trained on data samples with no mass or $\epsilon$ dependence, then mass dependence, then $\epsilon$ dependence, and finally all dependencies.}
+    \label{fig:dependencies}
+\end{figure}
+
+One thing to note is that later iterations of BDTs found small bugs that were rectified (bugs which artificially increase signal count). These bugs do not alter the relative number of signal retained by each BDT model so the study was not reduplicated. From this study, we made the conclusion that mass dependcy in our BDT training was useful but $\epsilon$ depency was insignificant. After some later fixes, and on equivalent grounds, Figure~\ref{fig:performanceAfterFit} includes the optimal BDT significance with red curves overlaid to compare to the optimal intuition based cut significance.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/BDTperformanceAfterFit.pdf}
+    \caption{Plot of optimal significance of BDT selection with mass dependent BDTs compared fairly to intuition based cuts. The red contours correlate to projected $\sim 95\%$ confidence levels}
+    \label{fig:performanceAfterFit}
+\end{figure}
+
+It is clear from Figure~\ref{fig:performanceAfterFit} that we have good reason to believe that a BDT will significantly increase our reach. As a last note for BDT performance, its AUC on the testing dataset was .994 (one should retain this number to directly compare with the later ANN's AUC). It is important for later portions of the unblinding (namely the ABCD method of estimating backgrounds in unblinded data) that our backgrounds are not significantly shaped by our classifiers. Consider the right most plot in Figure~\ref{fig:bdtbackground}. This plot demonstrates the application of the 150 MeV mass dependent BDT on the data invariant mass distribution. It is clear that, upon tighter selection, the data distribution moves towards being underneath the signal window. An initial reason as to why this occurs is that this iteration of BDT was trained on data backgrounds outside the search window. In this manner, it is incentivised to learn invariant mass as said variable strongly correlates to signal (which is entirely within the search window).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/invmasswithshaping.pdf}
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/shapinginwindow.pdf}
+    \caption{\textbf{Left: }Shaping of the invariant mass distribution in data for BDT trained on 150 MeV SIMP signal,\textbf{Right: }The same shaping plot, but for BDT training restricting the background sample to lie within the search window.}
+    \label{fig:bdtbackground}
+\end{figure}
+
+If we instead train exclusively within the search window, the resultant invariant mass shaping is shown in the plot on the right in Figure~\ref{fig:bdtbackground}. This plot shows less shaping, and it does not appear that tight selection would cause a convex invariant mass distribution in the search window. This is not true, however, for all mass dependent BDTs. It seems necessary to build in mass invariance into our ML algorithm. As a final cross-check, it is important to understand what variables are considered most important to the BDT. We need to assure ourselves that this ML selection discriminatory power is sensible. A table including the top 20 ranked variables (and their score) for the mass dependent BDTs with significant shaping and with in window training is shown in Table~\ref{tab:bdt_variable_ranking_top20}.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{c|ll|ll}
+\hline
+\# 
+& \multicolumn{2}{c|}{\textbf{High Shaping BDT}} 
+& \multicolumn{2}{c}{\textbf{Low Shaping BDT}} \\
+\cline{2-5}
+& \textbf{Variable} & \textbf{Score} 
+& \textbf{Variable} & \textbf{Score} \\
+\hline
+
+1  & vertex.pos\_.fZ\_         & 0.161576 & vertex.pos\_.fZ\_         & 0.255153 \\
+2  & ele.track\_.z0\_          & 0.146216 & ele.track\_.pz\_          & 0.155357 \\
+3  & vtx\_proj\_x\_sig         & 0.143314 & pos.track\_.py\_          & 0.105367 \\
+4  & psum                      & 0.137882 & pos.track\_.phi0\_        & 0.069443 \\
+5  & pos.track\_.z0\_          & 0.062501 & vtx\_proj\_sig            & 0.058657 \\
+6  & pos.track\_.py\_          & 0.054973 & vtx\_proj\_x\_sig         & 0.044647 \\
+7  & ele.track\_.py\_          & 0.051140 & pos.track\_.z0\_          & 0.037839 \\
+8  & pos.track\_.n\_hits\_     & 0.040400 & pos\_L1\_iso\_significance & 0.026594 \\
+9  & vertex.pos\_.fY\_         & 0.035600 & pos.track\_.d0\_          & 0.023570 \\
+10 & pos.track\_.y\_at\_ecal\_ & 0.028232 & pos.track\_.y\_at\_ecal\_ & 0.022750 \\
+
+11 & pos.track\_.d0\_          & 0.025006 & vertex.pos\_.fX\_         & 0.017230 \\
+12 & pos.track\_.phi0\_        & 0.018607 & vtx\_proj\_y\_sig         & 0.016458 \\
+13 & ele.track\_.d0\_          & 0.012473 & ele.track\_.phi0\_        & 0.016150 \\
+14 & pos\_L1\_iso\_significance & 0.012048 & vertex.pos\_.fY\_         & 0.016130 \\
+15 & vtx\_proj\_sig            & 0.011974 & ele.track\_.z0\_          & 0.014496 \\
+16 & vertex.pos\_.fX\_         & 0.011900 & vertex.chi2\_             & 0.014174 \\
+17 & ele.track\_.y\_at\_ecal\_ & 0.010957 & ele.track\_.n\_hits\_     & 0.011754 \\
+18 & vtx\_proj\_y\_sig         & 0.006384 & ele.track\_.x\_at\_ecal\_ & 0.011171 \\
+19 & pos.track\_.tan\_lambda\_ & 0.005015 & ele.track\_.py\_          & 0.009343 \\
+20 & ele.track\_.phi0\_        & 0.003886 & ele.track\_.d0\_          & 0.008825 \\
+
+\hline
+\end{tabular}
+\caption{Top 20 ranked variables for BDTs trained with high shaping (left) and low shaping (right), with their corresponding importance scores.}
+\label{tab:bdt_variable_ranking_top20}
+\end{table}
+
+It we look at the high shaping BDT, it immediately finds the displaced vertex position and vertical impact parameters of the two tracks among most important features (from which one could reconstruct the original main cut of the earliest studies and the min y0 cut from 2016 searches \cite{Spellman2024}). It finds the projected significance along x (another intuition based cut) ranking highly, which we have already established is quite important. The number of hits obviously correlates to poor tracks, and every other feature (beyond psum) has featured in one of the scaled performance metrics we devised in Section 6.2.4. It did not find anything to extract horizontal information which, according to studies performed in that Section, ought to be worrying. Furthermore, we note that our earlier studies imply that having both displaced vertex, the vertical impact parameters, and psum would yield a sharp estimate of invariant mass. That these are all ranked together seems to immediately indicate that the classifier is calculating invariant mass indirectly.
+
+For the ranking of variables with in-window effects, psum is no longer a high ranking variable and the naive means of calculating invariant mass we've derived seems no longer present. The vertex z position is still highly ranked, as is the projected significance (implying the BDT is still finding the main cuts intuition based schemes find as most useful). The BDT also determines that those variables we would use for second order background removal are still important but secondary (as expected). For instance, min $y_{0}$'s benefits beyond just $v_{z}$, the isolation cuts for scattering in both electron and positron, $d_{0}$ for the horizontal track scattering all feature at the lower end of the top 10 variables. Altogether, this paints a picture which does not seem unexpected. It is interesting that, in the second set, there appears to be an assymetry between the electron and positron based variables in ranking. This suggests that positron information more easily distinguishes between real and falsely displaced vertices. This could occur due to interference of beam scatters, the actual scattered beam, etc. on the side of the electron, whereas the side of the detector recieving positrons is alot more clean. Furthermore, while there is an assymetry the "importance" (i.e. change in loss after inclusion) of electron based variables are on the same order of magnitude as the positron variables. This adds credence to a noise based reason for the assymetry between positron and electron variables for the in-window trained BDT. Now that we have answered most of our questions about how we expect ML training to behave on HPS data, we move to a more polished model.
+
+%and splits the domain of $x$ into $2^{depth}$ many regions by considering all $d^{2^{depth}}$ many ways of making .
+
+%\cite{scikit-learn}\cite{friedman2001greedy}
+
+%\cite{hoecker2009tmvatoolkitmultivariate}
+\subsection{ANN Based Tight Selection}
+\end{comment}
+
+A neural network (NN) is an ML-based algorithm designed to approximate a function \cite{goodfellow2016deep}, used here to classify an event as signal-like or background-like. It does this through repeated matrix operations followed by nonlinear activation functions. An input feature vector is multiplied by a matrix of edge weights with dimension (input dim)×(layer dim), and a bias vector of dimension (layer dim) is added. The resulting vector is then passed component-wise through a nonlinear activation function. Stacking multiple hidden layers in this way allows the network to represent functions that are not equivalent to a single linear layer. The NN response score can be written as Equation~\ref{eq:responsescore2}, where $M_{j_{i},k}$ denotes the weight matrix for the ith hidden layer and $b_{j_{i}}$ denotes that layer’s bias vector.
+
+%A neural network (NN) is a ML based algorithm designed to approximate a function \cite{goodfellow2016deep}, where this function classifies whether a sample is signal or background. It does so through the composition of multiple matrix operations with a non-linear function. A vector of input matrices is multiplied by a matrix of edge weights of dimenion $(\textrm{input dim}\times\textrm{layer dim})$ and a vector of dimension $(\textrm{layer dim})$ is added to this (the first matrix is denoted as the ``edge weights" and the second ``node weights" of the NN hidden layer) \cite{goodfellow2016deep}. The resultant vector is composed componentwise with a non-linear function. In this manner, multiple hidden layers can be stacked together without being equivalent to a single layer. The NN's response score can be written as Equation~\ref{eq:responsescore2}, where $M_{j_{i},k}$ refers to the matrix at the $i'th$ hidden layer and $b_{j_{i}}$ denotes that layer's translation.
+
+\begin{equation}
+    \label{eq:responsescore2}
+    \sigma(\sum_{j_{final}}M_{j_{final}}...\sum_{j_{2}}\sigma(M_{j_{2},j_{1}}\sum_{j_{1}}\sigma(\sum_{i}M_{j_{1},i}x_{i}+b_{j_{1}})+b_{j_{2}})...+b)
+\end{equation}
+
+Note that the final matrix in Equation~\ref{eq:responsescore2} is a covector, since the classifier output is a single-valued function. An NN is trained by backpropagation through the layers \cite{goodfellow2016deep}, which implements gradient descent using the chain rule.
+
+%Note that in Equation~\ref{eq:responsescore2} that the final matrix $M_{j_{final}}$ is rather a covector; this is because the output of our classifier task is a single valued function. A NN is trained using backpropagation iteratively between each layer \cite{goodfellow2016deep}; this backpropagation is effectively a complicated implementation of gradient descent using the chain rule. 
+
+
+%One can evaluate the change in loss by correcting each layer to evaluate a notion of a layers importance. %But all the edge weights from the last hidden layer to the input nodes are corrected simultaneously, which prevents a natural notion of variable ranking from being inferred.
+
+An Adversarial Neural Network (ANN) is a pair of classical NNs \cite{louppe2017learningpivotadversarialnetworks}. Both networks are trained to perform classification tasks: the classifier performs the primary signal-background classification, while the adversary takes information from the classifier output and attempts to predict a nuisance variable. By nuisance variable, we mean a feature of the data that we want to prevent the classifier from inferring, even implicitly. After an initial pretraining period for both networks, they are trained in lock-step. During the shared training stage, the classifier loss is modified by subtracting the adversary loss multiplied by a scaling factor. In this way, the classifier is penalized whenever the adversary succeeds. The resulting classifier is driven toward a state in which it retains signal-background discrimination while reducing correlations between its output and the nuisance variable. The relative weight of classification performance and nuisance invariance is controlled by the scaling factor. In this analysis, the nuisance variable is invariant mass.
+
+%An Adversarial Neural Network (ANN) is a pair of two classical NN \cite{louppe2017learningpivotadversarialnetworks}. They are both trained to perform a classification task; the classifier aims to conduct the actual task whereas the adversary takes output information from the classifier and aims to predict some nuissance variable. By nuissance variable, we mean some feature in the data that we wish the classifier not to be able to infer even implicitly. After an initial period of pretraining both networks to their task, they are trained in lock-step. At the shared training point, the classifier's loss function is changed. The adversary's loss function is multiplied by some scaling factor and subtracted from it. In this manner, the classifier is penalized whenever the adversary is able to perform its task. The resultant network will drift towards a state where it still has high classifying power, but no correlation between its output and the nuissance variable. The degree to which it favors either its classification task or its nuissance invariance task can be changed using the aforementioned scaling factor. Now that ANNs have been introduced, we move to applying them to the task at hand. Note that we aim to remove the classifier's sensitivty to invariant mass in data; that is our nuissance variable.
+
+\subsection{Fitting an ANN to our Data}
+
+\quad The ANN is implemented in Python using the PyTorch and scikit-learn \cite{pytorch}\cite{scikit-learn} machine learning libraries (i.e. their ``Linear" NN model, the BCE loss function, scikit-learn's test and training splitter, etc.). The full list of the ANN's is as follows: psum, electron vertical impact parameter, positron vertical impact parameter, and projected significance. To perform ANN training, 12 samples were generated with the same $4*10^{6}$ data events but distinct $2.5*10^{5}$ SIMP signal events drawn from $m_{A'}\in\{30+15*k|k\in \{0,...,12\}\}$ MeV dark vector mesons. This data are flagged as background and signal, respectively, and separated $60:20:20$ into training, validation, and testing datasets. As input variables, the ANN used only the same variables as the intuition-based selection: psum, vertical impact parameters, and vertex projection significance. Finally, the classifier has 5 hidden dimensions with $\{264,264,128,128,64\}$ as their dimensions, the adversary 3 with $\{64,128,64\}$ as their dimensions. We use ‘epoch’ to denote one pass over the full training set. The classifier was pretrained on its own loss for 60 epochs, the adversary was pretrained for 60 epochs, and the two networks were then trained together for 19 epochs. The classifier used focal Binary Cross Entropy (BCE) loss, while the adversary used Cross Entropy Loss (CEL) evaluated only on background events. Focal BCE is a parameterized version of BCE that can emphasize tail performance at the cost of global performance; this is appropriate here because we care about performance at extremely low FPR. During shared training, the classifier loss was its original loss minus 10 times the adversary loss. The selected network was the one whose application to background data produced the smallest integrated absolute difference from the original background distribution.
+
+%We will use the word ``epoch" to denote running over the full training set. The classifier went through pretraining on its on loss for 60 epochs, the adversary for 60, and then they trained with each other for 19 epochs. The loss of the classification network was focal Binary Cross Entropy (BCE) while the loss of the adversary was the Cross Entropy Loss (CEL) only upon background events. The focal Binary Cross Entropy loss is a parameterized version of BEL which can focus efforts on extremities as the cost of global performance; we care about performance along extremely low FPR so it is the appropriate reward function. In the shared training period, the loss of the classifier was its original loss minus 10 times the loss of the adversary. Finally, the chosen network was the network whose application to background data left a shape whose integrated absolute difference from the original background distribution was smallest. Figure~\ref{fig:pretrain} pictures the loss curves for the pretraining run on the classifier and adversary network for the ANN trained on 150 MeV SIMPs.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/pretrainclass.pdf}
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/pretrainingAdversary.pdf}
+    \caption{\textbf{Left: }Loss curve for pretraining on classifier,\textbf{Right: }Loss curve for pretraining on adversary.}
+    \label{fig:pretrain}
+\end{figure}
+
+It is clear from~\Cref{fig:pretrain} that both the classifier and adversary learn the features of the data within the first 20 iterations, and then proceed to learn only noise. The network(s) used throughout the shared training period were derived from the inflection point of the validation loss curve. Figure~\ref{fig:together} gives the loss curve for the ANN during the shared training period (where the loss curve of the classifier is the combined score).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/sharedtrainingperiod.pdf}
+    \caption{The loss curves for the classifier and adversary networks for the 150 MeV network during the shared training period.}
+    \label{fig:together}
+\end{figure}
+
+The network stabilizes rather quickly; the black line is drawn where the integrated absolute difference between selected data invariant mass distribution and the original distribution is least. This is well within the region where the networks have stabilized. Now that the training methods of the ANN have been explained in their entirety, we move into some short performance estimate/variable plots. Then, we will conclude with an identical optimization treatment as was performed in earlier chapters.
+
+\subsection{Performance Estimate and Variable Plots Before Tight Selection Optimization}
+
+An ANN architecture was chosen so that the selection would not significantly shape the invariant-mass distribution, preserving compatibility with the ABCD background-estimation method used for the intuition-based selection. The ANN training used a properly weighted mixture of data and MC so that the classifier-score distribution was consistent between data and background. Figure~\ref{fig:ann_validation_plots} demonstrates that both desired properties are satisfied.
+
+%An ANN machine learning architecture was chosen so that the selection would not shape the invariant mass significanctly, which is a property of the intuition based selection which allows our analysis to use the ABCD method to estimate backgrounds. Our ANN training employed a properly weighted mixture of data and MC in order that the performance of the classifier score was uniform across data and background. Figure~\ref{fig:ann_validation_plots} demonstrates that both of these desired properties are met.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{0.40\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/dataANNscore.png}
+        \caption{ANN score distribution in data and MC. Demonstrates decent agreement between the two samples.}
+        \label{fig:data_ann_score}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/massshapingcuts.png}
+        \caption{ANN threshold cuts employed on the background distribution; demonstrates low shaping for the ANN classifier.}
+        \label{fig:mass_shaping_cuts}
+    \end{subfigure}
+
+    \caption{Validation plots for the ANN selection, including the data ANN score distribution and the observed mass-shaping behavior after cuts.}
+    \label{fig:ann_validation_plots}
+\end{figure}
+
+The left plot of Figure~\ref{fig:ann_validation_plots} shows that the classifier response is nearly equivalent in data and MC, which constrains uncertainties from data-MC mismodeling. The full treatment of this uncertainty is given in later sections, together with the other systematic uncertainties. The right plot shows that the invariant-mass distribution remains largely unshaped even in low-statistics regimes, indicating that this classifier is compatible with the ABCD method. Finally, Figure~\ref{fig:ann_roc_curves_mass_ordered} shows that the classifier outperforms traditional selections across a wide range of masses.
+
+%The plot on the left of Figure~\ref{fig:ann_validation_plots} demonstrates that the response in data and MC is nearly equivalent. In this manner, uncertainties in performance due to data MC mismatches can be constrained. A full treatment of the ANN uncertainty due to data MC differences is given in later sections (alongside all other uncertainties). The rightward plot of Figure~\ref{fig:ann_validation_plots} demonstrates that the invariant mass distributions shapes remain unshaped even into the low statistics regimes, which implies that this classifier is compatible with the ABCD method of quantifying backgrounds. The final desired property of the classifier is that it outperforms traditional selections across a wide range of masses. This is demonstrated in Figure~\ref{fig:ann_roc_curves_mass_ordered}.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/ROCoverlaidHigherMasses.png}
+        \caption{Lowest mass range.}
+        \label{fig:ann_roc_low_mass}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/ROCCurvesOverlaid.png}
+        \caption{Intermediate mass range.}
+        \label{fig:ann_roc_mid_mass}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/ROCCurvesOverlaid2.png}
+        \caption{Highest mass range.}
+        \label{fig:ann_roc_high_mass}
+    \end{subfigure}
+
+    \caption{ANN ROC curves shown in ascending mass order.}
+    \label{fig:ann_roc_curves_mass_ordered}
+\end{figure}
+
+Figure~\ref{fig:ann_roc_curves_mass_ordered} demonstrates the background efficiency (x axis) versus signal efficiency (y axis) for out intuition based cuts (green) and the ANN (blue) across 3 widely spaced signal model masses. The orange curve shows an older BDT reference and is not used in the comparison. Near the cut efficiencies used in earlier sections, the ANN gives a uniform improvement. We therefore proceed to the same cut-optimization procedure used for the intuition-based selections.
+
+%The orange curve is an old BDTs' performance; one can safely ignore it. We observe that for efficiencies close to the cut efficiency employed in earlier sections the ANN is a uniform improvement. Beyond uncertainty considerations, these were all the desired properties of the ANN. We now move on to an identical treatment of the cut optimization procedure (as compared to intuition based selections).
+
+\subsection{Optimization Procedure Introduction}
+
+The ANN-based optimization procedure is identical to the SIMP intuition-based optimization procedure, except that the ANN score replaces the min $y_{0}$ cut. The ANN thresholds are scanned uniformly in 25 linear increments between 0.92 and 0.9996, covering the background efficiencies found in previous studies to maximize significance. Since these are the only ANN-specific changes to the optimization procedure, we move directly to the cut-selection efficiencies.
+
+%The optimization procedure employed for the ANN based selection is exactly identical to the SIMP intuition based selection optimization procedure except that min $y_{0}$ (the main cut) is swapped with the ANN. Furthermore, the scan values evaluated for the ANN are among the set $\{.92*(i\setminus 25.0)+.9996*(1-i\setminus 25):i\in\{0,...,24\}\}$. Namely, we are evaluating thresholds uniformly distributed between .92 and .9996, which should include the background efficiencies that were determined from previous studies to realize maximum significance. As these are the only ANN specific changes to the optimization procedure, we immediately move to the cut selection efficiencies.
+
+\subsection{Cut Selection Efficiencies}
+
+The total cut-flow yields are the same as in the intuition-based selection until the final step, where the ANN score is applied instead of the min $y_{0}$ cut. Figure 155 shows the signal yields after applying an ANN threshold of 0.9827, chosen to match the background efficiency obtained from a min $y_{0}=.22$ mm cut in the intuition-based scheme.
+
+%The total cut selection yields are the same for the ANN except at the very end, where its applied instead of an ANN. Figure~\ref{fig:cut_selection_efficiencies} includes the yields in signal after an ANN threshold set at .9827. This is the ANN score corresponding to a background efficiency rate that one would obtain using a min $y_{0}$ value of $.22$ in our intuition based cut scheme. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.33\textwidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/survival_5_ann.png}
+    \includegraphics[width=0.33\textwidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/efficiency_total_cutflow.png}
+    \caption{Left: Signal yields after the ANN cut of .9827, Right: Net efficiencies of the ANN cut of .9827}
+    \label{fig:cut_selection_efficiencies}
+\end{figure}
+
+The plot on the right in Figure~\ref{fig:cut_selection_efficiencies} gives the signal yield after imposing an ANN cut of .9827; this seems visibly larger in some regions than the comparable plot for a min $y_{0}$ threshold of $.22$. The efficiencies are comparable. Altogether, it is a comparable performance in atleast these metrics to the intuition based cuts (with the ROC curves being a stronger indication of an increased improvement). We now move to the results of the scan based optimizations.%, where the improvements should be more visible.
+
+\subsection{Final Selection Optimizations}
+
+Applying the optimization procedure described above gives the maximum significance at $1\%$, $10\%$, and $100\%$ luminosity, shown in Figure~\ref{fig:maxZbi_grid_ann}. The reach is broadly similar to the intuition-based selection. However, Figure~\ref{fig:Val2Cut_at_maxZbi_grid_ann} shows that the optimization generally prefers very loose vertex-projection cuts. This likely occurs because the ANN has already learned how to use vertex-projection information more effectively than a direct min $y_{0}$ cut. We also evaluated ANN scans with vertex-projection significance thresholds above 4, but the marginal gain was too small to produce a visible improvement over the min $y_{0}$-based selection.
+
+%Performing the optimization procedure as shown above, we get Figure~\ref{fig:maxZbi_grid_ann} for our maximum significance at $1\%,10\%,$ and $100\%$. The reach is pretty much the same, except that in Figure~\ref{fig:Val2Cut_at_maxZbi_grid_ann} it is immediately clear that it wants largely to have very wide vertex projection cuts. This is most likely because the ANN learned how to employ vertex projection cuts in a manner better than min $y_{0}$. We have evaluated the ANN with looser vertex projection significance scans than $4$; the marginal gain in performance is not enough to see a visible improvement over min $y_{0}$
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL1L1_ann_x1.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL1L1_ann_x10.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL1L1_ann_x100.png}
+    \caption{Maximum $Z_{bi}$ over the mass--$\epsilon$ grid for the 1\%, 10\%, and 100\% dataset samples.}
+    \label{fig:maxZbi_grid_ann}
+\end{figure}
+Figure~\ref{fig:ValCut_at_maxZbi_grid_ann} shows the position of the ANN cut using the same scaling as the min $y_{0}$ scan. This scaling is different than the actual scaling used by cuts; whereas the min $y_{0}$ cut is evaluated at $.5(cutindex/25)$, the ANN is evaluated at $.92*(1-cutindex/25)+.9996*(cutindex/25)$. In this scaling, a plotted value of 0.46 corresponds approximately to an ANN threshold of 0.996. Figure~\ref{fig:Val2Cut_at_maxZbi_grid_ann} shows the corresponding projected-significance threshold. The reader ought to take note of the relatively constant cut values of the ANN. The optimal ANN-score index changes much less than in the L1L1 intuition-based search: it is 23 for low masses and 21 for higher masses.
+
+%Figure~\ref{fig:ValCut_at_maxZbi_grid_ann} gives the position of the $ANN$ cut in a somewhat odd scaling. The plot shows $.5*(cutindex/25)$, which was the scan for min $y_{0}$ while the actual cut value for the ANN was $.92*(1-cutindex/25)+.9996(cutindex/25)$. This means a value of .46 as shown corresponds roughly to an ANN threshold of .996. Figure~\ref{fig:Val2Cut_at_maxZbi_grid_ann} does the same for projected significances. It is very interesting that in Figure~\ref{fig:ValCut_at_maxZbi_grid_ann} the choice of optimal score is much more clean than in the old $L_{1}L_{1}$ intuition based search; it is very cleanly $23$ for low masses and $21$ in terms of cut indices for higher masses.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/ValCut_at_maxZbi_grid_isL1L1_ann_x1.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/ValCut_at_maxZbi_grid_isL1L1_ann_x10.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/ValCut_at_maxZbi_grid_isL1L1_ann_x100.png}
+    \caption{Optimal ANN cut value at maximum $Z_{bi}$ for the 1\%, 10\%, and 100\% dataset samples.}
+    \label{fig:ValCut_at_maxZbi_grid_ann}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Val2Cut_at_maxZbi_grid_isL1L1_ann_x1.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Val2Cut_at_maxZbi_grid_isL1L1_ann_x10.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Val2Cut_at_maxZbi_grid_isL1L1_ann_x100.png}
+    \caption{Optimal vertex projection significance cut at maximum $Z_{bi}$ for the 1\%, 10\%, and 100\% dataset samples.}
+    \label{fig:Val2Cut_at_maxZbi_grid_ann}
+\end{figure}
+Finally, Figures~\ref{fig:Signal_at_maxZbi_grid_L1L1} and \ref{fig:Background_at_maxZbi_grid_ann} give the signal and background yields for the maximum-significance cuts.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Signal_at_maxZbi_grid_isL1L1_ann_x1.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Signal_at_maxZbi_grid_isL1L1_ann_x10.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Signal_at_maxZbi_grid_isL1L1_ann_x100.png}
+    \caption{Signal yield at maximum $Z_{bi}$ for the 1\%, 10\%, and 100\% dataset samples.}
+    \label{fig:Signal_at_maxZbi_grid_ann}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Background_at_maxZbi_grid_isL1L1_ann_x1.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Background_at_maxZbi_grid_isL1L1_ann_x10.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/tightselectionplots2/Background_at_maxZbi_grid_isL1L1_ann_x100.png}
+    \caption{Background yield at maximum $Z_{bi}$ for the 1\%, 10\%, and 100\% dataset samples.}
+    \label{fig:Background_at_maxZbi_grid_ann}
+\end{figure}
+
+
+Before discussing the relative gains from the ANN, Table~\ref{tab:final_selection2} summarizes the ANN cuts selected by visual inspection.
+
+%Before we continue with a discussion as to relative gains of the ANN, lets include a table of the cuts we observe are best for the ANN in Table~\ref{tab:final_selection2}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccc}
+        \hline
+        category & ANN index light & ANN index heavy \\
+        \hline
+        L1L1 & 23 & 21 \\
+        L1L2 & 24 & 22 \\
+        L2L2 & 24 & 22 \\
+        L2L3 & 23 & 23 \\
+    \end{tabular}
+    \caption{Optimal selection values for the ANN as determined from visual inspection for different hit categories. Here light means those cut values deemed optimal for $150$ MeV and lower, heavy is greater than $150$ MeV.}
+    \label{tab:final_selection2}
+\end{table}
+
+%The comparisons between the cuts will become clearer in next sections, when we make more granular signal and background yield selections for our above optimal cuts. Figure~\ref{fig:hitcat} includes a comparison plot for optimal yields for every exclusive hit category and for our regular intuition based cuts and the ANN with the projective relaxed.
+
+The comparison between selections is clearer in the next section, where we make more granular signal and background yield comparisons for the optimal cuts above. Figure 161 compares the optimal yields for each exclusive hit category between the standard intuition-based cuts and the ANN with the projection-significance requirement relaxed.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL1L2_cut_x1.png}
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL1L2_ann_x1.png}
+    \\
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL2L2_cut_x1.png}
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL2L2_ann_x1.png}
+    \\
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL2L3_cut_x1.png}
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/Figs/tightselectionplots2/maxZbi_grid_isL2L3_ann_x1.png}
+
+    
+    \caption{Top plots left and right are L1L2 maximum significance for cut (left) and ann (right), then the same for L2L2 in the center and finally L2L3 on the bottom. This is at 1$\%$}
+    \label{fig:hitcat}
+\end{figure}
+
+As in L1L1, the cut-based and ANN selections have comparable performance in L1L2. In the higher hit categories, however, the ANN outperforms the intuition-based scheme, especially in L2L3 and in some regions of L2L2. Since the ANN uncertainty should be smaller in the higher hit categories (as they are further displaced, see Chapter 9), and at worst comparable to the intuition-based uncertainty, it may be worth using the intuition-based selection for L1L1 and L1L2 while using the ANN for higher hit categories when recombining the categories.
+
+%Like $L1L1$, $L1L2$ for the cut based metric and the ANN have comparable performance. For higher hit category metrics, however, the ANN outperforms the intuition based scheme. This is especially visible in $L2L3$ though it is better in some places in $L2L2$. It is worse in some places for $L1L2$ but the difference is quite small. As higher hit categories occur in regions where the ANN uncertainty is smaller (equal at worst to intuition based uncertainties), it could be warranted to (upon recombination) try using intuition for $L1L1$ and $L1L2$ and the ANN for higher hit categories.
+
+%\begin{figure}[htbp]
+%    \centering
+%    \includegraphics[width=0.9\textwidth]{}
+%    \caption{Table Showing Final Selection.}
+%    \label{fig:table_showing_final_selection}
+%\end{figure}
+
+\subsection{L1L1 Signal and Background Yields in 2D Plots After Our Optimal Selections}
+
+We apply the chosen ANN cuts to signal and background and show the resulting significance at $1\%$, together with the signal and background distributions, in Figure~\ref{fig:onthefly_L1L1_z034_proj28_2}. A single ANN cut gives well-defined backgrounds at low mass and reasonable reach at high mass compared with the previous intuition-based cuts, without requiring two separate cut regions. Nevertheless, we optimize two regions to keep the analyses directly comparable
+
+%We apply the chosen ANN cuts to signal and background and show the resulting significance at $1\%$, together with the signal and background distributions, in Figure~\ref{fig:onthefly_L1L1_z034_proj28_2}. One single ANN cut gives well-defined backgrounds at low mass and a reasonable reach at high mass as compared with the previous intuition-based cuts. It does so without necessarily requiring two different cut regions. We have still optimized for two so as to keep the analyses more readily comparable.
+
+%We apply our optimal ANN chosen cuts to signal and background and show the resultant significance at $1\%$, as well as surviving signal and background distributions, in Figure~\ref{fig:onthefly_L1L1_z034_proj28_2}. The ANN cut for low masses has well defined backgrounds (and decent reach) for high masses as opposed to intuition based cuts from before.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/maxZbi_grid_isL1L1_ann_minZ0_0.4600_projSig_4000.0000.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/Signal_at_maxZbi_grid_isL1L1_ann_minZ0_0.4600_projSig_4000.0000.png}
+    \includegraphics[width=0.32\textwidth]{HPSSIMPSearch/Figs/ValidationPlotsANN/Background_at_maxZbi_grid_isL1L1_ann_minZ0_0.4600_projSig_4000.0000.png}
+    \caption{$Z_{bi}$ (left), signal yield (center), and background yield (right) over the mass $\epsilon$ grid for the ANN selection with ANN cut index 23 and vertex projection significance $<\infty$.}
+    \label{fig:onthefly_L1L1_z034_proj28_2}
+\end{figure}
+
+The regions where the ANN gives the clearest gains are the higher-hit categories. The L1L1 plots above show exclusion regions very similar to those from the intuition-based cuts.
+
+%It is worthwhile to repeat here that the regions where the ANN seems very clearly to obtain gains are in higher hit categories. The above $L_{1}L_{1}$ plots show very similar exclusion regions to the intuition based cuts. 
+
+%\subsubsection{\texorpdfstring{$N-1$}{N-1} Plots of All Observables at 1\%}
+%\begin{figure}[htbp]
+%    \centering
+%    \includegraphics[width=0.9\textwidth]{}
+%    \caption{\texorpdfstring{$N-1$}{N-1} plots of all observables at 1\%.}
+%    \label{fig:n_minus_1_observables_1_percent}
+%\end{figure}
+
+\begin{comment}
+    
+Figure~\ref{fig:ROCANN} demonstrates the resulting ROC of this curve from the range $0\rightarrow 10^{-4}$ in its rightward plot.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANNROC.pdf}
+    \includegraphics[width=0.35\linewidth,trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANN_mass_Shaping.pdf}
+    \caption{\textbf{Left: }ROC for the trained ANN within the ranges $0$ to $10^{-4}$, \textbf{Right: }Invariant mass distribution of data after successively tighter tight selection.}
+    \label{fig:ROCANN}
+\end{figure}
+
+That it begins to loose signal efficiency only after rejecting $\sim .5*10^{-4}$ is similar in performance to intuition and earlier BDT based tight selection, so we have no reason to believe the ANN is learning new, aphysical features. It is still, however, performing better than the BDT according to the AUC metric. The plot on the right of Figure~\ref{fig:ROCANN} demonstrates the invariant mass distribution of data after succesively tighter selections on data. The invariant mass distribution remains unchanging, implying that both goals of the ANN (high classifying power with little background invariant mass shaping) were achieved. We now move to directly comparing the performances of this network upon application to the intuition based and BDT selections. Figure~\ref{fig:comparisonsMeth} gives a comparison of the ROC curves of all three selection methods for an ANN trained on 150 $MeV$ SIMPs, a mass-dependent BDT, and the intuition based cuts. The mass dependent BDT had the primary issue of being mass shaped; when one trained within the window this mass shaping reduced. The orange contour in Figure~\ref{fig:comparisonsMeth} gives a characteristic performance of this model.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/comparisonsOfMethods.pdf}
+    \caption{ROC curves for ANN (blue), mass dependent BDT (orange), and min $y_{0}$ (green) based selections for 150 MeV SIMP sample.}
+    \label{fig:comparisonsMeth}
+\end{figure}
+
+Its clear that, alongside being mass invariant, the ANN performs significantly higher than the BDT. From this contour, we see at background efficiencies we typically aim for ($\sim 1e-5$) the signal efficiency in the BDT is roughly twice the intuition based efficiency and the ANN $\sim 7$ times as efficient. This gain is significant, though the AUC associated with Figure~\ref{fig:comparisonsMeth} are not too different between the two models. The author thought it appropriate to roughly characterize the nature of events which the ANN captures better than the BDT. To evaluate the behavior of the BDT and the ANN on extreme tails, I consider first some plots of data events for selection cuts that had a background efficiency of $\sim .001$. These are fairly tight, but leave enough statistics ($\sim 1500$ events) to appreciate general trends; these trends seem to be retained for even tighter cuts. Figure~\ref{fig:remaininguncut} demonstrates the single largest difference in trends for these remaining hard-to-get backgrounds. In the BDT, the remaining events all seem to have very asymmetric $tan \lambda$ and $p_{y}$ distributions.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ele_track_z0.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/pos_track_phi0.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/pos_track_px.pdf}
+    \\
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/pos_track_py.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/pos_track_tan_lambda.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/pos_track_y_at_ecal.pdf}
+    \caption{Plots of event distributions for ANN and BDT cuts which retain $\sim 10^{-4}$ of the original data collection.}
+    \label{fig:remaininguncut}
+\end{figure}
+
+Figure~\ref{fig:remaininguncut} demonstrates that what the BDT must remove past $10^{-4}$ are quite difficult backgrounds: large vertical impact parameter events with very wide angles. These are strongly consistent with signal. Meanwhile, the ANN appears to not have excluded some potentially obvious sources of reducible backgrounds. There are still events with 0 impact parameter. This seems to require further inspection. The BDT has variable ranking and the data it calls signal looks like signal along 1d margins. On the other hand, the ANN is picking on either real or MC-induced high order correlations to make its cuts. In order to convince ourselves that the ANN is differentiating signal from background rather than signal from MC, it is necessary instead to compare how it behaves on MC backgrounds. Specifically, how events with a low ANN value (data-like) and high BDT value (signal-like) differ between data and MC generated backgrounds. Consider Figure~\ref{fig:ANNBDT}; this plot gives some 1d histograms for data and data-like MC for events with an ANN score of .1 but a BDT score of .9. Namely, these are events that the BDT thinks is signal while the ANN thinks is data.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANNcutscompare/ele_track__z0__MC_data_masked.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANNcutscompare/pos_track__phi0__MC_data_masked.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANNcutscompare/pos_track__px__MC_data_masked.pdf}
+    \\
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANNcutscompare/pos_track__py__MC_data_masked.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANNcutscompare/pos_track__tan_lambda__MC_data_masked.pdf}
+    \includegraphics[width=0.32\linewidth,
+        trim=0cm 16.5cm 6.5cm 0cm,
+        clip]{HPSSIMPSearch/Figs/ANNcutscompare/pos_track__y_at_ecal__MC_data_masked.pdf}
+    \caption{Plots of event distributions for BDT score of .9 but ANN score of .1 (i.e. events where the ANN said it was background but the BDT did not.}
+    \label{fig:ANNBDT}
+\end{figure}
+
+The application of the ANN on data and data-like MC makes it difficult to argue that the ANN is picking up on obvious features which are characteristic of the MC to find data. Its behavior on tight cuts applied to data-like MC does not seem to statistically deviate from its behavior on data. With this feature of the ANN validated, Figure~\ref{fig:finalcompare} concludes this chapter with the final comparison of the three methods. The cuts will, for the ANN, also be divied by hit category selection. This figure, however, compares the reach without that additional consideration. As one can see, the BDT gives us a clear improvement on the intuition based cuts, and the ANN a clear improvement upon the BDT.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\linewidth]{HPSSIMPSearch/Figs/maxZbi_grid_cut.pdf}
+    \includegraphics[width=0.32\linewidth]{HPSSIMPSearch/Figs/maxZbi_grid_bdt.pdf}
+    \includegraphics[width=0.32\linewidth]{HPSSIMPSearch/Figs/maxZbi_grid_ann.pdf}
+    \caption{Final comparison via optimal projected significance contours. These plots correspond, from left to right, to intuition based cuts, the BDT, and the ANN selection.}
+    \label{fig:finalcompare}
+\end{figure}
+
+The cuts devised for the intuition based selection and the ANN will be conveyed into the next chapter, where they will inform what cuts employed prior to unblinding.
+
+\end{comment}
+
+
+%there does not seem to be grounds to suspect its performance is inconsistent with realistic selection. 
+
+%Furthermore, from the plot on the left of Figure , we achieve a significant improvement in projected reach. With this comparison in hand, we now move onto unblinding.
+
+%These inputs were fed into an ANN with the structure given in Figure~\ref{fig:ANN}.
+
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.5\linewidth]%{HPSAdverseNN/Figs/anndrawing.pdf}
+    %\caption{Schematic of the ANN; it %consists of two networks with the output node and hidden layer nodes of the classifier being fed into the adversary network via the red connections.}
+    %\label{fig:ANN}
+%\end{figure}
+
+%Figure~\ref{fig:ANN} depicts two neural networks; one with a singular output and the other with multiple outputs. These are both classifier networks. The first takes in, as inputs, the track and vertex dependent reconsturction parameters. It then attempts to predict the signal or background label of the input data over a configurable hidden layer depth (the width of each hidden layer is fixed, $\sim 64$ for most studies). The output of each hidden node layer computation as well as the final output of this network is then fed into the input of the adversary network. This adversary network has similar structure to the classifier network, except that it has multiple nodes for its output. These nodes correspond to which bin of mass the adversary network determines the input data corresponds to; there can be an arbitrary number of these output nodes depending on the granularity of $\sigma_{mass}$ (ideally it should equal the look elsewhere effect bin number from the previous chapter). The classification loss of this network is subtracted from the classification loss of the classifier to determine what function the original classifier should be backpropagated with respect to \cite{Paganini2017CaloGAN}. 
+
+ %These two metrics heuristically capture the amount of information the neural network output has relative to the classifier truth information; it will be explained in further detail in the Appendix. These are all the features in common to each ANN implementation; it is now appropriate to demonstrate that the ANN performs properly and optimize its hyperparameters.
+
+
+
+%Sources for ANN: %\cite{Paganini2017CaloGAN}\cite{pytorch}\cite{scikit-learn}\cite{louppe2017learningpivotadversarialnetworks}
+
+%\section{Optimizing and Comparing Machine Learning Assisted Tight Selection}
+
+\newpage
+
+
+
+%\section{Introduction}
+%The HPS SIMP search is by nature a bump-hunt search. Like every other bump hunt, we generate projected reach estimates by estimating the amount of accepted and preselected background and signal events pass final selection and convert that number into a significance estimate. We need a number of variables to describe how these rates are estimated in practice. The process $\e^{-}\rightarrow\e^{-}e^{-}e^{+}$ in HPS has three primary backgrounds pictured in Figure~\ref{fig:backgrounds}: Bethe-Heitler and radiative tridents as well as wide-angle brehmstrallung.
+
+%\begin{figure}[H]
+%    \centering
+    %\includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/decaytypes.png}
+    %\caption{\textbf{Left}: Bethe Heitler trident Decay, \textbf{Right}: Radiative trident decay (or WAB if non-nuclear photon is real)}
+    %\label{fig:backgrounds}
+%\end{figure}
+
+%The signal looked at in this paper is a dark photon $A'$ mediated strong sector decay. The production mechanism has the Fenman diagram pictured in Figure~\ref{fig:backgrounds}. This diagram is effectively the prompt virtual $A'$ production diagram of the prompt search coupled to a displaced dark $V_{D}$ vector meson and dark $\pi_{D}$ pion. As discussed in Section~\ref{section:BIGINTRO}, we arrange the mass heirarchy of the dark sector in such a manner as to prevent the decay of $\pi_{D}$ into $e^{+}e^{-}$. This leaves $\pi_{D}$ as a thermal relic DM candidate.
+
+%\begin{figure}[H]
+%    \centering
+    %\includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/decaytypessignal.png}
+    %\caption{Signal production mechanism for SIMP dark matter}
+    %\label{fig:backgrounds}
+%\end{figure}
+
+%HPS has an extensive Monte Carlo suite, hps-mc, which it employs to estimate background rates of all types and the production of these signal samples. A sample of background events was generated with physical abundances for the 2021 data following the general principles of
+%\newpage
+
+%First we have the rate of generated A' sample.
+
+%$$$$
+
+%The number of effective output fermionic states I set to 1 $(N_{eff=1}=1)$, I set $\alpha\sim\frac{1}{137}$, and I used these fits for the $f_{rad}$ and $A_{rad}$ from $.5$ to $.25$ that Sarah fitted:
+
+%$$f_{rad}(m)=-0.16647+8.0747m-111.31m^2+727.92m^3-2241.3m^4+2604.3m^5$$
+
+%$$A_{rad}(m)=.091562-10.339m+256.94m^2-1940.0m^{3}+5812.8m^{4}-5999.9m^{5}$$
+
+%You can find Sarah's fits here: \url{https://indico.jlab.org/event/965/}. You can fit for the background in the control region, and normalizing for unit area under curve, you get the following fit:
+
+%$$\frac{-6860.03+299358m-4087220m^{2}+25209900m^{3}-73485900m^{4}+82579800m^{5}}{82.9268041667}$$
+
+%These all visibly "look good". Integrating over all the masses the product $\frac{f_{rad}}{A_{red}}\frac{dN_{CR}}{dm_{reco}}$, I get $\sim .59$ for that experimental value. That step is done here \url{https://www.desmos.com/calculator/kvrrlm7pw6}; I did the fitting for background myself offline, but you should see from that url its believable. The value $\frac{3\pi}{2N_{eff=1}\alpha}=\frac{3\pi}{2(1)(\frac{1}{137.0359991})}=645.766932075$, which becomes $329.262997559$ when multiplying by other factors. So $N_{A'}=329.262997559(m_{A'}\epsilon^{2}N_{bac})$. The next step is converting the $N_{A}$ into signal. For this I need some of the BR equations that Alic took from the SIMP paper Phillip and Natalia wrote: 
+
+%$$\Gamma(A'\rightarrow V_{D}\pi_{D})=\frac{\alpha_{D}T_{V}}{192\pi^{4}}(\frac{m_{A'}}{m_{\pi_{D}}})^{2}(\frac{m_{V_{D}}}{m_{\pi_{D}}})^{2}(\frac{m_{\pi_{D}}}{f_{\pi_{D}}})^{4}m_{A'}\beta(\frac{m_{\pi_{D}}}{m_{A'}},\frac{m_{V_{D}}}{m_{A'}})^{\frac{3}{2}}$$
+
+%where $T_{V}=\begin{pmatrix}3\setminus 4 && \rho_{D}\\ 3\setminus 2 && \phi_{D}\\18 && \textrm{ total}\end{pmatrix}$ and $\beta(x,y)=(1+y^{2}-x^{2}-2y)(1+y^{2}-x^{2}+2y)$. Note that Alic models it as a function of $m_{\pi_{D}}\setminus f_{\pi_{D}}$ where $m_{A'}\setminus m_{\pi_{D}}=\frac{3}{1.8}$, $m_{V_{D}}\setminus m_{\pi_{D}}=1.8$ and $\alpha_{D}=.01$.
+
+%The decay rate of $A'$ to $\pi\pi$ is given by
+
+%$$\Gamma(A'\rightarrow \pi\pi)=\frac{2\alpha_{D}}{3}m_{A'}(1-\frac{4m_{\pi_{D}}^{2}}{m_{A'}^{2}})^{\frac{3}{2}}(\frac{m_{V_{D}}^{2}}{m_{A'}^{2}-m_{V_{D}}^{2}})^{2}$$
+
+%The branching ratios are simply the fraction of these rates; you also need to include two interactions for charged pions. When I do this, I get the following plot for the BR as a function of $\frac{m_{\pi_{D}}}{f_{\pi_{D}}}$, which replicates a similar plot of Alic's:
+
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/alicsPlot.png}
+%    \caption{Plot of Branching ratios, red is to $\phi\phi$, yellow is charged vector messon, the others are the two uncharged species.}
+%    \label{fig:enter-label}
+%\end{figure}
+
+%I believe this is the same plot Alic made (barring some aspect ratio considerations). The equation for signal you get from this is as follows:
+
+%$$$$
+
+%If I don't consider the last acceptance as a function of penetration depth part, this tells me how many $N_{sig}$ I would need to generate if I wanted to generate them for each $\epsilon$. If I want to plot them uniformly and sample them later, I would need to consider these acceptance related effects at the end.
+
+%Finally, Zhouzhong said we would get roughly $5*10^{10}$ events in full lumi, or roughly $2*10^{9}$ after preselection, or roughyl $4*10^{8}$ in the CR from Sarah's plots. This gives me the multiplier for $N_{CR}$ that I used for the number of signal plot you saw and the significance plot. The significance plot is not factoring in any of the acceptance effects I think one would fairly need to do though.
+
+%\newpage
+
+
+%$\frac{dN_{CR}}{dm_{reco}}$ is the number of $e^{+}e^{-}$ pairs found in the control region for the radiative assumption after reconstruction and selection. Sarah has found $f_{rad}$ and $A_{rad}$. For my purposes, I need the ratio of $N_{background}$ to $N_{real}$. The background distribution between $m_{inv}$ of .05 and .25, upon normalization, is $\frac{-6860.03+299358m-4087220m^{2}+25209900m^{3}-73485900m^{4}+82579800m^{5}}{82.9268041667}$. Integrating the $(\frac{f_{rad}}{A_{rad}})\frac{dN_{CR}}{dm_{reco}}$ over all integrated masses is .509879. The value $\frac{3\pi}{2N_{eff=1}\alpha}=\frac{3\pi}{2(1)(\frac{1}{137.0359991})}=645.766932075$, which becomes $329.262997559$ when multiplying by other factors. So $N_{A'}=329.262997559(m_{A'}\epsilon^{2}N_{bac})$. No I am going to say that the acceptance depending on the displaced vertex position is going to be included in the selector effects; it doesn't need to factored into how much signal I am making. It does, however, need the branching factor into various modes.
+%\newpage
+%$$\Gamma(A'\rightarrow V_{D}\pi_{D})=\frac{\alpha_{D}T_{V}}{192\pi^{4}}(\frac{m_{A'}}{m_{\pi_{D}}})^{2}(\frac{m_{V_{D}}}{m_{\pi_{D}}})^{2}(\frac{m_{\pi_{D}}}{f_{\pi_{D}}})^{4}m_{A'}\beta(\frac{m_{\pi_{D}}}{m_{A'}},\frac{m_{V_{D}}}{m_{A'}})^{\frac{3}{2}}$$
+
+%where $T_{V}=\begin{pmatrix}3\setminus 4 && \rho_{D}\\ 3\setminus 2 && \phi_{D}\\18 && \textrm{ total}\end{pmatrix}$ and $\beta(x,y)=(1+y^{2}-x^{2}-2y)(1+y^{2}-x^{2}+2y)$. Note that Alic models it as a function of $m_{\pi_{D}}\setminus f_{\pi_{D}}$ where $m_{A'}\setminus m_{\pi_{D}}=\frac{3}{1.8}$, $m_{V_{D}}\setminus m_{\pi_{D}}=1.8$ and $\alpha_{D}=.01$.
+
+%The decay rate of $A'$ to $\pi\pi$ is given by
+
+%$$\Gamma(A'\rightarrow \pi\pi)=\frac{2\alpha_{D}}{3}m_{A'}(1-\frac{4m_{\pi_{D}}^{2}}{m_{A'}^{2}})^{\frac{3}{2}}(\frac{m_{V_{D}}^{2}}{m_{A'}^{2}-m_{V_{D}}^{2}})^{2}$$
+
+%The decay rate into $VV$ is kinematically forbidden.
+
+%The decay rate for $V\rightarrow l^{+}l^{-}$ is given by
+
+%$$\Gamma(V\rightarrow l^{+}l^{-})=\frac{16\pi\alpha_{D}\epsilon^{2}f_{\pi_{D}}^{2}}{3m_{V_{D}}^{2}}(\frac{m_{V_{D}}^{2}}{m_{A'}^{2}-m_{v_{D}}^{2}})\sqrt{1-\frac{4m_{l}^{2}}{m_{V_{D}}^{2}}}(1+\frac{2m_{l}^{2}}{m_{V_{D}}^{2}})m_{V_{D}}(2\mathbbm{1}_{\rho_{D}}+1\mathbbm{1}_{\phi_{D}})$$
+
+%The testbench mas heirarchy values is $m_{A'}:m_{V_{D}}:m_{\pi_{D}}=3:1.8:1$, $\alpha_{D}=.01$ and $m_{\pi_{D}}\setminus f_{\pi_{D}}\in\{3,4\pi\}$. The BR is the quotient of the gammas, where the denominator is exclusively through the meson branch because re splitting back into SM from the start is $\epsilon$ rare. This means we consider three banches (VV is kinematically forbidden). For the two that are in signal, we consider them separately. Furthermore, the portion that come from electrons rather than muons we calculate from the ratio of $\sqrt{1-\frac{4m_{l}^{2}}{m_{V_{D}}^{2}}}(1+\frac{2m_{l}^{2}}{m_{V_{D}}^{2}})$ (we need not the full thing for our considerations).
+
+%Then I can generate some number of $A'$ at a corresponding rate to the number of $e^{+}e^{-}$ in the data. Say about a fourth of data is in the peak.
+
+\subsubsection{ANN Based Systematics}
+
+As shown in previous sections, the discrepancy between data and data-like MC must have its effect on signal estimates quantified. Figure~\ref{fig:ANNdatamc} gives the ANN scores for data and data-like MC.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.35\linewidth]{HPSSIMPSearch/data_vs_mc_score_hist.png}
+    \caption{The ANN score for data and data-like MC for the ANN on psum, the vertical impact parameters, and vertex projected significance.}
+    \label{fig:ANNdatamc}
+\end{figure}
+
+ The primary concern these MC discrepancies raise is that they point to the possibility that the ANN could classify real signal as data. The value we aim to quantify is given as U in Equation~\ref{eq:annuncertainty}
+
+ \begin{equation}
+     \label{eq:annuncertainty}
+     U=\int F(z)\underset{\alpha\sim 1e^{-6}}{\lim}\frac{P(ANN(x_{signal,MC},z)>\alpha)}{P(ANN(x_{signal,real},z)>\alpha)}dz
+ \end{equation}
+
+Note that Equation~\ref{eq:annuncertainty} recognizes that the discrepancy between real and data-like signal is a function of z; the ANN is more likely to use MC features to find signal in prompt regions and thereby increase uncertainty. One must integrate against the differential ratio to obtain the full uncertainty. The inputs put into the final version of the ANN are only psum, electron and positron vertical impact parameter, and vertex projection significance. We've already done degradation studies for the regular intuition based scans using these variables; we will do so again here to evaluate the uncertainty of the ANN score. 
+
+The smeared SIMP mc was fed alongside regular MC into the ANN. This gave us the ANN score plots in Figure~\ref{fig:uncertainty}. There are dramatic changes in behavior in increasing $v_{z}$, though the MC and shaped MC ANN scores seem to agree in each $v_{z}$ set. Note that the ratio limit we need for Equation~\ref{eq:annuncertainty} is the ratio of the very last bin of these plots.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.22\linewidth]{HPSSIMPSearch/Figs/score_zslice_00_05_90_simp_gauss.png}
+    \includegraphics[width=0.22\linewidth]{HPSSIMPSearch/Figs/score_zslice_05_10_90_simp_gauss.png}
+    \includegraphics[width=0.22\linewidth]{HPSSIMPSearch/Figs/score_zslice_10_15_90_simp_gauss.png}
+    \caption{Plot of ANN scores with increasing $v_{z}$ (less than 5, between 5 and 10, and between 10 and 15 mm) for SIMP and reweighted SIMP MC}
+    \label{fig:uncertainty}
+\end{figure}
+
+With this fact in mind, we plot the very last bin of the ratio plots in Figure~\ref{fig:uncertainty} in Figure~\ref{fig:SIMPsig}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/last_bin_ratio_vs_z_gaussian_simp_90_T0p950.png}
+    \caption{Last bin ratios of the ANN score plots; corresponds to $v_{z}$ differential uncertainty between MC SIMP and data-like SIMP signal.}
+    \label{fig:SIMPsig}
+\end{figure}
+
+Figure~\ref{fig:SIMPsig} demonstrates that the ANN score is less sensitive to displaced MC-data mis-modeling; it does not need to use MC discrepancies to artificially inflate the ANN performance. The first bin corresponds to very prompt SIMP candidates and is excluded from the displaced-signal uncertainty assignment. In the displaced region, the high-score-bin ratio varies by less than approximately $4\%$. We therefore assign a $4\%$ uncertainty for the ANN-based tight selection.
+
+%The very first bin of this plot asserts that the ANN actually underestimates the amount of very prompt SIMP signal. This is unsurprising; if it becomes "too hard" to obtain SIMP's even through employing MC features for prompt SIMP's then it will focus its efforts on other regions at the cost of prompt SIMP's. For the purpose of conservative estimates, we will exclude this region from the computation of U. As for the the regions, Figure~\ref{fig:SIMPsig} demonstrates that the ANN has to cheat less with MC features for farther spaced SIMPs. This behavior is entirely expected. For the purpose of bounding total uncertainty even for high $\epsilon$ (its worse in prompt regions), we take the uncertainty for this estimate to be $4\%$.
+
+%{\color{red}Someone needs to do the study}
