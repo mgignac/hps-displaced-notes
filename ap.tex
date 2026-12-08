@@ -1,133 +1,14 @@
 \documentclass[11pt]{article}
-\usepackage{appendix}
-%%%%%%%%%%%%%%%%%
-%   Packages    %
-%%%%%%%%%%%%%%%%%
-\usepackage[usenames,dvipsnames]{xcolor}
-\definecolor{pantone}{RGB}{164, 0, 29}
-\definecolor{skin}{RGB}{219, 199, 157}
-
-\usepackage[top=1.0in, bottom=1.0in, left=1.0in, right=1.0in]{geometry}
-
-%package from AMS that facilitates formula typography
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{tabularx}
-\usepackage{enumitem}
-\usepackage{subcaption}
-\usepackage{multirow}
-\usepackage{booktabs}
-
-\usepackage{pifont}% http://ctan.org/pkg/pifont
-\newcommand{\cmark}{\ding{51}}%
-\newcommand{\xmark}{\ding{55}}%
-
-% Package used to manipulate the document header and footer
-\usepackage{fancyhdr}
-
-% LaTeX graphics package
-\usepackage{graphicx}
-
-% including code snippets
-\usepackage{listings}
-
-% Set the encoding of the document
-\usepackage[utf8]{inputenc}
-
-% Package used to add hyperlinks to references within a document
-\usepackage{hyperref}
-
-% captions
-\usepackage{caption}
-
-% Package used to create side-by-side figures
-\usepackage{subcaption}
-
-% Package used to create rotated tables
-\usepackage{rotating}
-
-% Package used to create nicer tables
-\usepackage{booktabs}
-
-% Formatting table columns
-\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-
-% Package used to add line numbers
-\usepackage[left]{lineno}
-\linenumbers
-
-% allows us to add space after a command macro as if it was a normal word
-\usepackage{xspace}
-\usepackage{hyperref}
-\usepackage{nicefrac}
-\hypersetup{
-    colorlinks=true,
-    linkcolor=black,
-    filecolor=magenta,      
-    urlcolor=blue,
-    citecolor=black,
-    }
-
-% 
-\usepackage{footnote}
-
-\usepackage{verbatim}
-\usepackage{tablefootnote}
-\usepackage{upgreek}
-
-% formatting of units
-\usepackage{siunitx}
-\sisetup{range-phrase = --}
-
-% formatting of references
-\usepackage{cleveref}
-
-% table and figure placement
-\usepackage{float}
-
-% Glossary package
-\usepackage[acronym,toc,nosuper]{glossaries}
-\renewcommand*{\glstextformat}[1]{\textcolor{black}{#1}}
-
-\usepackage{main}
-
-
-% Use the font Computer Modern Sans Serif
-\renewcommand*{\familydefault}{\sfdefault}
-
-\usepackage[cm]{sfmath}
-
-\pagestyle{fancy}
-\rhead{HPS-ANALYSIS-NOTE v2.2}
-\cfoot{\thepage}
-\lhead{}
-\renewcommand{\headrulewidth}{1pt}
-
-\renewcommand*{\thefootnote}{\fnsymbol{footnote}}
-
-\newcommand{\execsummary}[1]{
-    \clearpage
-    \chapter*{Executive Summary}
-    \addcontentsline{toc}{chapter}{Executive Summary}
-    #1
-    \clearpage
-}
-
-% Make a glossary and a list of acronyms
-\makeglossaries
-
-% Glossary entries
-\input{sections/glossary}
-
-% \input{images/tight_selection/preamble-tikz-2}
-\input{tikz_defs}
+\newcommand{\notetag}{A'}
+\input{preamble}
+\usecommonnote  % labels of main.tex, for references into the common note
 \begin{document}
 
 \linenumbers
 
 \Large
 \begin{center}
-    \textbf{2021 Nominal A' Displaced Vertex Search Analysis Note} \\
+    \textbf{2021 Displaced Vertex Search Analysis Note:}\\ \textbf{Minimal \ap Search} \\
 
     \hspace{10pt}   
 
@@ -155,7 +36,7 @@
 
 \vspace{0.25cm}
 
-The Heavy Photon Search (HPS) experiment in Hall-B at Jefferson Lab searches for heavy or dark photons that mix with ordinary photons through kinetic mixing, which induces their weak coupling to electrons and therefore can be produced in electron bremsstrahlung and subsequently decay into \epem pairs. The experiment exploits resonance and displaced vertex signatures to search for these hypothetical particles over a wide range of couplings and masses using a compact, large-acceptance forward spectrometer consisting of a tungsten foil target, a silicon micro-strip vertex tracker, a PbWO4 electromagnetic calorimeter, and a scintillation hodoscope. This note describes the 2021 displaced vertex search using 162~\ipb of data collected at a beam energy of 3.74~GeV. 
+The Heavy Photon Search (HPS) experiment in Hall-B at Jefferson Lab searches for heavy or dark photons that mix with ordinary photons through kinetic mixing, which induces their weak coupling to electrons and therefore can be produced in electron bremsstrahlung and subsequently decay into \epem pairs. The experiment exploits resonance and displaced vertex signatures to search for these hypothetical particles over a wide range of couplings and masses using a compact, large-acceptance forward spectrometer consisting of a tungsten foil target, a silicon micro-strip vertex tracker, a PbWO4 electromagnetic calorimeter, and a scintillation hodoscope. This note describes the 2021 displaced vertex search using 162~\ipb of data collected at a beam energy of 3.74~GeV. \draft{This note presents the search for minimal \ap{}s; it builds on the common analysis note, which describes the analysis elements shared with the SIMP search.}
 
 \hspace{5pt}
 
@@ -166,62 +47,45 @@ The Heavy Photon Search (HPS) experiment in Hall-B at Jefferson Lab searches for
 \clearpage
 \listoffigures
 \listoftables
-fa
 \clearpage
 \section*{Executive Summary}
 \addcontentsline{toc}{section}{Executive Summary}
 
-The Heavy Photon Search (HPS) experiment at Jefferson Lab (Hall~B) searches for dark photons
-($A'$) and Strongly Interacting Massive Particles (SIMPs) via displaced $e^+e^-$ vertices
-produced in a 3.74\,GeV electron beam on a 20\,$\mu$m tungsten target.  This note presents
-the full analysis of the 2021 dataset, corresponding to an integrated luminosity of
-$\mathcal{L} = 167.65~\mathrm{pb}^{-1}$ collected over 285 good physics runs.  The dataset
-represents an order-of-magnitude increase over the 2016 engineering run, and the upgraded
-slim-edge silicon vertex tracker (SVT) provides improved acceptance and vertex resolution,
-targeting the $\varepsilon^2 \sim 10^{-8}$--$10^{-10}$ thermal-relic band over
-$m_{A'} \sim 20$--$200$\,MeV.
+\draft{The Heavy Photon Search (HPS) experiment at Jefferson Lab (Hall~B) searches for dark photons
+($A'$) via displaced $e^+e^-$ vertices produced in a 3.74\,GeV electron beam on a 20\,$\mu$m tungsten
+target. This note presents the search for the minimal \ap model in the 2021 dataset, corresponding to an
+integrated luminosity of $\mathcal{L} = 167.65~\mathrm{pb}^{-1}$, targeting the
+$\varepsilon^2 \sim 10^{-8}$--$10^{-10}$ thermal-relic band over $m_{A'} \sim 20$--$200$\,MeV.
+It builds on the common 2021 displaced vertex analysis note, which describes the detector, data and Monte Carlo samples, reconstruction and
+calibration, preselection, data/MC comparisons, the signal yield framework and the tight-selection
+variables. The \ap signal yield is derived from reweighted signal distributions; an intuition-based
+tight selection and signal region are defined; and expected results are shown for the 10\% dataset,
+assuming zero background. The analysis remains blinded beyond the 1\% dataset.}
 
 \clearpage
 
-%%%%%%%%%%%%%%%%%%%%
-%   Introduction   %
-%%%%%%%%%%%%%%%%%%%%
-\input{sections/introduction}
 \clearpage
-
-
-%\clearpage
-% Where to put this?
-%\input{sections/signal_estimation}
-
-%\clearpage
-%\input{sections/tight_selection}
-
-%\clearpage
-%\input{sections/background}
-
-%\clearpage
-%\input{sections/systematics}
-
-%\clearpage
-%\input{sections/results}
+\input{sections/ap/introduction}
 
 \clearpage
-\input{sections/conclusions}
+\input{sections/ap/signal_estimation}
+
+\clearpage
+\input{sections/ap/tight_selection}
+
+\clearpage
+\input{sections/ap/results}
+
+\clearpage
+\input{sections/ap/conclusions}
 
 %%%%%%%%%%%%%%%%%%%%%%%
 %   Appendix          %
 %%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
 \appendix
-\input{sections/appendix}
-%\clearpage
-%\input{sections/appendix_ap_tight_selection}
-%\clearpage
-%\input{sections/appendix_2016_method}
-%\clearpage
-%\input{sections/simps_ANN.tex}
 \clearpage
+\input{sections/ap/appendix_tight_selection}
 
 %%%%%%%%%%%%%%%%%%%%
 %   Bibliography   %

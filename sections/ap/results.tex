@@ -1,0 +1,84 @@
+\section{Results}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\subsection{Nominal A' results}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The nominal \ap analysis remains blinded beyond 1\% at this point.
+Expected results are shown below, assuming zero background events.
+
+\subsubsection{Statistical Interpretation}
+
+
+The two optimization scenarios were evaluated as background-free searches: the
+$A'\to e^+e^-$ displaced-vertex yields for the three hit categories (L1L1, L1L2,
+L2L2) are combined in a simultaneous fit with the background prediction set to
+zero, and a $90\%$~CL upper limit on the signal strength $\mu$ is computed with
+the $\mathrm{CL}_s$ method for each $(m_{A'},\varepsilon^2)$ point. With the
+$10\%$ dataset neither scenario reaches exclusion of the nominal signal
+($\mu_{\mathrm{up}}>1$ everywhere), so no $\mu=1$ contour is set; the figures of
+merit are instead the most stringent (smallest) upper limits on $\mu$.
+
+The looser ``remaining background $=0.1$'' optimization sets the smaller upper
+limit, reaching $\mu_{\mathrm{up}}\approx 2.5$ at $m_{A'}\approx 100$~MeV, compared
+with $\mu_{\mathrm{up}}\approx 3.6$ at $m_{A'}\approx 110$~MeV for the
+``remaining background $=0$'' optimization. In both cases the minimum occurs near
+$\varepsilon^2\sim 3\times10^{-9}$, where the displaced-vertex signal acceptance
+peaks.
+
+% ── Combined mu upper-limit maps ──────────────────────────────────────────
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_10pc/hps_a_l1l1_rmng_bkg_0_10_zerobkg_mu_2d_combined.png}
+  \caption{$r_\mathrm{bkg}=0$, 10\%}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_100pc/hps_a_l1l1_rmng_bkg_0_100_lumi_zerobkg_sig8.98339x_mu_2d_combined.png}
+  \caption{$r_\mathrm{bkg}=0$, 100\%}
+\end{subfigure}
+
+\medskip
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_10pc/hps_a_l1l1_rmng_bkg_0_1_10_zerobkg_mu_2d_combined.png}
+  \caption{$r_\mathrm{bkg}=0.1$, 10\%}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_100pc/hps_a_l1l1_rmng_bkg_0_1_100_lumi_zerobkg_sig8.98339x_mu_2d_combined.png}
+  \caption{$r_\mathrm{bkg}=0.1$, 100\%}
+\end{subfigure}
+\caption{Combined 90\% CL $\mu$ upper-limit maps in the $(m_{A'},\varepsilon^2)$
+  plane for the two optimization strategies ($r_\mathrm{bkg}=0$, top;
+  $r_\mathrm{bkg}=0.1$, bottom) at 10\% (left) and the 100\% projection
+  (right). Background-free, so the observed and expected panels coincide.}
+\label{fig:ap_mu2d_combined}
+\end{figure}
+
+% ── Per-category / combined exclusion contours ────────────────────────────
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_10pc/hps_a_l1l1_rmng_bkg_0_10_zerobkg_mu_comparison.png}
+  \caption{$r_\mathrm{bkg}=0$, 10\%}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0_100pc/hps_a_l1l1_rmng_bkg_0_100_lumi_zerobkg_sig8.98339x_mu_comparison.png}
+  \caption{$r_\mathrm{bkg}=0$, 100\%}
+\end{subfigure}
+
+\medskip
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_10pc/hps_a_l1l1_rmng_bkg_0_1_10_zerobkg_mu_comparison.png}
+  \caption{$r_\mathrm{bkg}=0.1$, 10\%}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{images/results/ap/ap_rmng_bkg_0pt1_100pc/hps_a_l1l1_rmng_bkg_0_1_100_lumi_zerobkg_sig8.98339x_mu_comparison.png}
+  \caption{$r_\mathrm{bkg}=0.1$, 100\%}
+\end{subfigure}
+\caption{Per-category and combined 90\% CL $\mu=1$ exclusion contours in the
+  $(m_{A'},\varepsilon^2)$ plane, for the two strategies at 10\% (left) and the
+  100\% projection (right). Black: combined (solid observed, dashed expected,
+  $\pm1\sigma/\pm2\sigma$ bands); coloured dashed: L1L1, L1L2, L2L2.}
+\label{fig:ap_mu_comparison}
+\end{figure}

@@ -1,3 +1,9 @@
+\clearpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\ap Tight Selection Cuts}\label{sec:tight_selection:intuition:ap}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
 % \section{Optimization Procedure} \label{sec:tight_selection:procedure}
 
 The tight selection optimization is split into two steps.
@@ -15,7 +21,7 @@ This signal region is used in \Cref{sec:tight_selection:procedure:cleanup,sec:ti
 The final signal and background yields after applying the full tight selection are summarized in \Cref{sec:tight_selection:signal_region}.
 
 
-\subsubsection{Removing Long-Lived Backgrounds} \label{sec:tight_selection:procedure:cleanup}
+\subsection{Removing Long-Lived Backgrounds} \label{sec:tight_selection:procedure:cleanup}
 The tight selection is optimized for \ap masses in 
 \begin{equation*}
     m_{\ap} \in \left[\qty{70}{MeV} + i \times \qty{10}{MeV}, ~\text{for}~ i=0, ..., 11\right]
@@ -115,7 +121,7 @@ To avoid strong fluctuations in cut values across mass bins, the determined cut 
 
 
 
-\subsubsection{Observations} \label{sec:tight_selection:procedure:observation}
+\subsection{Observations} \label{sec:tight_selection:procedure:observation}
 
 \begin{table}[thb]
     \centering
@@ -264,7 +270,7 @@ While the figures shown in this section focus on L1L1 and a small selection of m
 The initial distributions of the tight selection variables in the L1L2 and L2L2 hit categories, as well as their N-1 versions, are included in \Cref{sec:app:tight_selection:ap:vars}.
 
 
-\subsubsection{Final Tight Selection} \label{sec:tight_selection:final}
+\subsection{Final Tight Selection} \label{sec:tight_selection:final}
 
 Alongside the fixed tight selection cuts $\left|m_{\rm vtx} - m_{\ap}\right| < 1.7\sigma_m(m_{\ap})$ and $z_{\rm vtx}>z_{\rm target}$ that are applied to all hit categories, the optimized tight selection sorted by hit category, can be found in \Cref{tab:tight_selection:final_selection:constant_cuts,tab:tight_selection:final_selection:recoil}.
 The latter table includes the optimized cut values for the recoil angle $\theta_{\rm recoil}$ only, as the precise cut on that variable depends on the mass window.
@@ -572,7 +578,7 @@ The average selection efficiencies of background events in the $z$-tails are \qt
 \end{table}
 
 
-\subsection{Defining the \ap Signal Region} \label{sec:tight_selection:signal_region}
+\section{Defining the \ap Signal Region} \label{sec:tight_selection:signal_region}
 
 In the original \gls{hps} displaced vertex analysis~\cite{Adrian_2023}, the $z$-position of the reconstructed vertices $z_{\rm vtx}$ is used to define the signal region.
 This is done via a fit to the tail of the background distribution and finding a cutoff beyond which $\lesssim 1$ event is expected.
@@ -584,7 +590,7 @@ Using this separation variable, a `background-free' signal region is defined on 
 The phrase `background-free' signal region is stylized as such since the signal region is only truly free of any background events under certain circumstances outlined in \Cref{sec:tight_selection:signal_region:signal_region}, and some background events fall into the signal region, see \Cref{sec:tight_selection:signal_region:remaining_bkg}.
 In \Cref{sec:tight_selection:signal_region:proj_to_10} outlines how the signal region in the \qty{10}{\%} dataset is defined based on the lessons from the analysis of the \qty{1}{\%} dataset.
 
-\subsubsection{Determining the Best Separation Variable} \label{sec:tight_selection:signal_region:sep_variables}
+\subsection{Determining the Best Separation Variable} \label{sec:tight_selection:signal_region:sep_variables}
 
 \begin{figure}[ht]
     \centering
@@ -778,7 +784,7 @@ Based on this assessment, $\frac{y_0^{e^-}y_0^{e^+}}{\sigma(y_0^{e^-}y_0^{e^+})}
 However, it has to be noted that any of the three investigated variables would be suitable for this analysis.
 For more details on the 2D variable distributions, see \Cref{sec:app:tight_selection:ap:displaced_var}.
 
-\subsubsection{Determining the Signal Region} \label{sec:tight_selection:signal_region:signal_region}
+\subsection{Determining the Signal Region} \label{sec:tight_selection:signal_region:signal_region}
 
 \begin{figure}[htb]
     \centering
@@ -989,7 +995,7 @@ This motivates a thorough analysis of the effect of the tight selection on the \
     \label{fig:tight_selection:final_selection:SR_bkg}
 \end{figure}
 
-\subsubsection{Analysis of Remaining Background Events} \label{sec:tight_selection:signal_region:remaining_bkg}
+\subsection{Analysis of Remaining Background Events} \label{sec:tight_selection:signal_region:remaining_bkg}
 
 To better understand the nature of the background events remaining in the \qty{1}{\%} signal region as defined in the previous section, it is helpful to look at the effect of the tight selection on the data sample.
 It is possible to achieve a simple characterization of the background $y_0^{e^-}y_0^{e^+}/\sigma(y_0^{e^-}y_0^{e^+})$ distribution by fitting its core and tail with an exponential function.
@@ -1190,7 +1196,7 @@ Additionally, considering expected correlations between different signal event c
 % The use of additional tight selection variables and the characteristics of signal events in comparison to the remaining background events are discussed in more detail in \Cref{sec:outlook:bkgs:variables}.
 
 
-\subsubsection{Projecting to \qty{10}{\%} Luminosity} \label{sec:tight_selection:signal_region:proj_to_10}
+\subsection{Projecting to \qty{10}{\%} Luminosity} \label{sec:tight_selection:signal_region:proj_to_10}
 
 \begin{figure}[H]
     \centering

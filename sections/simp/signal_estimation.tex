@@ -1,0 +1,265 @@
+\clearpage
+\section{SIMP Signal Estimation}\label{simp:signal:est}
+
+The SIMP signal yield estimation follows closely from the nominal \ap procedure described in Section~\ref{sec:signal_yield:ap:reweight}. The SIMP events are generated with uniform displacement $z \in (z_{\rm target}, \qty{150}{mm})$ and must be re-weighted. The decay-reweighted SIMP distributions are used to determine a acceptance factor $A(m_{\ap},\varepsilon)$ which is used to determine the number of SIMP vertices within displaced acceptance as $A(m_{\ap},\varepsilon) N_{\ap}(m_{\ap}, \varepsilon)$. For each $(m_{\ap},\varepsilon)$ combination, the decay-reweighted SIMP sample is scaled to produce the correct number of SIMP vertices within displaced acceptance, as shown in Eq.~\ref{eq:signal_yield:scale_factor}. Then, tight-selections are applied and the (scaled) weights of the remaining events are aggregated to determine the SIMP signal yield post tight-selection. This procedure only differs from the nominal \ap in how decay-reweighting and $A(m_{\ap},\varepsilon)$ are calculated.
+
+The SIMP simulation, detailed in Section~\ref{sec:dataset:mc:simp_signal}, is agnostic about whether $V_{D}$ is a $\phi$ or $\rho^0$ meson. Therefore, the decay-reweighting considers a contribution from both, so that the weight of a single event is given by
+\begin{equation}
+    \label{eq:simp_yield:weight}
+    w(\varepsilon^2, m_{\ap}, E_{V_D}^{\rm true}, z_{\rm vtx}^{\rm true}) = \sum_{V_{D} \in \{\rho^0,\phi\}}  f_{V_D} \frac{
+    \exp\left(-\frac{z_{\rm vtx}^{\rm true}-z_{\rm target}}{c\tau_{V_D} E_{V_D}^{\rm true}\big/m_{V_D} }\right)
+    }{
+    c\tau_{V_D} E_{V_D}^{\rm true}\big/m_{V_D}
+    }
+    ~.
+\end{equation}
+Above, $f_{\rho^0}=1/3$, $f_{\phi}=2/3$, $m_{\phi} = m_{\rho^0} = 1.8m_{\ap}/3 $, $E_{\rho^0}^{\rm true} = E_{\phi}^{\rm true}$ is the truth dark vector meson energy, and $c\tau_{\rho^0}, c\tau_{\phi}$ are the proper decay lengths for the $\rho^0$ and $\phi$, respectively. The proper decay lengths are calculated via $\Gamma(\rho^0 \rightarrow l^+ l^-)$ and $\Gamma(\phi\rightarrow l^+ l^-)$ from appendix B in Ref.~\cite{berlin2018cosmology}. An example of decay-reweighting for the 150~MeV SIMP sample is illustrated in Figure~\ref{fig:simp_yield:reweight:zvtx}.
+
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/re-weighted_z.pdf}
+    \caption[True $z_{\rm vtx}$ positions for simulated, reconstructed, and reconstructed and reweighted $m_{\ap}=\qty{150}{MeV}$ SIMP samples.]{True $z_{\rm vtx}$ positions for simulated, reconstructed, and reconstructed and reweighted $m_{\ap}=\qty{150}{MeV}$ SIMP sample. The dashed, black distribution shows the generated $z_{\rm vtx}$ distribution. The falling, dotted gray distribution shows the vertex positions of the same sample after reconstruction and preselection. All other distributions illustrate the reconstructed and preselected sample after re-weighting with varying $\varepsilon$.}
+    \label{fig:simp_yield:reweight:zvtx}
+\end{figure}
+
+The acceptance factor
+\begin{equation*}
+    A(m_{\ap},\varepsilon) = \frac{\widetilde{N}_{SIMP}(m_{\ap},\varepsilon)}{\widetilde{N}_{\rm rad}(m_{\ap})}~,
+\end{equation*}
+only differs from the nominal \ap in how the numerator is defined. For the SIMP case,
+\begin{equation*}
+    \widetilde{N}_{SIMP}(m_{\ap},\varepsilon) 
+    \equiv \frac{3\Gamma(\ap \rightarrow \eta \rho^0)}{24\Gamma(\ap \rightarrow \eta \rho^0) + \Gamma(\ap \rightarrow \pi \pi)} \frac{N_{SIMP}^{\rm reco}(m_{\ap}, \varepsilon)}{N_{SIMP}^{\rm gen}(m_{\ap}, \varepsilon)} ~.
+\end{equation*}
+The first term is the branching fraction to produce either $\rho^0$ or $\phi$; the decay widths are obtained from appendix B in ref.~\cite{berlin2018cosmology}. The second term is the decay-reweighted (via Eqn.~\ref{eq:simp_yield:weight}) ratio of the number of reconstructed SIMP simulations passing preselection to the number of generated SIMP simulations.
+
+Following Section~\ref{sec:signal_yield:ap:reweight}, for each value of $m_{\ap}$, $A(m_{\ap},\varepsilon)$ is evaluated over a range of $\varepsilon$ values and transformed into $A(c\tau_\rho^0)$. These acceptance curves are illustrated for all masses in Figure~\ref{fig:simp_poly_fits}. Each curve is fit to an 10th order polynomial as 
+\begin{equation*}
+    A(c\tau_{\rho^0}) = \sum_{i=0}^{10} a_i \left[\log_{10}(c\tau_{\rho^0})\right]^i,
+\end{equation*}
+and the corresponding fit values, $a_i$, are summarized in Table~\ref{tab:A_poly_fit_params}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\linewidth]{HPSSIMPSearch/Figs/A_poly_fit_50_125MeV.pdf}
+    \includegraphics[width=0.48\linewidth]{HPSSIMPSearch/Figs/A_poly_fit_125_250MeV.pdf}
+    \caption{Displaced acceptance correction factor $A(c\tau_{\rho})$ for various dark photon masses. The acceptance is calculated as a function of the proper lifetime $c\tau_{\rho}$ and fit by a 10th order polynomial. The fit results are given in Table~\ref{tab:A_poly_fit_params}.}
+    \label{fig:simp_poly_fits}
+\end{figure}
+
+\begin{table}[htb]
+    \centering
+    \resizebox{\linewidth}{!}{
+    \begin{tabular}{c cccccc cc cc c}
+        \toprule
+        $m_{A'}$ [MeV]
+        & \multicolumn{6}{c}{$a_i\;[\times 10^{-2}]$}
+        & \multicolumn{2}{c}{$a_i\;[\times 10^{-3}]$}
+        & \multicolumn{2}{c}{$a_i\;[\times 10^{-4}]$}
+        & \multicolumn{1}{c}{$a_i\;[\times 10^{-5}]$} \\
+        \cmidrule(lr){2-7}
+        \cmidrule(lr){8-9}
+        \cmidrule(lr){10-11}
+        \cmidrule(lr){12-12}
+        & $a_0$ & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$
+        & $a_6$ & $a_7$
+        & $a_8$ & $a_9$
+        & $a_{10}$ \\
+        \midrule
+50 & \num{1.74e-1} & \num{-1.13e-1} & \num{8.73e-2} & \num{-7.20e-3} & \num{-4.24e-2} & \num{2.48e-2} & \num{4.35e-3} & \num{-7.51e-3} & \num{1.60e-3} & \num{2.11e-4} & \num{-7.33e-5} \\
+75 & \num{2.79e-2} & \num{-2.48e-2} & \num{1.84e-2} & \num{8.44e-4} & \num{-1.10e-2} & \num{4.13e-3} & \num{3.11e-3} & \num{-2.10e-3} & \num{-1.57e-4} & \num{3.37e-4} & \num{-6.02e-5} \\
+100 & \num{3.21e-2} & \num{-3.00e-2} & \num{1.54e-2} & \num{9.38e-3} & \num{-1.18e-2} & \num{-6.85e-4} & \num{4.10e-3} & \num{-7.26e-4} & \num{-5.06e-4} & \num{1.69e-4} & \num{-8.98e-6} \\
+125 & \num{3.59e-2} & \num{-3.19e-2} & \num{9.58e-3} & \num{1.66e-2} & \num{-9.18e-3} & \num{-6.87e-3} & \num{4.24e-3} & \num{1.57e-3} & \num{-9.50e-4} & \num{-1.42e-4} & \num{8.21e-5} \\
+150 & \num{5.23e-2} & \num{-4.29e-2} & \num{5.45e-3} & \num{2.63e-2} & \num{-8.26e-3} & \num{-1.24e-2} & \num{4.91e-3} & \num{3.13e-3} & \num{-1.34e-3} & \num{-3.12e-4} & \num{1.37e-4} \\
+175 & \num{6.62e-2} & \num{-5.07e-2} & \num{-1.21e-3} & \num{3.20e-2} & \num{-3.39e-3} & \num{-1.51e-2} & \num{3.09e-3} & \num{3.73e-3} & \num{-9.97e-4} & \num{-3.57e-4} & \num{1.11e-4} \\
+200 & \num{8.44e-2} & \num{-6.09e-2} & \num{-1.02e-2} & \num{3.83e-2} & \num{4.73e-3} & \num{-1.78e-2} & \num{-8.72e-4} & \num{4.23e-3} & \num{-2.96e-5} & \num{-3.86e-4} & \num{1.88e-5} \\
+225 & \num{1.11e-1} & \num{-7.67e-2} & \num{-2.25e-2} & \num{4.85e-2} & \num{1.62e-2} & \num{-2.28e-2} & \num{-6.51e-3} & \num{5.45e-3} & \num{1.37e-3} & \num{-4.97e-4} & \num{-1.14e-4} \\
+250 & \num{1.21e-1} & \num{-8.18e-2} & \num{-3.11e-2} & \num{5.12e-2} & \num{2.53e-2} & \num{-2.43e-2} & \num{-1.16e-2} & \num{5.97e-3} & \num{2.71e-3} & \num{-5.64e-4} & \num{-2.48e-4} \\
+        \bottomrule
+    \end{tabular}
+    }
+    \caption[Results of $A(c\tau_{\rho})$ fits]{
+        Results of the 10th-order polynomial fits to $A(c\tau_{\rho})$
+        in $\log_{10}(c\tau_{\rho})$, for each $A'$ mass. Entries are
+        scaled according to the factors indicated in the column headings.
+    }
+    \label{tab:A_poly_fit_params}
+\end{table}
+
+Utilizing this signal estimation framework for SIMPS, the estimated displaced SIMP yield can be inferred from the estimated prompt \ap yeild. Both quantities are plotted in Figure~\ref{fig:simp_yield:ap:no_cuts}.
+
+
+\begin{figure}[htb]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{HPSSIMPSearch/Figs/prompt_Ap_yield.png}
+        \caption{Prompt \ap yield.}
+        \label{fig:simp_yield:ap:no_cuts:prompt_loweps2}
+    \end{subfigure}%
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{HPSSIMPSearch/Figs/displaced_simp_yield.png}
+        \caption{Displaced SIMP yield.}
+        \label{fig:simp_yield:ap:no_cuts:displaced_loweps2}
+    \end{subfigure}%
+    \caption[Prompt \ap and displaced SIMP yield without any tight selection cuts.]{Prompt \ap and displaced SIMP yield without any tight selection cuts. These estimates are produced by scaling the \qty{1}{\%} samples to \qty{100}{\%} luminosity of the 2021 data. The displaced SIMP yield for each \ap hypothesis is calculated using $A(c\tau_\rho)$ and reweighted SIMP \gls{mc} as described in the text.}
+    \label{fig:simp_yield:ap:no_cuts}
+\end{figure}
+
+% 
+% \subsection{Tight selection efficiency}
+
+% It is of foremost importance that the vertex $z$ distribution is modeled correctly in signal and background, as this directly correlates to the final tight selection variable. Furthermore, we perform additional reweighting beyond the weighting induced by MadGraph and Geant4 to ensure that the probability distribution function for the vertex $z$ distribution in signal is simulated correctly. Equation~\ref{eq:displacedSimp} features within it the natural (i.e. non reconstruction-related) distribution of the vertex z position for signal. It also includes the additional factor of $F(z)$, which is a differential acceptance factor and is purely reconstruction based. We restate the natural vertex z probability density function below in Equation~\ref{eq:prob} for clarity purposes. This distribution is obtained generically for boosted particles with a given decay length $\tau$ and distribution of boosts $p(\gamma)$.
+
+% \begin{equation}
+%     \label{eq:prob}
+%     \int_{1.5}^{3}\frac{e^{\frac{-(z-z_{target})}{\gamma\tau_{\rho,\phi}}}}{\gamma \tau_{\rho,\phi}}p(\gamma)d\gamma
+% \end{equation}
+
+% Note that in Equation~\ref{eq:prob}, $p(\gamma)$ is the experimentally determined distribution of boosts while $\tau_{\rho,\phi}$ is the analytically determined decay lengths of $\rho$ and $\phi$ (determined by the Equations in Chapter 1, Section 1.0.5). For both plotting all our signal histograms as well as for signal estimates, we weight events by $f(z)$. We note that this is relatively simple as the original sample of SIMP signal is uniformly distributed from $0$ to 150~mm along the beam axis. The resulting reweighting yields the diagram left in Figure~\ref{fig:vtxz} as the distribution of decay lengths of our vector meson.
+
+% \begin{figure}[H]
+% \centering
+% \begin{minipage}[t]{0.45\textwidth}
+%   \centering
+%   \includegraphics[
+%       width=\linewidth,
+%       trim=0cm 16.5cm 6.5cm 0cm,
+%       clip
+%   ]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_pos__fZ_90MeV_eps0p002_v0.pdf}
+% \end{minipage}
+% \hfill
+% \begin{minipage}[t]{0.45\textwidth}
+%   \centering
+%   \includegraphics[
+%       width=\linewidth
+%   ]{HPSSIMPSearch/Figs/decayLengthsPlot_inverse_slopes.pdf}
+% \end{minipage}
+% \caption{\textbf{Left: }The distribution for $v_z$ for background and various $\epsilon$ values of a $90$ MeV vector meson, \textbf{Right: } Plot of $-\gamma c\tau$ as a function of $\epsilon$ (obtained from extracting linear fits of log(y) plotted data and taking $\frac{1}{slope}$) in red and analytically determined for $\rho$ in blue and $\phi$ in green.}
+% \label{fig:vtxz}
+% \end{figure}
+
+% The left plot in Figure~\ref{fig:vtxz} demonstrates that the displacements of SIMPs follow a roughly linear decay when plotted in $log(y)$, which is expected of any distribution with a well defined decay length. We fit for these lines with simple linear fits from 20 to 60 $MeV$. The right plot in Figure~\ref{fig:vtxz} is a plot of $\frac{1}{slope}$ for the slopes of these lines fitted to the data; this ought to equal to $-\gamma c\tau$ for the decay length $\tau$ of the vector meson. If we choose $\gamma=2$ (a characteristic $\gamma$ value for a SIMP decay at $90$ MeV), the decay feynman integrals introduced in Chapter 1 yield the green distribution for $\rho$ and blue for $\phi$. The $\rho$ distribution has a slightly larger decay length and therefore dominates the decay length slope for larger displacements. That the inverse of fitted slopes matches the values expected for $\rho$ decays confirms that we are modeling the decay lengths properly.
+
+% Having thus described one of the more important features of the SIMP samples, it is necessary to mention the main reason why we must perform reweighting.These samples, outside of assisting in computing $F(z)$, are not used the bare signal abundance and background values. Furthermore, $F(z)$ is computed with uniformly generated data. Instead, reweighting must be performed so that, during tight selection, applying cuts to these samples provides a stage-by-stage efficiency multiplication value. This is itself then applied to an initial estimate of signal and background obtained after preselection. Note that the background estimate is simply the number of backgrounds counted in the search window scaled by a luminosity factor ($1,10,\textrm{ or }100$ depending on what luminosity we are optimizing for), which is then multiplied by these aforementioned efficiency values. We've already mentioned how signal normalization is obtained earlier in this chapter. Once tight selection efficiency numbers are obtained, we immediately obtain an estimate for the signal and background count that survive a given tight selection. These are fed into a binomial significance estimate, as used in the 2016 HPS search \cite{Spellman2024}, to obtain significances. For some optimizations, it was determined that the tight selection often left 0 events in background; this is only a problem for our optimal cut values when we extrapolate significances at $100\%$ (where the background can fluctuate by $100$ events).
+
+% \subsection{Validation of Reweighted SIMP Signal Models}
+
+% \quad As for the other distributions, their features are well explained by the fact that energy in the interaction is lost to $\pi_{D}$. While psum is peaked at $3.7$ GeV in data, it is constrained to 1 to 3 GeV in signal due to the lost $\pi_{D}$. We now plot signal and data distributions for 34 standard variables. These are extracted from reconstruction for $90$ MeV SIMPs for the purpose of evaluating mis-reconstruction. Special attention is given towards regions in these plots where there are many signal events but few data events. These regions, unless otherwise explained by physics, arise from mis-reconstruction related discrepancies. One must be careful to remove such discrepancies as if these variables are to be fed into machine learning based selection methods as otherwise they can yield large selection uncertainties.
+
+% % ---------------- Figure 1 ----------------
+% \begin{figure}[H]
+% \centering
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__chi2__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__d0__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__n_hits__90MeV_eps0p002_V0.pdf}\\[-6pt]
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__phi0__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__px__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__py__90MeV_eps0p002_V0.pdf}\\[-6pt]
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__pz__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__tan_lambda__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__x_at_ecal__90MeV_eps0p002_V0.pdf}
+% \\[-6pt]
+% \caption{Overlaid plots for the following histograms: Electron track $\chi^{2}$, electron track $d_{0}$, electron track number of hits, electron track $\phi_{0}$, electron track $p_{x}$, electron track $p_{y}$, electron track $p_{z}$, electron track $\tan\lambda$, and electron track $x$ at ECal.}
+% \label{fig:zkv921_alpha}
+% \end{figure}
+
+% % ---------------- Figure 2 ----------------
+% \begin{figure}[H]
+% \centering
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__y_at_ecal__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__z_at_ecal__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_ele_track__z0__90MeV_eps0p002_V0.pdf}\\[-6pt]
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__chi2__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__d0__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__n_hits__90MeV_eps0p002_V0.pdf}\\[-6pt]
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__phi0__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__px__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__py__90MeV_eps0p002_V0.pdf}
+% \\[-6pt]
+% \caption{Overlaid plots for the following histograms: Electron track $y$ at ECal, electron track $z$ at ECal, electron track $z_{0}$, positron track $\chi^{2}$, positron track $d_{0}$, positron track number of hits, positron track $\phi_{0}$, positron track $p_{x}$, and positron track $p_{y}$.}
+% \label{fig:qmt447_beta}
+% \end{figure}
+
+% % ---------------- Figure 3 ----------------
+% \begin{figure}[H]
+% \centering
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__pz__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__tan_lambda__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__x_at_ecal__90MeV_eps0p002_V0.pdf}\\[-6pt]
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__y_at_ecal__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__z_at_ecal__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_pos_track__z0__90MeV_eps0p002_V0.pdf}\\[-6pt]
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_psum_90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_chi2__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_invM__90MeV_eps0p002_V0.pdf}
+% \\[-6pt]
+% \caption{Overlaid plots for the following histograms: Positron track $p_{z}$, positron track $\tan\lambda$, positron track $x$ at ECal, positron track $y$ at ECal, positron track $z$ at ECal, positron track $z_{0}$, $p_{\mathrm{sum}}$, vertex $\chi^{2}$, and vertex invariant mass.}
+% \label{fig:lrp683_gamma}
+% \end{figure}
+
+% % ---------------- Figure 4 ----------------
+% \begin{figure}[H]
+% \centering
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_invMerr__90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_pos__fX_90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vertex_pos__fY_90MeV_eps0p002_V0.pdf}\\[-6pt]
+
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vtx_proj_sig_90MeV_eps0p002_V0.pdf}%
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vtx_proj_x_sig_90MeV_eps0p002_V0.pdf}
+% \hfill
+% \includegraphics[width=0.32\textwidth,trim=0cm 16.5cm 6.5cm 0cm,clip]{HPSSIMPSearch/Figs/databackmcsigplots/plot1D_vtx_proj_y_sig_90MeV_eps0p002_V0.pdf}
+% \\[-6pt]
+% \caption{Overlaid plots for the following histograms: Vertex invariant mass uncertainty, vertex position $x$, vertex position $y$, vertex projection significance, vertex projection $x$ significance, and vertex projection $y$ significance.}
+% \label{fig:twx514_delta}
+% \end{figure}
+
+% There are a number of plots in these Figures that feature regions with nonzero signal contributions while also featuring zero data. These are only problematic when they have no physics explanation. In that case, the regions could be explained by misreconstruction. We note that the following variables are correlated to displacement: $y_{0},d_{0},$ and $vtx$ z. For these variables, there are physics-related reasons to expect regions with high signal-to-noise ratio; we expect displacement to be an authentic discriminator between signal and background in 1d histograms. For most of the other distributions, every region without a significant contribution of data events also features very few  MC events. These marginal distributions are not concerning as it is unlikely to increase the systematic uncertainties of any machine learning based selections trained upon them. The concerning distributions are, from observation, $p_{y}$, $\tan\lambda$, and $y^{\text{ECal}}$ (y-position at ECal face). It appears that, for these distributions, there are regions with very high signal to noise ratio that are otherwise unexplained by physics. The $\tan\lambda$ distribution, for instance, has a nonzero contribution from signal for angles greater than $.06$ radians whereas data does not. This discrepancy does not seem to arise from physics considerations and is most likely due to either insufficient statistics in data and/or misreconstructed MC. Any machine learning training should not focus on singling out this region in order to boost signal to noise ratios. We impose some small cuts on those variables whenever they are used in conjunction with any ML training (|tan $\lambda$| less than .06, $y_{ele}^{\text{ECal}}\in [-80,110]$, and positron track $|p_{y}|>.002$).
+
+% %{\color{red} Redo this without the proj sig cuts}
+
+% %\subsection{{\color{red}Hit Layer Acceptances (for further diagnosing hit categories) [Rory DRAFT 1 DONE]}}
+
+% Due to angular or displacement differential acceptance considerations, it is not always the case that an authentic signal decay with a high number of hits on tracks will deposit a hit in the foremost layers. Depending on the $\epsilon$ a decent fraction of signal particles will displace past the first sensor and only have $L2$ as a sensor to take hits. Figure~\ref{fig:probabilities} shows this effect; it demonstrates the likelihood a particular layer is hit as a function of $\epsilon$.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{HPSSIMPSearch/Figs/differentialAcceptance.pdf}
+%     \caption{Probability that a track has a given hit on it for decreasing $\epsilon$}
+%     \label{fig:probabilities}
+% \end{figure}
+
+% As $\epsilon$ becomes smaller and the decays become more displaced, a significant portion of them skip both slim slot and hole side slim-edge sensors. This is seen in Figure~\ref{fig:probabilities} when $\epsilon$ becomes smaller than $1e-3$; we see a significant drop in the probability that you hit a foremost edge. One conclusion from Figure~\ref{fig:probabilities} is that later hit categories will become more significant for $\epsilon<1e-3$ than they were in previous years.

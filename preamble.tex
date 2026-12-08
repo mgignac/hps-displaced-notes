@@ -1,0 +1,132 @@
+% Shared preamble for the three 2021 displaced-vertex notes (main, simps, ap).
+% Each note sets \notetag before \input{preamble}; it appears in the page header.
+\usepackage{appendix}
+%%%%%%%%%%%%%%%%%
+%   Packages    %
+%%%%%%%%%%%%%%%%%
+\usepackage[usenames,dvipsnames]{xcolor}
+\definecolor{pantone}{RGB}{164, 0, 29}
+\definecolor{skin}{RGB}{219, 199, 157}
+
+\usepackage[top=1.0in, bottom=1.0in, left=1.0in, right=1.0in]{geometry}
+
+%package from AMS that facilitates formula typography
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{multirow}
+
+\usepackage{pifont}% http://ctan.org/pkg/pifont
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+
+% Package used to manipulate the document header and footer
+\usepackage{fancyhdr}
+
+% LaTeX graphics package
+\usepackage{graphicx}
+
+% including code snippets
+\usepackage{listings}
+
+% Set the encoding of the document
+\usepackage[utf8]{inputenc}
+
+% Cross-references into other documents (the SIMP and A' notes refer to the
+% common note); must be loaded before hyperref
+\usepackage{xr-hyper}
+
+% Package used to add hyperlinks to references within a document
+\usepackage{hyperref}
+
+% captions
+\usepackage{caption}
+
+% Package used to create side-by-side figures
+\usepackage{subcaption}
+
+% Package used to create rotated tables
+\usepackage{rotating}
+
+% Package used to create nicer tables
+\usepackage{booktabs}
+
+% Formatting table columns
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Package used to add line numbers
+\usepackage[left]{lineno}
+\linenumbers
+
+% allows us to add space after a command macro as if it was a normal word
+\usepackage{xspace}
+\usepackage{nicefrac}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=black,
+    }
+
+%
+\usepackage{footnote}
+
+\usepackage{verbatim}
+\usepackage{tablefootnote}
+\usepackage{upgreek}
+
+% formatting of units
+\usepackage{siunitx}
+\sisetup{range-phrase = --}
+
+% formatting of references
+\usepackage{cleveref}
+
+% table and figure placement
+\usepackage{float}
+
+% Glossary package
+\usepackage[acronym,toc,nosuper]{glossaries}
+\renewcommand*{\glstextformat}[1]{\textcolor{black}{#1}}
+
+\usepackage{main}
+
+
+% Use the font Computer Modern Sans Serif
+\renewcommand*{\familydefault}{\sfdefault}
+
+\usepackage[cm]{sfmath}
+
+\pagestyle{fancy}
+\rhead{HPS-ANALYSIS-NOTE v3.0 --- \notetag}
+\cfoot{\thepage}
+\lhead{}
+\renewcommand{\headrulewidth}{1pt}
+
+\renewcommand*{\thefootnote}{\fnsymbol{footnote}}
+
+% Make a glossary and a list of acronyms
+\makeglossaries
+
+% Glossary entries
+\input{sections/glossary}
+
+\input{tikz_defs}
+
+% \usecommonnote: pull in the labels of the common note (main.tex) so that
+% \cref/\ref into it resolve. main.aux must exist: compile main first (the
+% latexmkrc in this folder does that automatically, also on Overleaf).
+\makeatletter
+\newcommand*{\addFileDependency}[1]{%
+  \typeout{(#1)}%
+  \@addtofilelist{#1}%
+  \IfFileExists{#1}{}{\typeout{No file #1.}}%
+}
+\makeatother
+\newcommand*{\usecommonnote}{%
+  \externaldocument{main}%
+  \addFileDependency{main.tex}%
+  \addFileDependency{main.aux}%
+}

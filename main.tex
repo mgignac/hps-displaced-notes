@@ -1,133 +1,13 @@
 \documentclass[11pt]{article}
-\usepackage{appendix}
-%%%%%%%%%%%%%%%%%
-%   Packages    %
-%%%%%%%%%%%%%%%%%
-\usepackage[usenames,dvipsnames]{xcolor}
-\definecolor{pantone}{RGB}{164, 0, 29}
-\definecolor{skin}{RGB}{219, 199, 157}
-
-\usepackage[top=1.0in, bottom=1.0in, left=1.0in, right=1.0in]{geometry}
-
-%package from AMS that facilitates formula typography
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{tabularx}
-\usepackage{enumitem}
-\usepackage{subcaption}
-\usepackage{multirow}
-\usepackage{booktabs}
-
-\usepackage{pifont}% http://ctan.org/pkg/pifont
-\newcommand{\cmark}{\ding{51}}%
-\newcommand{\xmark}{\ding{55}}%
-
-% Package used to manipulate the document header and footer
-\usepackage{fancyhdr}
-
-% LaTeX graphics package
-\usepackage{graphicx}
-
-% including code snippets
-\usepackage{listings}
-
-% Set the encoding of the document
-\usepackage[utf8]{inputenc}
-
-% Package used to add hyperlinks to references within a document
-\usepackage{hyperref}
-
-% captions
-\usepackage{caption}
-
-% Package used to create side-by-side figures
-\usepackage{subcaption}
-
-% Package used to create rotated tables
-\usepackage{rotating}
-
-% Package used to create nicer tables
-\usepackage{booktabs}
-
-% Formatting table columns
-\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-
-% Package used to add line numbers
-\usepackage[left]{lineno}
-\linenumbers
-
-% allows us to add space after a command macro as if it was a normal word
-\usepackage{xspace}
-\usepackage{hyperref}
-\usepackage{nicefrac}
-\hypersetup{
-    colorlinks=true,
-    linkcolor=black,
-    filecolor=magenta,      
-    urlcolor=blue,
-    citecolor=black,
-    }
-
-% 
-\usepackage{footnote}
-
-\usepackage{verbatim}
-\usepackage{tablefootnote}
-\usepackage{upgreek}
-
-% formatting of units
-\usepackage{siunitx}
-\sisetup{range-phrase = --}
-
-% formatting of references
-\usepackage{cleveref}
-
-% table and figure placement
-\usepackage{float}
-
-% Glossary package
-\usepackage[acronym,toc,nosuper]{glossaries}
-\renewcommand*{\glstextformat}[1]{\textcolor{black}{#1}}
-
-\usepackage{main}
-
-
-% Use the font Computer Modern Sans Serif
-\renewcommand*{\familydefault}{\sfdefault}
-
-\usepackage[cm]{sfmath}
-
-\pagestyle{fancy}
-\rhead{HPS-ANALYSIS-NOTE v2.2}
-\cfoot{\thepage}
-\lhead{}
-\renewcommand{\headrulewidth}{1pt}
-
-\renewcommand*{\thefootnote}{\fnsymbol{footnote}}
-
-\newcommand{\execsummary}[1]{
-    \clearpage
-    \chapter*{Executive Summary}
-    \addcontentsline{toc}{chapter}{Executive Summary}
-    #1
-    \clearpage
-}
-
-% Make a glossary and a list of acronyms
-\makeglossaries
-
-% Glossary entries
-\input{sections/glossary}
-
-% \input{images/tight_selection/preamble-tikz-2}
-\input{tikz_defs}
+\newcommand{\notetag}{Common}
+\input{preamble}
 \begin{document}
 
 \linenumbers
 
 \Large
 \begin{center}
-    \textbf{2021 Displaced Vertex Search Analysis Note} \\
+    \textbf{2021 Displaced Vertex Search Analysis Note:}\\ \textbf{Common Analysis Elements} \\
 
     \hspace{10pt}   
 
@@ -155,7 +35,7 @@
 
 \vspace{0.25cm}
 
-The Heavy Photon Search (HPS) experiment in Hall-B at Jefferson Lab searches for heavy or dark photons that mix with ordinary photons through kinetic mixing, which induces their weak coupling to electrons and therefore can be produced in electron bremsstrahlung and subsequently decay into \epem pairs. The experiment exploits resonance and displaced vertex signatures to search for these hypothetical particles over a wide range of couplings and masses using a compact, large-acceptance forward spectrometer consisting of a tungsten foil target, a silicon micro-strip vertex tracker, a PbWO4 electromagnetic calorimeter, and a scintillation hodoscope. This note describes the 2021 displaced vertex search using 162~\ipb of data collected at a beam energy of 3.74~GeV. 
+The Heavy Photon Search (HPS) experiment in Hall-B at Jefferson Lab searches for heavy or dark photons that mix with ordinary photons through kinetic mixing, which induces their weak coupling to electrons and therefore can be produced in electron bremsstrahlung and subsequently decay into \epem pairs. The experiment exploits resonance and displaced vertex signatures to search for these hypothetical particles over a wide range of couplings and masses using a compact, large-acceptance forward spectrometer consisting of a tungsten foil target, a silicon micro-strip vertex tracker, a PbWO4 electromagnetic calorimeter, and a scintillation hodoscope. This note describes the 2021 displaced vertex search using 162~\ipb of data collected at a beam energy of 3.74~GeV. \draft{It documents the analysis elements common to the searches for minimal \ap{}s and for SIMPs; the model-specific selections, signal estimates and results are described in two companion notes.}
 
 \hspace{5pt}
 
@@ -166,7 +46,6 @@ The Heavy Photon Search (HPS) experiment in Hall-B at Jefferson Lab searches for
 \clearpage
 \listoffigures
 \listoftables
-fa
 \clearpage
 \section*{Executive Summary}
 \addcontentsline{toc}{section}{Executive Summary}
@@ -181,16 +60,16 @@ slim-edge silicon vertex tracker (SVT) provides improved acceptance and vertex r
 targeting the $\varepsilon^2 \sim 10^{-8}$--$10^{-10}$ thermal-relic band over
 $m_{A'} \sim 20$--$200$\,MeV.
 
-Track reconstruction employs a Kalman-filter algorithm with run-by-run SVT alignment via full-energy electron events, achieving $6$--$9\%$ relative momentum resolution. In order to improve the agreement with data, Monte Carlo samples include hit killing and smearing, track curvature and $z_0$ smearing, and vertex-position calibrations. These calibrations are validated against Monte Carlo samples of WABs, tridents, and signal processes.  An optimized preselection on track quality, timing, and vertex fit is followed by data/MC comparisons with run-by-run corrections. Background in the signal region is estimated through a data-driven ABCD method,
-validated on the 1\% unblinded dataset for both the $A'$ and SIMP selections. Signal yields are then derived from the radiative fraction $f_\mathrm{rad}(m_{A'})$,
+Track reconstruction employs a Kalman-filter algorithm with run-by-run SVT alignment via full-energy electron events, achieving $6$--$9\%$ relative momentum resolution. In order to improve the agreement with data, Monte Carlo samples include hit killing and smearing, track curvature and $z_0$ smearing, and vertex-position calibrations. These calibrations are validated against Monte Carlo samples of WABs, tridents, and signal processes.  An optimized preselection on track quality, timing, and vertex fit is followed by data/MC comparisons with run-by-run corrections. Signal yields are derived from the radiative fraction $f_\mathrm{rad}(m_{A'})$,
 detector acceptance, and integrated luminosity.
 
-\medskip\noindent\textbf{Review Scope}
-The first review covers Sections~1--7, from the detector description through signal
-yield estimation.  The second review will address the tight event selection strategies
---- including intuition-based cuts and machine-learning classifiers (BDT and ANN) ---
-followed by systematic uncertainties, final background validation, and the unblinded
-results and exclusion limits for both signal models.
+\medskip\noindent\textbf{Structure of the documentation}
+\draft{The 2021 displaced vertex analysis is documented in three notes.
+This common note covers the detector, data and Monte Carlo samples, reconstruction and calibration,
+preselection, data/MC comparisons, the signal yield framework (radiative fraction, prompt \ap yield,
+mass misreconstruction and its toy MC validation), and the intuition-based tight-selection variables.
+The tight selection, signal estimation and results specific to each signal model are described in the
+companion notes on the minimal \ap model and on SIMPs, which refer back to this note.}
 
 \medskip\noindent\textbf{Outstanding items}
 There are several outstanding issues the analysis team is aware of and actively working towards:
@@ -233,21 +112,11 @@ There are several outstanding issues the analysis team is aware of and actively 
 \clearpage
 \input{sections/datamccomp}
 
-%\clearpage
-% Where to put this?
-%\input{sections/signal_estimation}
+\clearpage
+\input{sections/signal_estimation}
 
-%\clearpage
-%\input{sections/tight_selection}
-
-%\clearpage
-%\input{sections/background}
-
-%\clearpage
-%\input{sections/systematics}
-
-%\clearpage
-%\input{sections/results}
+\clearpage
+\input{sections/tight_selection}
 
 \clearpage
 \input{sections/conclusions}
@@ -258,12 +127,6 @@ There are several outstanding issues the analysis team is aware of and actively 
 \clearpage
 \appendix
 \input{sections/appendix}
-%\clearpage
-%\input{sections/appendix_ap_tight_selection}
-%\clearpage
-%\input{sections/appendix_2016_method}
-%\clearpage
-%\input{sections/simps_ANN.tex}
 \clearpage
 
 %%%%%%%%%%%%%%%%%%%%

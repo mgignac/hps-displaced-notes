@@ -1,0 +1,183 @@
+\section{Multivariate Analysis Based Tight Selection}\label{sec:MVA}
+
+Multivariate analysis (MVA) techniques such as boosted decision trees (BDTs) and multi-layer perceptrons (MLPs) can also be deployed for background discrimination. Although these methods yield more powerful discriminators, their outputs often correlate with invariant mass, distorting the background shape. Such distortions are detrimental to downstream limit-setting analyses. We address this by training classifiers using an adversarial training strategy for enforcing pivotal properties~\cite{louppe2017learningpivotadversarialnetworks,Shimmin:2017mfk}.
+
+Our application of this framework involves two MLPs: a classifier, whose role is to take in the input features and predict whether an event is signal or background, and an adversary, whose only input is the classifier's output and whose role is to determine the invariant mass of an event given only the classifier's output. This is framed as a categorical classification problem, where the background invariant mass distribution is split into deciles that define the adversary's target classes. The architecture is depicted in Figure~\ref{fig:simp_tightsel:ANN_depict} and detailed in Section~\ref{sec:MVA:architecture}. 
+
+The two models are trained concurrently. The classifier's loss function is defined as
+\begin{equation}
+    L_{cls} = L_{BCE} - \lambda L_{adv},
+\end{equation}
+where $L_{BCE}$ is the binary cross entropy loss for the classifier's task, $L_{adv}$ is the categorical cross entropy loss for the adversary's task, and $\lambda$ is a hyperparameter controlling the tradeoff between the classifier's two objectives (discriminating signal from background and decorrelating its prediction from invariant mass). We found that $\lambda = 20$ is a good trade-off for our task. While the classifier's task is to minimize $L_{cls}$, the adversary only minimizes $L_{adv}$, and is trained exclusively on background events, achieved by assigning signal events a weight of zero in the adversary's loss, since it is only the background shape that must be decorrelated from the classifier's output. Since the adversary must adapt to every change in the classifier, it takes 16 gradient update steps for each step taken by the classifier.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/ANN_depict.png}
+    \caption[Depiction of ANN architecture]{Depiction of the ANN Architecture. The classifier predicts signal / background output score based on input features. The adversary tries to predict which invariant mass decile an event belongs to, based on the classifiers score.}
+    \label{fig:simp_tightsel:ANN_depict}
+\end{figure}
+
+
+\subsection{Model Architecture}\label{sec:MVA:architecture}
+
+Both the classifier and the adversary are implemented as fully-connected multi-layer perceptrons. The classifier takes the five input features described in Section~\ref{sec:MVA:Data} and passes them through five hidden layers of width 264, 264, 128, 128, and 64, respectively. Each hidden layer consists of a bias-free linear transformation followed by batch normalization and a ReLU activation; the bias term is omitted since its effect is absorbed by the batch normalization. A final linear layer maps the last hidden layer to a single output logit, with the sigmoid implicit in the binary cross entropy loss used to obtain a classification score between 0 and 1.
+
+The adversary is deliberately shallow, since its only input is the classifier's single output logit. It consists of one hidden layer of 128 units with a ReLU activation, followed by a linear output layer with ten logits, one for each decile of the background invariant mass distribution. A softmax, implicit in the categorical cross entropy loss, converts these into class probabilities. The smaller adversary model is to avoid over-parameterizing a network whose purpose is only to probe residual mass information in the classifier's output.
+
+
+\subsection{Features, Datasets, and Data Splits}\label{sec:MVA:Data}
+
+The model is trained on the same features utilized in Section~\ref{simp:tightsel:opt}: $VPS$, $P_{sum}$, $y_o^{e^+}$, $y_o^{e^-}$, $z_{vtx}$. To assess how well each of these features are modeled in simulation, we refer the reader to Figure~\ref{fig:vtx_quality:VPS} for $VPS$, Figure~\ref{fig:pair_level:psum} for $P_{sum}$, Figure~\ref{fig:pos_track:zo} for $y_o^{e^+}$, Figure~\ref{fig:ele_track:zo} for $y_o^{e^-}$, and Figure~\ref{fig:vtx_position:z} for $z_{vtx}$.
+
+\subsubsection{Training Dataset}
+
+Four samples enter the training: a 1\% sample of the preselected data (labeled as background), a full trident MC background sample (tritrig), a wide-angle bremsstrahlung MC background sample (WAB), and SIMP signal MC generated at 11 $V_D$ mass points between 30 and 180~MeV in steps of 15~MeV. Tritrig and WAB are included in training to discourage the classifier from relying on features that are not well modeled in simulation. In addition, a single model is trained to separate all SIMP signal masses from background simultaneously, as an additional measure to promote mass invariance.
+
+A random 30~\% subset of the 1\% sample of preselected data is used for training, corresponding to an effective luminosity of
+\begin{equation*}
+\mathcal{L}_{\mathrm{train}} = \mathcal{L}_{1\%} \times f_{\mathrm{data}} = 1.614258~\text{pb}^{-1} \times 0.3 = 0.4843~\text{pb}^{-1}.
+\end{equation*}
+A random 50\% subset of the tritrig and WAB samples is used for training. These background MC samples have far fewer events than the data sample and must therefore be scaled up to match its statistical power. We find that scaling the tritrig and WAB training sets to an effective luminosity of $0.20\,\mathcal{L}_{\mathrm{train}}$ is sufficient; this is achieved by repeating each tritrig event 9 times and each WAB event 19 times. For the SIMP signal samples, random 50\% subsets are used for training. A final random split is applied to all training data, reserving 33\% for validation. The invariant mass distributions of the final training samples are illustrated in Figure~\ref{fig:simp_tightsel:ANN_training_dist}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/ANN_triaining_dist.png}
+    \caption[ANN training data]{Invariant mass distributions of the samples entering the training dataset.}
+    \label{fig:simp_tightsel:ANN_training_dist}
+\end{figure}
+
+\subsubsection{Testing Datasets}
+
+70\% of the 1\% sample of preselected data and 50\% of the tritrig, WAB, and signal samples are reserved for testing. From these, we construct two distinct test sets. The primary test set, $D_{\mathrm{test}}^{\mathrm{data}}$, combines the data and signal test partitions and is used to evaluate classifier performance, as well as in the $Z_{Bi}$ optimization scan of Section~\ref{sec:MVA:results}. A second, fully-simulated test set, $D_{\mathrm{test}}^{\mathrm{MC}}$, combines the tritrig and WAB test partitions in the 81.8\%:18.2\% ratio implied by their luminosity scale factors, together with a signal subsample sized so that the signal-to-background ratio in $D_{\mathrm{test}}^{\mathrm{MC}}$ matches that of $D_{\mathrm{test}}^{\mathrm{data}}$. $D_{\mathrm{test}}^{\mathrm{MC}}$ is used to assess whether the classifier responds similarly to data and MC.  
+
+
+\subsection{Training}\label{sec:MVA:Training}
+
+Training proceeds in three stages: the classifier and adversary are each pretrained independently before being trained jointly.
+
+\paragraph{Classifier pretraining.} The classifier alone is first trained against $L_{BCE}$, using the Adam optimizer with a learning rate of $10^{-2}$, a batch size of 60{,}000, for 100 epochs. The checkpoint with the lowest validation loss is retained. This pretraining step gives the joint stage a reasonably discriminating starting point rather than random initial weights, which we find stabilizes early joint training. The training and validation curves are illustrated in Figure~\ref{fig:classifier_pretraining}.
+
+
+\paragraph{Adversary pretraining.} With the pretrained classifier's weights held fixed, the adversary is trained alone against $L_{adv}$,
+using the same optimizer settings as above for 25 epochs, and the lowest-validation-loss checkpoint is retained. This warm-up ensures the adversary is already a competent critic of the classifier's output before joint training begins, rather than starting from a network the classifier could trivially defeat. The training and validation curves are illustrated in Figure~\ref{fig:adversary_pretraining}.
+
+
+\begin{figure}[H]
+  \centering
+  \subcaptionbox{\label{fig:classifier_pretraining}}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/classifier_pretraining.png}}
+  \hfill
+  \subcaptionbox{ \label{fig:adversary_pretraining} }{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/adversary_pretraining.png}} \\[6pt]
+  \caption[Pretraining curves for adversary and classifier]{Training and validation loss curves during pretraining for the classifier (a) and adversary (b). The vertical black line indicates the checkpoint with the lowest validation loss that is retained.}
+  \label{fig:pretraining_curves}
+\end{figure}
+
+
+\paragraph{Joint training.} The pretrained classifier and adversary are then trained together for 50 epochs, following the alternating update scheme and loss functions described in Section~\ref{sec:MVA}. Both networks use the Adam optimizer with an initial learning rate of $10^{-2}$ ($\beta_1=0.9$, $\beta_2=0.999$), decayed exponentially by a factor of $0.999$ at each classifier update. Because $L_{cls}$ trades off two competing objectives, neither its value nor $L_{adv}$ indicates which epoch yields the best model. Instead, we select the epoch using a metric we call the diff-score, which directly quantifies the extent to which a classifier selection distorts the shape of the background invariant mass spectrum, the effect adversarial training is meant to suppress. It is evaluated after each epoch on a validation subset drawn purely from data: the classifier is used to select the top 1\% highest-scoring background events, and the resulting invariant mass shape is compared, bin-by-bin in 1~MeV bins, to the mass shape of the full, unselected background sample via
+\begin{equation*}
+    \mathrm{diff} = \frac{1}{N_{\mathrm{bins}}}\sum_i \frac{\left| n_i/N - m_i/M \right|}{\sqrt{(\sqrt{n_i}/N)^2 + (\sqrt{m_i}/M)^2}},
+\end{equation*}
+where $n_i$ ($m_i$) are the bin counts before (after) the selection and $N = \sum_i n_i$, $M = \sum_i m_i$. This is the average per-bin significance of the shape difference between the selected and unselected mass spectra; a lower diff-score indicates the classifier selection sculpts the background mass shape less. The adversarially trained classifier from the epoch with the lowest diff-score is retained as the final model used throughout the rest of this analysis. The epoch corresponding to the adversarially trained classifier with the lowest diff-score is illustrated in Figure~\ref{fig:simp_tightsel:adversarial_training}, alongside the training and validation losses for the classifier and adversary.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{HPSSIMPSearch/Figs/adversarial_training.png}
+    \caption[ANN adversarial training loss curves]{The training and validation losses for the classifier and adversary during adversarial training.The vertical black line indicates the checkpoint with the lowest diff-score that is retained.}
+    \label{fig:simp_tightsel:adversarial_training}
+\end{figure}
+
+
+\subsection{Results}\label{sec:MVA:results}
+
+We assess the performance of the final, adversarially trained classifier, we first inspect the area under the receiver operating characteristic (AUROC) curve. Figure~\ref{fig:AUROC_curves}, illustrates the AUROC for the classifier after pretraining and after adversarial training. There is a slight drop in performance in raw classification performance after adversarial training, which is expected since there is a trade-off between the two objectives of classification and mass invariance. Figure~\ref{fig:AUROC_curves}, also indicates that the classifier performance on $D_{\mathrm{test}}^{\mathrm{data}}$ (orange curve) and $D_{\mathrm{test}}^{\mathrm{MC}}$ (blue curve) is nearly identical. 
+
+\begin{figure}[H]
+  \centering
+  \subcaptionbox{\label{fig:classifier_pretrain_AUROC}}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/classifier_pretrain_test.png}}
+  \hfill
+  \subcaptionbox{ \label{fig:classifier_final_AUROC} }{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/ANN_final_test.png}} \\[6pt]
+  \caption[AUROC for classifier after pretraining and adversarial training]{AUROC for classifier (a) after pretraining and (b) after adversarial training. For both subplots, the blue curve indicates $D_{\mathrm{test}}^{\mathrm{MC}}$ and the orange curve indicates $D_{\mathrm{test}}^{\mathrm{data}}$. Performance across the $D_{\mathrm{test}}^{\mathrm{MC}}$ and $D_{\mathrm{test}}^{\mathrm{data}}$ is nearly identical.  There is a slight drop in performance in raw classification performance after adversarial training, which is expected since there is a trade-off between the two objectives of classification and mass invariance.}
+  \label{fig:AUROC_curves}
+\end{figure}
+
+To further assess the consistency of the adversarially trained classifier on $D_{\mathrm{test}}^{\mathrm{data}}$ and $D_{\mathrm{test}}^{\mathrm{MC}}$, Figure~\ref{fig:simp_tightsel:ANN_MC_vs_data} shows the ANN's output prediction on the non-signal samples in both. The ANN identifies backgrounds slightly more accurately in $D_{\mathrm{test}}^{\mathrm{MC}}$.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.7\linewidth]{HPSSIMPSearch/Figs/ANN_output_comparison.png}
+    \caption[ANN output of data and MC backgrounds]{ANN output on non-signal samples in  $D_{\mathrm{test}}^{\mathrm{data}}$ and $D_{\mathrm{test}}^{\mathrm{MC}}$. The lower panel shows the ratio of the two distributions in the top panel. The ANN appears to identify backgrounds in the $D_{\mathrm{test}}^{\mathrm{data}}$ with slightly more accuracy than $D_{\mathrm{test}}^{\mathrm{MC}}$.}
+    \label{fig:simp_tightsel:ANN_MC_vs_data}
+\end{figure}
+
+To demonstrate the invariance that adversarial training provides, Figure~\ref{fig:ANN_invariance} shows the invariant mass of the non-signal samples in $D_{\mathrm{test}}^{\mathrm{data}}$ after successively tighter selections are applied to the classifier's score. These distributions are plotted both before and after adversarial training.
+
+\begin{figure}[H]
+  \centering
+  \subcaptionbox{}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/classifier_pretrain_M.png}}
+  \hfill
+  \subcaptionbox{ }{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/ANN_final_M.png}} \\[6pt]
+  \caption[Invariance of ANN before and after adversarial training]{Invariant mass of the non-signal samples in $D_{\mathrm{test}}^{\mathrm{data}}$ after successively tighter selections are applied to the classifier's score (a) before and (b) after adversarial training. In this case, the ANN is trained to distinguish all SIMP samples from backgrounds simultaneously.}
+  \label{fig:ANN_invariance}
+\end{figure}
+
+We compare the ANN to the tight-selection method discussed in Section~\ref{simp:tightsel:1per} by comparing their resultant $Z_{\mathrm{bi}}=1.28$ contours. To ensure a fair comparison, the steps taken to produce the contours are identical, but the ANN is only applied to $D_{\mathrm{test}}^{\mathrm{data}}$ (to prevent leakage from the training sets). For each point in the $(m_\ap,\varepsilon)$ plane, we identify the ANN selection that maximizes $Z_{\mathrm{bi}}$, and the resulting grid of $Z_{\mathrm{bi}}$ values is used to determine the $Z_{\mathrm{bi}}=1.28$ contour. A comparison of the contours obtained from the ANN and the method described in Section~\ref{simp:tightsel:1per} is presented in Figure~\ref{fig:Zbi_Contour_ANNvssquare} for the L1L1 hit category. While the ANN improves upon the nominal tight-selection, the improvements are modest. This ANN prescription is is intentionally conservative, Section~\ref{ANN_improvements} discusses several routes for improving performance further.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.7\linewidth]{HPSSIMPSearch/Figs/contoursisL1L1.png}
+    \caption[ANN versus nominal tight selection $Z_{\mathrm{bi}}=1.28$ contours]{ Contours for $Z_{\mathrm{bi}}=1.28$ are compared for the ANN and the tight selection described in Section~\ref{simp:tightsel:1per}. The ANN contour cuvers more area and tends to reach lower in $\varepsilon$, however the improvements appear modest.}
+    \label{fig:Zbi_Contour_ANNvssquare}
+\end{figure}
+
+\subsection{Improving the ANN}\label{ANN_improvements}
+
+The ANN implementation described above is conservative and there are many ways to improve upon it, some possibilities are listed below.
+\begin{itemize}
+    \item Train on more data
+    \item Use a larger model
+    \item Train on more features
+    \item Train on each signal mass individually
+    \item Train on each $\varepsilon$ value individually
+    \item Improve MC / data agreement 
+\end{itemize}
+
+To establish a realistic expectation of how much is improvement is possible, an ANN additional ANN initialization is trained with the following adjustments
+\begin{enumerate}
+    \item The features $P_x^{e^-}$, $P_y^{e^-}$, $P_z^{e^-}$, $\chi^2_{e^-}$, $\mathrm{Nhits}_{e^-}$, $P_x^{e^+}$, $P_y^{e^+}$, $P_z^{e^+}$, $\chi^2_{e^+}$, $\mathrm{Nhits}_{e^+}$, and $\chi^2_{\mathrm{vtx}}$, are included in  addition to the features detailed in Section~\ref{sec:MVA:Data}. The MC/data agreement of the additional features has been assessed in Section~\ref{sec:dataMC_singleRun}.
+    \item The ANN is only trained to distinguish the $m_\ap = 125$~MeV ($m_{V_D} = 75$~MeV) SIMP sample from backgrounds.
+    \item The SIMP signal samples are re-weighted assuming $\varepsilon = 0.001$, following the procedure outlined in Section~\ref{simp:signal:est}.
+\end{enumerate}
+
+Since the SIMP sample contains a single mass, the adversarial training procedure is the only thing discouraging shaping of the invariant Mass distribution. Hence, mass shaping is clearly visible in the pretrained classifier, but considerably improved in the adversarially trained classifier, as demonstrated in Figure~\ref{fig:ANN2_invariance}.
+
+\begin{figure}[H]
+  \centering
+  \subcaptionbox{}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/classifier_pretrain_M-feat-eps2.png}}
+  \hfill
+  \subcaptionbox{ }{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/ANN_final_M-feat-eps2.png}} \\[6pt]
+  \caption[Invariance of the single mass ANN before and after adversarial training]{Invariant mass of the non-signal samples in $D_{\mathrm{test}}^{\mathrm{data}}$ after successively tighter selections are applied to the classifier's score (a) before and (b) after adversarial training. In this case, the ANN is trained to distinguish the $m_\ap = 125$~MeV SIMP sample from backgrounds.}
+  \label{fig:ANN2_invariance}
+\end{figure}
+
+To assess the improvements over the nominal ANN, Figure~\ref{fig:ANN_Z_bi_compare}, demonstrates a side-by-side comparison of the $Z_{\mathrm{bi}}$ values obtained by both on the L1L1 hit category. Since the specialized ANN is only trained on the $m_\ap = 125$~MeV SIMP sample, all other columns are omitted. The cells surrounding $\varepsilon = 0.001$ are improved from $Z_{\mathrm{bi}} = 1.7,0.8$ to $Z_{\mathrm{bi}} = 2.6, 1.3$. 
+
+\begin{figure}[H]
+  \centering
+  \subcaptionbox{}{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/ANN1_Zbi.png}}
+  \hfill
+  \subcaptionbox{ }{%
+      \includegraphics[width=0.48\textwidth]{HPSSIMPSearch/Figs/ANN2_Zbi.png}} \\[6pt]
+  \caption[$Z_{\mathrm{bi}}$ comparison of nominal versus specialized ANN]{$Z_{\mathrm{bi}}$ comparison of (a) nominal versus (b) specialized ANN. The specialized ANN is trained on more features, the $m_\ap = 125$~MeV SIMP sample, and with signal re-weighting assuming $\varepsilon =0.001$.}
+  \label{fig:ANN_Z_bi_compare}
+\end{figure}
+
+
+ 
